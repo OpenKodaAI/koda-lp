@@ -6,177 +6,200 @@ export function ReferenceRuntimeAPI() {
   return (
     <>
       <p>
-        Koda exposes runtime operations through <code>/api/runtime/*</code>.
-        The public OpenAPI document is for the control plane; this page is a
-        practical guide to the runtime inspection and control routes that power
-        the dashboard.
+        Koda exposes runtime operations through <code>/api/runtime/*</code> and
+        runtime WebSockets. These routes power the dashboard's task rooms:
+        queues, environments, schedules, task detail, RunGraph, replay,
+        artifacts, workspace views, terminals, browser state, and control
+        actions. They do not currently ship as a separate OpenAPI document.
       </p>
 
       <h2 id="auth">Authentication</h2>
       <ul>
         <li>
           <strong>Operator session.</strong> The dashboard uses the{" "}
-          <code>koda_operator_session</code> cookie. API calls from the same
-          origin inherit it automatically.
+          <code>koda_operator_session</code> cookie. Same-origin runtime calls
+          inherit it automatically.
         </li>
         <li>
           <strong>Runtime token.</strong>{" "}
-          <code>RUNTIME_LOCAL_UI_TOKEN</code> guards the dashboard-to-runtime
-          path when the two sit on different origins.
+          <code>RUNTIME_LOCAL_UI_TOKEN</code> guards dashboard-to-runtime
+          traffic when the runtime is contacted directly.
         </li>
         <li>
-          <strong>Control-plane API token.</strong>{" "}
-          <code>CONTROL_PLANE_API_TOKEN</code> (optional) lets CLI tooling
-          authenticate without an operator session.
+          <strong>Control-plane token.</strong>{" "}
+          <code>CONTROL_PLANE_API_TOKEN</code> is for trusted CLI or automation
+          access through the control-plane boundary.
         </li>
       </ul>
 
       <h2 id="health">Health</h2>
       <p>
-        <code>GET /api/runtime/ready</code> is the public readiness probe
-        listed in the maintained control-plane OpenAPI document. Individual
-        agent runtimes also expose <code>/api/runtime/readiness</code> behind
-        the dashboard proxy when inspecting a specific agent.
+        The runtime readiness route is <code>GET /api/runtime/readiness</code>.
+        It is the canonical readiness probe used by the dashboard and control
+        plane.
       </p>
 
       <CodeBlock
         language="bash"
-        code={`curl https://koda.example.com/api/runtime/ready`}
+        code={`curl https://koda.example.com/api/runtime/readiness | jq`}
       />
 
-      <h2 id="agents">Agents</h2>
+      <h2 id="agents">Queues and environments</h2>
       <ul>
         <li>
-          <code>GET /api/runtime/agents</code> — list all runnable agents with
-          their current state (active, paused, draft).
+          <code>GET /api/runtime/queues</code> — queue depth and runtime queue
+          status.
         </li>
         <li>
-          <code>GET /api/runtime/agents/:agent_id/overview</code> — readiness,
-          queues, environments, and current operational state for one agent.
+          <code>GET /api/runtime/environments</code> — runtime environments.
+        </li>
+        <li>
+          <code>GET /api/runtime/environments/:env_id</code> — environment
+          detail.
+        </li>
+        <li>
+          <code>GET /api/runtime/schedules</code>,{" "}
+          <code>POST /api/runtime/schedules</code>,{" "}
+          <code>GET /api/runtime/schedules/:job_id</code>,{" "}
+          <code>PATCH /api/runtime/schedules/:job_id</code>, and{" "}
+          <code>POST /api/runtime/schedules/:job_id/actions/:action</code> —
+          schedule inspection and control.
         </li>
       </ul>
 
       <h2 id="tasks">Tasks</h2>
       <ul>
         <li>
-          <code>GET /api/runtime/agents/:agent_id/tasks/:task_id</code> — task
-          detail plus the dashboard bundle for that run.
+          <code>GET /api/runtime/tasks/:task_id</code> — task detail bundle.
         </li>
         <li>
-          <code>GET /api/runtime/agents/:agent_id/tasks/:task_id/events</code>{" "}
-          — runtime events for the task.
+          <code>GET /api/runtime/tasks/:task_id/run-graph</code> — RunGraph
+          evidence for the task.
         </li>
         <li>
-          <code>GET /api/runtime/agents/:agent_id/tasks/:task_id/artifacts</code>,{" "}
-          <code>/checkpoints</code>, <code>/terminals</code>,{" "}
-          <code>/browser</code>, <code>/workspace/tree</code>,{" "}
-          <code>/workspace/status</code>, <code>/workspace/diff</code>,{" "}
-          <code>/services</code>, <code>/resources</code>,{" "}
-          <code>/loop</code>, and <code>/sessions</code> expose the same
-          runtime panes shown in the dashboard.
+          <code>GET /api/runtime/tasks/:task_id/replay</code> — replay bundle
+          when enough trace data exists.
         </li>
         <li>
-          <code>POST /api/runtime/agents/:agent_id/tasks/:task_id/cancel</code>,{" "}
-          <code>/retry</code>, <code>/recover</code>, <code>/pause</code>,{" "}
-          <code>/resume</code>, <code>/save</code>, <code>/pin</code>,{" "}
-          <code>/unpin</code>, and <code>/cleanup</code> control a task after it
-          exists.
+          <code>GET /api/runtime/tasks/:task_id/sandbox-doctor</code> — task
+          sandbox diagnostics.
+        </li>
+        <li>
+          <code>GET /api/runtime/tasks/:task_id/events</code>,{" "}
+          <code>/artifacts</code>, <code>/checkpoints</code>,{" "}
+          <code>/terminals</code>, <code>/browser</code>,{" "}
+          <code>/browser/screenshot</code>, <code>/services</code>,{" "}
+          <code>/resources</code>, <code>/loop</code>, and{" "}
+          <code>/sessions</code> expose the runtime panes shown in the
+          dashboard.
+        </li>
+        <li>
+          <code>GET /api/runtime/artifacts/:artifact_id/download</code> streams
+          object-backed artifacts.
         </li>
       </ul>
 
-      <h3 id="task-list">Listing task data</h3>
+      <h3 id="task-list">Workspace resources</h3>
       <p>
-        Runtime dashboard routes resolve the target agent, operator session,
-        and runtime endpoint for you.
+        Task workspaces are exposed through separate routes so the dashboard can
+        load tree, file, search, status, and diff panes independently.
       </p>
-      <CodeBlock
-        language="bash"
-        code={`curl https://koda.example.com/api/runtime/agents/atlas/tasks?limit=25 \\
-  -H "Cookie: koda_operator_session=..."`}
-      />
+      <ul>
+        <li>
+          <code>GET /api/runtime/tasks/:task_id/workspace/tree</code>
+        </li>
+        <li>
+          <code>GET /api/runtime/tasks/:task_id/workspace/file</code>
+        </li>
+        <li>
+          <code>GET /api/runtime/tasks/:task_id/workspace/search</code>
+        </li>
+        <li>
+          <code>GET /api/runtime/tasks/:task_id/workspace/status</code>
+        </li>
+        <li>
+          <code>GET /api/runtime/tasks/:task_id/workspace/diff</code>
+        </li>
+      </ul>
 
       <h3 id="task-response">Response shape</h3>
       <p>
-        Runtime task records include an id, status, timing information,
-        associated agent/session identifiers, and links to related resources.
-        Exact shapes are intentionally read from the dashboard contracts in
-        <code> apps/web/src/lib/contracts</code> and the runtime implementation.
+        Runtime responses are dashboard bundles, not SDK models. Exact field
+        shapes live in the runtime implementation and dashboard contracts.
+        Expect task identifiers, status, timestamps, related-resource URLs, and
+        endpoint-specific evidence payloads.
       </p>
 
       <CodeBlock
         language="json"
         code={`{
   "id": 42,
-  "agent_id": "atlas",
   "status": "running",
-  "created_at": "2026-04-24T11:05:21Z",
-  "updated_at": "2026-04-24T11:05:22Z",
-  "resources_url": "/api/runtime/tasks/42/resources"
+  "created_at": "2026-05-20T11:05:21Z",
+  "updated_at": "2026-05-20T11:05:22Z",
+  "resources_url": "/api/runtime/tasks/42/resources",
+  "run_graph_url": "/api/runtime/tasks/42/run-graph"
 }`}
       />
 
-      <h3 id="task-resources">Task resources</h3>
-      <p>
-        The runtime exposes separate resources instead of a single catch-all
-        trace endpoint. This keeps the dashboard fast: it can load events,
-        artifacts, checkpoints, browser state, terminals, workspace data, and
-        loop state independently.
-      </p>
+      <h3 id="task-resources">Control actions</h3>
       <ul>
         <li>
-          <strong>Events</strong> — lifecycle, provider, tool, approval, and
-          audit events for the task.
+          Task actions: <code>cancel</code>, <code>interrupt</code>,{" "}
+          <code>retry</code>, <code>recover</code>, <code>pause</code>,{" "}
+          <code>resume</code>, <code>save</code>, <code>attach/terminal</code>,{" "}
+          <code>attach/browser</code>, <code>pin</code>, <code>unpin</code>,{" "}
+          <code>cleanup</code>, and <code>cleanup/force</code>.
         </li>
         <li>
-          <strong>Artifacts</strong> — generated files and downloads exposed
-          through <code>/api/runtime/artifacts/:artifact_id/download</code>.
+          Session actions: <code>POST /api/runtime/sessions/messages</code>,{" "}
+          <code>/sessions/:session_id/cancel</code>, <code>/pause</code>, and{" "}
+          <code>/resume</code>.
         </li>
         <li>
-          <strong>Workspace</strong> — tree, file, search, status, and diff
-          views for the task workspace.
+          Workspace writes: <code>workspace/write</code>,{" "}
+          <code>workspace/create</code>, <code>workspace/delete</code>, and{" "}
+          <code>workspace/rename</code>.
         </li>
         <li>
-          <strong>Interactive surfaces</strong> — terminals, browser state,
-          browser screenshots, and WebSocket relay descriptors.
-        </li>
-        <li>
-          <strong>Control actions</strong> — cancel, retry, recover, pause,
-          resume, save, attach terminal/browser, pin, unpin, and cleanup.
+          Process control:{" "}
+          <code>POST /api/runtime/processes/:process_id/terminate</code>.
         </li>
       </ul>
 
       <h2 id="status-codes">Status codes</h2>
       <ul>
         <li><code>200</code> — success.</li>
-        <li><code>202</code> — task accepted, running asynchronously.</li>
-        <li><code>400</code> — malformed request body.</li>
-        <li><code>401</code> — missing or invalid session / token.</li>
-        <li><code>403</code> — authenticated but not allowed.</li>
-        <li><code>404</code> — no such agent, session, task, or resource.</li>
+        <li><code>202</code> — accepted asynchronous work.</li>
+        <li><code>400</code> — malformed request or invalid action.</li>
+        <li><code>401</code> — missing or invalid session/token.</li>
+        <li><code>403</code> — authenticated but not allowed or policy denied.</li>
+        <li><code>404</code> — no such task, session, artifact, process, or resource.</li>
+        <li><code>409</code> — lifecycle conflict.</li>
         <li><code>429</code> — rate limited. Retry with backoff.</li>
-        <li><code>503</code> — runtime is not ready (check <code>/api/runtime/ready</code>).</li>
+        <li><code>503</code> — runtime dependency is not ready.</li>
       </ul>
 
       <h2 id="rate-limits">Rate limits</h2>
       <p>
-        Operator-facing runtime routes go through the same authenticated
-        dashboard/control-plane boundary as the rest of the app. Runtime
-        execution still enforces per-agent policy, queue limits, and task
-        lifecycle controls inside the runtime service.
+        Runtime routes go through the authenticated dashboard/control-plane
+        boundary. Execution still enforces per-agent policy, queue limits,
+        sandbox rules, channel identity decisions, and lifecycle controls inside
+        the runtime service.
       </p>
 
       <Callout variant="tip" title="Know which contract you need">
         Use <code>/openapi/control-plane.json</code> for setup, provider,
-        agent, and access-management routes. Use this page and the dashboard
-        contracts for runtime operations; the app does not currently publish a
-        separate runtime OpenAPI document.
+        agent, connection, MCP, channel gateway, eval, proposal, and system
+        routes. Use this page and the dashboard contracts for runtime task
+        operations.
       </Callout>
 
       <h2 id="next">Next steps</h2>
       <ul>
         <li>
           <Link href="/docs/api-reference/control-plane">Control-plane API</Link>{" "}
-          — configuration routes for providers, agents, and access.
+          — configuration, proposals, evals, channels, MCP, and access.
         </li>
         <li>
           <Link href="/docs/concepts/runtime">Runtime concepts</Link> — the

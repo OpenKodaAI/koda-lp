@@ -24,14 +24,15 @@ export function ConceptsRuntime() {
       </p>
       <ol>
         <li>
-          <strong>Intake.</strong> A supported interface — Telegram, the
-          dashboard chat, the runtime HTTP API — receives a user query. The
-          handler normalises it into the canonical runtime request shape.
+          <strong>Intake.</strong> A supported interface — dashboard sessions,
+          approved Telegram identities, or runtime HTTP routes — receives a
+          user query. The handler normalises it into the canonical runtime
+          request shape.
         </li>
         <li>
-          <strong>Access enforcement.</strong> The handler applies
-          policy-defined user access controls before the request enters the
-          queue.
+          <strong>Access enforcement.</strong> The handler applies channel,
+          operator, and policy gates before the request enters the queue.
+          Unknown channel senders are denied or queued before task enqueue.
         </li>
         <li>
           <strong>Resolution.</strong> The queue manager identifies the active
@@ -57,9 +58,9 @@ export function ConceptsRuntime() {
         </li>
         <li>
           <strong>Persistence.</strong> Results, metadata, artifacts, memory
-          writes, and audit records land in Postgres and the S3-compatible
-          store. The final output is returned through the original calling
-          interface.
+          writes, RunGraph nodes, and audit records land in Postgres and the
+          S3-compatible store. The final output is returned through the
+          original calling interface.
         </li>
       </ol>
 
@@ -202,27 +203,34 @@ export function ConceptsRuntime() {
       </p>
       <ul>
         <li>
-          <code>GET /api/runtime/ready</code> — public readiness probe.
+          <code>GET /api/runtime/readiness</code> — runtime readiness probe.
         </li>
         <li>
-          <code>GET /api/runtime/agents</code>,{" "}
-          <code>GET /api/runtime/agents/:id/overview</code> — catalogue and
-          operational overview.
+          <code>GET /api/runtime/queues</code>,{" "}
+          <code>GET /api/runtime/environments</code>, and{" "}
+          <code>GET /api/runtime/schedules</code> — queue, environment, and
+          schedule views.
         </li>
         <li>
-          <code>GET /api/runtime/agents/:id/tasks</code>,{" "}
-          <code>GET /api/runtime/agents/:id/sessions</code>,{" "}
-          <code>GET /api/runtime/agents/:id/schedules</code> — dashboard lists.
+          <code>GET /api/runtime/tasks/:task_id</code>,{" "}
+          <code>/run-graph</code>, <code>/replay</code>,{" "}
+          <code>/sandbox-doctor</code>, <code>/events</code>, and{" "}
+          <code>/artifacts</code> — task detail and evidence.
         </li>
         <li>
-          <code>GET /api/runtime/agents/:id/tasks/:task_id/*</code> — task
-          events, artifacts, checkpoints, terminals, browser state, workspace
-          views, services, resources, loop state, and sessions.
+          <code>GET /api/runtime/tasks/:task_id/workspace/*</code>,{" "}
+          <code>/terminals</code>, <code>/browser</code>, <code>/services</code>,{" "}
+          <code>/resources</code>, <code>/loop</code>, and <code>/sessions</code>{" "}
+          — runtime panes shown in the dashboard.
         </li>
         <li>
           Runtime control actions include cancel, retry, recover, pause,
           resume, save, attach terminal/browser, pin, unpin, cleanup, and
           process termination.
+        </li>
+        <li>
+          WebSocket routes under <code>/ws/runtime*</code> carry event streams,
+          terminal relays, and browser sessions.
         </li>
       </ul>
 
@@ -258,7 +266,7 @@ export function ConceptsRuntime() {
         </li>
         <li>
           <Link href="/docs/api-reference/runtime">Runtime API reference</Link>{" "}
-          — every route, request, response, and status code.
+          — route inventory, response-shape boundaries, and status codes.
         </li>
         <li>
           <Link href="/docs/operations/troubleshooting">Troubleshooting</Link>{" "}

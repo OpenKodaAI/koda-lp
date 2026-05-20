@@ -104,6 +104,21 @@ export function GettingStartedIntroduction() {
           app health, setup bridge, and runtime operational routes.
         </li>
         <li>
+          <strong>Squad Rooms, RunGraph, evals, and quality evidence</strong>{" "}
+          for multi-agent work, replayable traces, deterministic release gates,
+          and failure-to-proposal workflows.
+        </li>
+        <li>
+          <strong>Governed memory and skills</strong>, including namespaces,
+          safety scanning, recall explanations, local skill packages, package
+          locks, eval evidence, and rollback records.
+        </li>
+        <li>
+          A <strong>channel gateway</strong> for approved remote interaction.
+          Telegram is the live pilot path; Slack and Discord share the same
+          contract and require live credentials before production rollout.
+        </li>
+        <li>
           <strong>Postgres</strong> for durable state — one database, multiple
           schemas for runtime, control-plane, knowledge, memory, and audit.
         </li>
@@ -137,6 +152,12 @@ export function GettingStartedIntroduction() {
         <li>
           <Link href="/docs/concepts/architecture">Architecture</Link> — the
           mental model: control plane, runtime, knowledge, memory, artifacts.
+        </li>
+        <li>
+          <Link href="/docs/concepts/platform-capabilities">
+            Platform capabilities
+          </Link>{" "}
+          — squads, RunGraph, proposals, evals, channels, and maturity limits.
         </li>
       </ul>
     </>

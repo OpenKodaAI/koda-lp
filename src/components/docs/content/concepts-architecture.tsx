@@ -15,9 +15,9 @@ export function ConceptsArchitecture() {
 
       <ArchitectureDiagram />
 
-      <h2 id="layers">The six domains</h2>
+      <h2 id="layers">The platform domains</h2>
       <p>
-        Koda is organised around six stable domains. Everything else is an
+        Koda is organised around stable domains. Everything else is an
         implementation detail underneath one of them.
       </p>
       <ul>
@@ -35,7 +35,27 @@ export function ConceptsArchitecture() {
         </li>
         <li>
           <strong>Memory</strong> — recall, extraction, curation, and durable
-          semantic context.
+          semantic context with namespace and safety governance.
+        </li>
+        <li>
+          <strong>Squads and handoffs</strong> — Squad Rooms, route
+          explanations, reply obligations, child runs, handoff events, and
+          synthesis readiness.
+        </li>
+        <li>
+          <strong>Skills and proposals</strong> — runtime skill files, local
+          skill packages, scanner decisions, governed improvement proposals,
+          validation, and rollback.
+        </li>
+        <li>
+          <strong>Evals and quality</strong> — deterministic eval cases,
+          trajectory export, release quality, quality cockpit, RunGraph
+          completeness, and ops benchmarks.
+        </li>
+        <li>
+          <strong>Channels</strong> — Telegram live gateway, identity pairing,
+          unknown-sender review, block/revoke, and contract-tested Slack and
+          Discord adapters.
         </li>
         <li>
           <strong>Artifacts</strong> — ingestion, metadata, object-backed
@@ -164,6 +184,10 @@ export function ConceptsArchitecture() {
           <code>/api/runtime/*</code> — HTTP runtime API.
         </li>
         <li>
+          <code>/ws/runtime*</code> — runtime event, terminal, and browser
+          WebSocket surfaces.
+        </li>
+        <li>
           <code>/openapi/control-plane.json</code> — the maintained public
           control-plane OpenAPI contract.
         </li>
@@ -171,6 +195,12 @@ export function ConceptsArchitecture() {
 
       <h2 id="next">Go deeper</h2>
       <ul>
+        <li>
+          <Link href="/docs/concepts/platform-capabilities">
+            Platform capabilities
+          </Link>{" "}
+          — squads, RunGraph, proposals, evals, channels, and maturity limits.
+        </li>
         <li>
           <Link href="/docs/concepts/control-plane">Control plane</Link> — what
           operators configure and how the API is organised.

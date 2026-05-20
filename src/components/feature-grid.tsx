@@ -17,14 +17,8 @@ type Channel = {
 
 const channels: Channel[] = [
   { label: "Telegram", src: "/channels/telegram.svg" },
-  { label: "WhatsApp", src: "/channels/whatsapp.svg" },
-  { label: "Discord", src: "/channels/discord.svg" },
   { label: "Slack", src: "https://www.vectorlogo.zone/logos/slack/slack-icon.svg" },
-  { label: "Microsoft Teams", src: "/channels/teams.svg" },
-  { label: "LINE", src: "/channels/line.svg" },
-  { label: "Messenger", src: "/channels/messenger.svg" },
-  { label: "Signal", src: "/channels/signal.svg" },
-  { label: "Instagram", src: "/channels/instagram.svg" },
+  { label: "Discord", src: "/channels/discord.svg" },
 ];
 
 type Agent = { id: string; color: string; state: AgentState };
@@ -53,11 +47,11 @@ function ChannelsCard() {
     <article className={cardClass}>
       <span className={eyebrowClass}>Bot gateway</span>
       <h3 className={`${titleClass} mt-3`}>
-        Talk to agents on every channel.
+        Channel identity before runtime.
       </h3>
       <p className={`${bodyClass} mt-3`}>
-        One control plane, every messenger. Plug-and-play webhooks across the
-        platforms your team and customers already use.
+        Telegram is the live channel path. Slack and Discord use the same
+        gateway contract in local adapter tests before credentialed rollout.
       </p>
 
       <div className="mt-6 grid grid-cols-3 gap-2 flex-1 content-center">
@@ -89,7 +83,7 @@ function ChannelsCard() {
           </span>
         ))}
         <span className="text-[11px] font-mono text-[var(--dark-text-quaternary)] px-2 py-0.5">
-          +{channels.length - 5} more
+          gateway-gated
         </span>
       </div>
     </article>
@@ -115,8 +109,8 @@ function AgentsCard() {
       <h3 className={`${titleClass} mt-auto`}>
         Multi-agent, multi-provider.
       </h3>
-      <p className={`${bodyClass} mt-2`}>
-        Each agent picks its own model and tools. Parallel by default.
+          <p className={`${bodyClass} mt-2`}>
+        Agents can run alone or inside squad rooms with visible handoffs.
       </p>
     </article>
   );
@@ -421,7 +415,7 @@ function ProvidersCard() {
             Multi-provider, multi-model.
           </h3>
           <p className={`${bodyClass} mt-2`}>
-            Koda verifies Anthropic, OpenAI, Google, Ollama, and OpenAI-compatible providers — agents pick what each task needs.
+            Koda verifies native, local, voice, and OpenAI-compatible providers — agents pick what each task needs.
           </p>
           <a
             href="#foundations"
@@ -477,8 +471,9 @@ export function FeatureGrid() {
             The platform, day one.
           </h2>
           <p className="mt-5 text-[15.5px] md:text-[16.5px] text-[var(--dark-text-secondary)] max-w-[580px] mx-auto">
-            Everything you need to run agents in production — configured from the
-            dashboard, not six config files.
+            Control plane, runtime evidence, governed memory, skills, evals,
+            channel identity, and release gates — configured from the dashboard,
+            not six config files.
           </p>
         </div>
 

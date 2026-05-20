@@ -4,6 +4,7 @@ import { GettingStartedIntroduction } from "@/components/docs/content/getting-st
 import { GettingStartedInstall } from "@/components/docs/content/getting-started-install";
 import { GettingStartedQuickstart } from "@/components/docs/content/getting-started-quickstart";
 import { ConceptsArchitecture } from "@/components/docs/content/concepts-architecture";
+import { ConceptsPlatformCapabilities } from "@/components/docs/content/concepts-platform-capabilities";
 import { ConceptsControlPlane } from "@/components/docs/content/concepts-control-plane";
 import { ConceptsRuntime } from "@/components/docs/content/concepts-runtime";
 import { ConceptsMemory } from "@/components/docs/content/concepts-memory";
@@ -34,16 +35,15 @@ function PlaceholderContent({ title }: { title: string }) {
   return (
     <>
       <p>
-        This section is part of a staged rollout — it will be filled with
-        authored prose in a subsequent pass. The surrounding layout (sidebar,
-        search, prev/next, and on-this-page TOC) is already wired up and will
-        pick up the real content as soon as it lands here.
+        This route exists in the documentation shell but does not have authored
+        product content. Use the navigation to open one of the maintained Koda
+        docs pages.
       </p>
       <h2 id="what-this-page-will-cover">What this page will cover</h2>
       <p>
-        When complete, <strong>{title}</strong> will document the concepts, flows,
-        defaults, and common pitfalls for the topic. Scope and depth will match
-        the authoritative source material in the Koda repo.
+        If <strong>{title}</strong> becomes a maintained page, it should be
+        sourced from the Koda repo's docs, OpenAPI, tests, and implementation
+        contracts.
       </p>
     </>
   );
@@ -88,12 +88,24 @@ const quickstartHeadings: DocHeading[] = [
 ];
 
 const architectureHeadings: DocHeading[] = [
-  { id: "layers", text: "The six domains", level: 2 },
+  { id: "layers", text: "The platform domains", level: 2 },
   { id: "communication", text: "How the layers talk", level: 2 },
   { id: "deployment", text: "Deployment topology", level: 2 },
   { id: "state-and-storage", text: "State and storage", level: 2 },
   { id: "public-surfaces", text: "Public surfaces", level: 2 },
   { id: "next", text: "Go deeper", level: 2 },
+];
+
+const platformCapabilitiesHeadings: DocHeading[] = [
+  { id: "agents-and-squads", text: "Agents and squads", level: 2 },
+  { id: "run-graph", text: "RunGraph and replay", level: 2 },
+  { id: "memory-governance", text: "Memory governance", level: 2 },
+  { id: "skills-and-packages", text: "Skills and packages", level: 2 },
+  { id: "improvement-proposals", text: "Improvement proposals", level: 2 },
+  { id: "evals-and-quality", text: "Evals and quality cockpit", level: 2 },
+  { id: "channels", text: "Channels", level: 2 },
+  { id: "maturity", text: "Maturity boundary", level: 2 },
+  { id: "next", text: "Next steps", level: 2 },
 ];
 
 const controlPlaneHeadings: DocHeading[] = [
@@ -119,6 +131,7 @@ const runtimeHeadings: DocHeading[] = [
 const memoryHeadings: DocHeading[] = [
   { id: "the-memory-map", text: "The memory map", level: 2 },
   { id: "memory-lifecycle", text: "Memory lifecycle", level: 2 },
+  { id: "governance-and-safety", text: "Governance and safety", level: 2 },
   { id: "memory-types", text: "Memory types", level: 2 },
   { id: "memory-status", text: "Memory status", level: 2 },
   { id: "memory-layers", text: "Memory layers", level: 2 },
@@ -133,6 +146,7 @@ const skillsAuthoringHeadings: DocHeading[] = [
   { id: "body-sections", text: "Body sections", level: 2 },
   { id: "lifecycle", text: "From file to composed prompt", level: 2 },
   { id: "invocation", text: "Invocation", level: 2 },
+  { id: "package-governance", text: "Package governance", level: 2 },
   { id: "discovery", text: "Listing and discovery", level: 2 },
   { id: "next", text: "Next steps", level: 2 },
 ];
@@ -173,8 +187,11 @@ const integrationsTelegramHeadings: DocHeading[] = [
 const referenceRuntimeAPIHeadings: DocHeading[] = [
   { id: "auth", text: "Authentication", level: 2 },
   { id: "health", text: "Health", level: 2 },
-  { id: "agents", text: "Agents", level: 2 },
+  { id: "agents", text: "Queues and environments", level: 2 },
   { id: "tasks", text: "Tasks", level: 2 },
+  { id: "task-list", text: "Workspace resources", level: 3 },
+  { id: "task-response", text: "Response shape", level: 3 },
+  { id: "task-resources", text: "Control actions", level: 3 },
   { id: "status-codes", text: "Status codes", level: 2 },
   { id: "rate-limits", text: "Rate limits", level: 2 },
   { id: "next", text: "Next steps", level: 2 },
@@ -346,6 +363,10 @@ const authored: Partial<Record<string, Pick<DocPage, "content" | "headings">>> =
   "concepts/architecture": {
     content: () => <ConceptsArchitecture />,
     headings: architectureHeadings,
+  },
+  "concepts/platform-capabilities": {
+    content: () => <ConceptsPlatformCapabilities />,
+    headings: platformCapabilitiesHeadings,
   },
   "concepts/control-plane": {
     content: () => <ConceptsControlPlane />,

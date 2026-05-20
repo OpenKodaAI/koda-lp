@@ -178,7 +178,7 @@ server {
         </li>
         <li>
           <code>curl -I https://koda.example.com/health</code> and{" "}
-          <code>curl -I https://koda.example.com/api/runtime/ready</code> →
+          <code>curl -I https://koda.example.com/api/runtime/readiness</code> →
           app liveness and runtime readiness.
         </li>
         <li>

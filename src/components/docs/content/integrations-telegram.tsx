@@ -6,8 +6,9 @@ export function IntegrationsTelegram() {
   return (
     <>
       <p>
-        Telegram is one of Koda's implemented channel adapters. It pairs
-        cleanly with the runtime: users DM an agent bot, the handler
+        Telegram is Koda's production pilot channel. It pairs cleanly with the
+        runtime and the channel gateway: approved identities DM or mention an
+        agent bot, the gateway evaluates the sender before enqueue, the handler
         normalises the message into a runtime request, the task executes, and
         the reply returns in the same chat.
       </p>
@@ -15,13 +16,13 @@ export function IntegrationsTelegram() {
       <h2 id="what-you-get">What you get</h2>
       <ul>
         <li>
-          A one-to-one chat interface per agent. Users DM the bot; the bot
-          replies.
+          A one-to-one or group-mentioned chat interface per agent. Users DM
+          the bot or mention it in an approved group; the bot replies.
         </li>
         <li>
-          <strong>Allowed-user policy</strong> enforced at the handler layer —
-          unapproved users are silently dropped before any runtime work
-          starts.
+          <strong>Channel gateway identity</strong> enforced before runtime
+          work starts. Unknown senders are queued for review; blocked or
+          revoked identities fail closed.
         </li>
         <li>
           <strong>Full runtime trace</strong> for every Telegram message. The
@@ -57,43 +58,52 @@ export function IntegrationsTelegram() {
           exactly one — but the first setup is one bot, one agent.
         </Step>
         <Step title="Decide who can reach it">
-          Add allowed Telegram user IDs or usernames. Unlisted users get no
-          response. The dashboard shows a live feed of rejected attempts so
-          you can spot misconfiguration.
+          Create a pairing code or approve identities from the channel gateway.
+          Legacy allowed Telegram IDs remain compatible, but an empty allowlist
+          is fail-closed and blocked/revoked gateway identities override legacy
+          allow.
         </Step>
       </StepList>
 
       <h2 id="access-policy">Access policy</h2>
       <p>
-        Telegram access is controlled at the handler layer through the
-        system-settings allow list. The runtime never sees messages from
-        users who aren't on it.
+        Telegram access is controlled by <code>channel_gateway.v1</code> before
+        the runtime queue. The runtime never sees messages from identities that
+        are unknown, blocked, revoked, or outside the legacy allowlist.
       </p>
       <ul>
         <li>
-          <strong>By ID</strong> — stable across username changes. This is
-          what Koda actually stores.
+          <strong>Identity scope</strong> — Koda keys channel identity by agent,
+          channel type, channel id, and user id, not by display name.
         </li>
         <li>
-          <strong>By username</strong> — convenient to enter, resolved to an
-          ID on first contact and then ignored. A username change doesn't
-          silently lose access.
+          <strong>Pairing codes</strong> — a short-lived code can approve a
+          sender, but the code message itself is discarded and not enqueued as a
+          task.
+        </li>
+        <li>
+          <strong>Unknown sender queue</strong> — denied senders create pending
+          review records with redacted previews so operators can approve or
+          block deliberately.
         </li>
       </ul>
 
-      <Callout variant="warn" title="Rejected attempts are logged">
-        Every rejected message writes a <code>security.telegram.rejected</code>{" "}
-        audit event. If the audit feed fills up with a single attacker's ID,
-        block them at the BotFather level — removing access to the bot
-        itself — rather than leaving Koda to filter indefinitely.
+      <Callout variant="warn" title="Rejected attempts are denied before enqueue">
+        Rejected messages write channel gateway audit/metric events and do not
+        create runtime tasks. If the feed fills up with one sender, block that
+        identity in Koda and consider revoking access at the Telegram bot level.
       </Callout>
 
       <h2 id="message-flow">Message flow</h2>
       <ol>
-        <li>User sends a DM to the bot.</li>
+        <li>User sends a DM to the bot or mentions it in a group.</li>
         <li>
-          The Telegram handler receives it, normalises the message into the
-          canonical runtime request shape, and enforces the allow-list check.
+          The channel gateway resolves identity, applies pairing/allow/block
+          rules, and denies unknown or revoked senders before enqueue.
+        </li>
+        <li>
+          The Telegram handler normalises the allowed message into the
+          canonical runtime request shape.
         </li>
         <li>
           The queue manager picks up the request, assembles context (memory
@@ -138,8 +148,8 @@ export function IntegrationsTelegram() {
       <h2 id="troubleshooting">Common issues</h2>
       <ul>
         <li>
-          <strong>Bot replies nothing.</strong> Check the allow list first —
-          a rejected message produces no user-facing feedback by design.
+          <strong>Bot replies nothing.</strong> Check the channel gateway first —
+          a rejected or unknown identity produces no runtime task by design.
         </li>
         <li>
           <strong>Bot token keeps failing verification.</strong> BotFather
@@ -160,7 +170,7 @@ export function IntegrationsTelegram() {
         </li>
         <li>
           <Link href="/docs/operations/security">Security</Link> — the
-          allow-list, audit events, and rate-limit posture.
+          identity gateway, audit events, and rate-limit posture.
         </li>
       </ul>
     </>

@@ -16,7 +16,7 @@ export function OperationsMonitoring() {
       <p>Two HTTP endpoints are safe to hit from any orchestrator:</p>
       <ul>
         <li>
-          <code>GET /api/runtime/ready</code> — runtime readiness. 200 when
+          <code>GET /api/runtime/readiness</code> — runtime readiness. 200 when
           accepting tasks, 503 otherwise.
         </li>
         <li>
@@ -28,7 +28,7 @@ export function OperationsMonitoring() {
       <CodeBlock
         language="bash"
         code={`curl https://koda.example.com/health | jq
-curl https://koda.example.com/api/runtime/ready | jq`}
+curl https://koda.example.com/api/runtime/readiness | jq`}
       />
 
       <h2 id="doctor">Doctor</h2>
@@ -99,24 +99,25 @@ curl https://koda.example.com/api/runtime/ready | jq`}
 
       <h2 id="metrics">Metrics</h2>
       <p>
-        A metrics surface is not part of the default install. Existing
-        deployments typically scrape the JSON health endpoints and derive
-        metrics from structured logs. If you need full Prometheus-style
-        scraping, the typical pattern is:
+        Koda emits Prometheus metrics from the app service at{" "}
+        <code>/metrics</code>. The repository also ships Prometheus alert rules
+        and a Grafana dashboard that reference the metric names emitted by{" "}
+        <code>koda/services/metrics.py</code>.
       </p>
       <ul>
         <li>
-          Poll <code>/health</code> and <code>/api/runtime/ready</code> with your Prometheus
-          <code> blackbox_exporter</code>.
+          Scrape <code>:8090/metrics</code> for runtime, queue, cost, tools,
+          memory, RunGraph, proposals, skills, channels, quality cockpit, and
+          ops benchmark metrics.
         </li>
         <li>
-          Parse structured logs with Promtail or Vector to derive{" "}
-          <code>koda_task_*</code>, <code>koda_auth_*</code>, and{" "}
-          <code>koda_provider_*</code> metrics.
+          Keep blackbox probes for <code>/health</code> and{" "}
+          <code>/api/runtime/readiness</code> so liveness/readiness failures are
+          visible even when app metrics are degraded.
         </li>
         <li>
-          Build dashboards on the familiar trio: request volume, error rate,
-          queue depth.
+          Parse structured logs with Promtail or Vector for narrative incident
+          context that metrics cannot carry.
         </li>
       </ul>
 
@@ -126,7 +127,10 @@ curl https://koda.example.com/api/runtime/ready | jq`}
           Liveness probe: HTTP <code>GET /health</code> on <code>:8090</code>.
         </li>
         <li>
-          Readiness probe: HTTP <code>GET /api/runtime/ready</code>.
+          Readiness probe: HTTP <code>GET /api/runtime/readiness</code>.
+        </li>
+        <li>
+          Metrics scrape: HTTP <code>GET /metrics</code> on <code>:8090</code>.
         </li>
         <li>
           Doctor on a schedule: <code>koda doctor --json</code> every few

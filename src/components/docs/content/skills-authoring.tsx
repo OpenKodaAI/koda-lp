@@ -201,12 +201,47 @@ Review packages/cli/bin/koda.mjs for security issues`}
         fire the same skill.
       </Callout>
 
+      <h2 id="package-governance">Package governance</h2>
+      <p>
+        Local skill packages extend the file-based registry without bypassing
+        policy. Package install records include scanner decisions, lock data,
+        provenance, allowed tools, eval evidence, recommendation status, trust
+        summaries, and rollback state. Agents must explicitly enable
+        <code> enabled_skills</code> or <code> enabled_skill_packages</code>;
+        package tools cannot be called directly unless the dispatcher policy
+        allows the exact tool.
+      </p>
+      <ul>
+        <li>
+          <code>GET /api/control-plane/agents/:agent_id/skills/packages</code>{" "}
+          lists installed packages.
+        </li>
+        <li>
+          <code>POST /api/control-plane/agents/:agent_id/skills/packages/scan</code>{" "}
+          runs the supply-chain scanner before install.
+        </li>
+        <li>
+          <code>POST /api/control-plane/agents/:agent_id/skills/packages/install</code>{" "}
+          installs only after scanner review.
+        </li>
+        <li>
+          <code>POST /api/control-plane/agents/:agent_id/skills/packages/:package_id/evals/run</code>{" "}
+          records eval evidence for trust and recommendation status.
+        </li>
+        <li>
+          <code>POST /api/control-plane/agents/:agent_id/skills/packages/:package_id/rollback</code>{" "}
+          reverts an installed package through the recorded rollback path.
+        </li>
+      </ul>
+
       <h2 id="discovery">Listing and discovery</h2>
       <p>
-        Skills show up in three places: the <code>/skill</code> command with
-        no arguments, the dashboard's Skills catalogue, and the{" "}
-        <code>/api/control-plane/skills</code> endpoint (for programmatic
-        listing). All three share the same registry.
+        Skills show up in three places: the <code>/skill</code> command with no
+        arguments, the dashboard's Skills catalogue, and per-agent
+        control-plane routes such as{" "}
+        <code>/api/control-plane/agents/:agent_id/skills</code> and{" "}
+        <code>/api/control-plane/agents/:agent_id/skills/registry</code>. All
+        three share the same registry.
       </p>
 
       <h2 id="next">Next steps</h2>

@@ -34,8 +34,8 @@ export function ConceptsControlPlane() {
           execution time.
         </li>
         <li>
-          <strong>Access policy</strong> — allowed operators, Telegram users,
-          session handling.
+          <strong>Access policy</strong> — allowed operators, channel
+          identities, session handling.
         </li>
         <li>
           <strong>Integrations</strong> — connections catalogue, default wiring,
@@ -283,7 +283,7 @@ export function ConceptsControlPlane() {
           <Link href="/docs/api-reference/control-plane">
             Control-plane API reference
           </Link>{" "}
-          — every route, request, and response from the OpenAPI spec.
+          — the route inventory and stable schemas from the OpenAPI spec.
         </li>
       </ul>
     </>

@@ -49,6 +49,33 @@ export function ConceptsMemory() {
         </li>
       </ol>
 
+      <h2 id="governance-and-safety">Governance and safety</h2>
+      <p>
+        Current Koda memory is scoped and scanned before it becomes durable
+        context. The safety scanner blocks prompt injection, exfiltration
+        instructions, credential leakage, secret path/read attempts, and
+        invisible/control unicode before persistence.
+      </p>
+      <ul>
+        <li>
+          Namespace kinds include <code>user</code>, <code>agent</code>,{" "}
+          <code>squad</code>, <code>workspace</code>, <code>project</code>, and{" "}
+          <code>org</code>. Legacy rows resolve as agent-scoped memory.
+        </li>
+        <li>
+          Recall explanations include selected, dropped, stale/status,
+          conflict, namespace, sensitivity, source, and trust metadata.
+        </li>
+        <li>
+          Child runs do not recall or write shared memory unless their context
+          policy explicitly allows it.
+        </li>
+        <li>
+          RunGraph and context-governance payloads receive metadata-only memory
+          blocks. Raw memory text stays out of those traces.
+        </li>
+      </ul>
+
       <h2 id="memory-types">Memory types</h2>
       <p>
         Every memory is typed. The type drives the default TTL, the recall

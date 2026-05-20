@@ -135,10 +135,10 @@ export function OperationsTroubleshooting() {
       <h3 id="no-response">Agent doesn't reply</h3>
       <ul>
         <li>
-          <strong>Telegram allow list.</strong> Unapproved users are silently
-          dropped; the audit feed shows{" "}
-          <code>security.telegram.rejected</code>. Add the user ID / username
-          in Settings → Telegram access.
+          <strong>Channel gateway.</strong> Unknown, blocked, or revoked
+          Telegram identities are denied before enqueue. Open the channel
+          gateway for the agent, review unknown senders, and approve or block
+          deliberately.
         </li>
         <li>
           <strong>Draft agent.</strong> An unpublished agent won't accept

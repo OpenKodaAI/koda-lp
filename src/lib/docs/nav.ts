@@ -30,6 +30,11 @@ export const docsNav: DocNavSection[] = [
         description: "Control plane, runtime, knowledge, memory, artifacts.",
       },
       {
+        title: "Platform capabilities",
+        slug: "concepts/platform-capabilities",
+        description: "Squads, RunGraph, memory governance, proposals, evals, and channels.",
+      },
+      {
         title: "Control plane",
         slug: "concepts/control-plane",
         description: "The operator-facing configuration surface.",

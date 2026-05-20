@@ -10,7 +10,8 @@ export function IntegrationsProviders() {
         Providers are the model backends Koda invokes during task execution.
         The current control plane has managed verification for Anthropic
         (Claude), OpenAI, Google (Gemini), Ollama, ElevenLabs, Perplexity,
-        Mistral, Qwen, Kimi, Groq, DeepSeek, and xAI. Each connection is
+        Mistral, Qwen, Kimi, Groq, DeepSeek, xAI, OpenRouter, and local model
+        paths such as llama.cpp, MLX, Kokoro, and Whisper. Each connection is
         configured and verified through the control plane — credentials never
         live in per-agent <code>.env</code> files.
       </p>
@@ -74,6 +75,9 @@ export function IntegrationsProviders() {
               ["Groq", "API key + base URL", "OpenAI-compatible model API backed by Groq."],
               ["DeepSeek", "API key + base URL", "OpenAI-compatible model API backed by DeepSeek."],
               ["xAI", "API key + base URL", "OpenAI-compatible model API backed by xAI."],
+              ["OpenRouter", "API key + base URL", "Multi-provider OpenAI-compatible routing."],
+              ["llama.cpp / MLX", "Local runtime path", "Local model execution on supported hosts."],
+              ["Kokoro / Whisper", "Local model download + selection", "Text-to-speech and transcription paths."],
             ].map(([provider, auth, good]) => (
               <tr key={provider} className="border-b border-white/[0.04] last:border-b-0">
                 <td className="px-4 py-2 font-mono text-[12.5px] text-[var(--dark-text-primary)]">
@@ -109,6 +113,12 @@ export function IntegrationsProviders() {
         <li>
           <code>POST /api/control-plane/providers/:provider_id/connection/verify</code>{" "}
           — round-trip the credential against the provider's API.
+        </li>
+        <li>
+          <code>GET /api/control-plane/providers/ollama/models</code>,{" "}
+          <code>/providers/embedding/models</code>,{" "}
+          <code>/providers/whispercpp/models</code>, and voice/model download
+          routes — inspect and manage local model catalogs.
         </li>
       </ul>
 
