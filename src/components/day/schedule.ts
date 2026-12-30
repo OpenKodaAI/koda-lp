@@ -57,6 +57,15 @@ export const chapters: Chapter[] = [
     cost: 4.05,
   },
   {
+    id: "lunch",
+    at: h(12, 30),
+    label: "Lunch",
+    moods: { nova: "idle", rune: "waiting", juno: "idle", echo: "sleeping", bolt: "working", pixel: "idle" },
+    running: 1,
+    needsYou: 1,
+    cost: 5.9,
+  },
+  {
     id: "tasks",
     at: h(14),
     label: "Tasks",

@@ -8,6 +8,7 @@ import { HireSection } from "@/components/day/hire-section";
 import { HomeSection } from "@/components/day/home-section";
 import { Ledge } from "@/components/day/ledge";
 import { LiveSection } from "@/components/day/live-section";
+import { LunchSection } from "@/components/day/lunch-section";
 import { NightSection } from "@/components/day/night-section";
 import { RunSection } from "@/components/day/run-section";
 import { StatusSection } from "@/components/day/status-section";
@@ -32,6 +33,7 @@ export default function HomePage() {
           <HomeSection />
           <ChatSection />
           <HireSection />
+          <LunchSection />
           <TasksSection />
           <CodeSection />
           <div className="dusk" aria-hidden />

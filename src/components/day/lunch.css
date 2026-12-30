@@ -1,0 +1,234 @@
+/* The leash: four lengths, one choice. */
+.leash {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  max-width: 720px;
+  margin-top: 44px;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--bg-active);
+}
+
+.leash label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 44px;
+  border-radius: 12px;
+  color: var(--fg-secondary);
+  font-weight: 500;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 160ms var(--ease-out);
+}
+
+.leash label:hover {
+  color: var(--fg);
+}
+
+.leash label.on {
+  background: var(--bg-surface);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.14);
+  color: var(--fg);
+}
+
+.leash label:has(:focus-visible) {
+  outline: 2px solid var(--ring);
+}
+
+.leash input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* A corridor seen from the side: rooms one after the other, a door before each. */
+.corridor {
+  position: relative;
+  margin-top: 36px;
+}
+
+.corridor ol {
+  display: grid;
+  grid-template-columns: repeat(var(--rooms), minmax(0, 1fr));
+}
+
+.room {
+  position: relative;
+  padding-top: 218px;
+}
+
+/* The floor. */
+.room::before {
+  content: "";
+  position: absolute;
+  inset: 208px 0 auto;
+  height: 2px;
+  background: var(--fg);
+  opacity: 0.18;
+  transition: opacity 300ms var(--ease-out);
+}
+
+.room:first-child::before,
+.room[data-reached="true"]::before {
+  opacity: 1;
+}
+
+.room-name {
+  display: block;
+  padding: 4px 8px 0;
+  color: var(--fg-muted);
+  font-size: 15px;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.room-name b {
+  display: block;
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.room[data-reached="false"] .room-name b {
+  color: var(--fg-muted);
+}
+
+.corridor-walker {
+  position: absolute;
+  z-index: 1;
+  top: 90px;
+  left: calc(100% * (var(--place) + 0.5) / var(--rooms));
+  translate: -50% 0;
+  transition: left 900ms var(--ease-in-out);
+}
+
+.door {
+  position: absolute;
+  top: 40px;
+  left: -6px;
+  width: 12px;
+  height: 168px;
+  border-radius: 7px 7px 0 0;
+  background: var(--bg-active);
+}
+
+.door-panel {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--fg);
+  transform-origin: 50% 0;
+  transition:
+    transform 520ms var(--ease-out),
+    background-color 300ms var(--ease-out);
+}
+
+/* Open doors lift out of the way. */
+.door[data-state="yes"] .door-panel {
+  transform: scaleY(0.09);
+  background: var(--success);
+}
+
+.door[data-state="asks"] .door-panel {
+  background: var(--warning);
+}
+
+.door-sign {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  translate: -50% 0;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  box-shadow: 0 0 0 1px var(--line-strong);
+}
+
+.door[data-state="asks"] .door-sign {
+  color: var(--warning);
+}
+
+.corridor-says {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  min-height: 40px;
+  margin-top: 32px;
+  font-size: 18px;
+}
+
+.corridor-small {
+  max-width: 48em;
+  margin-top: 14px;
+  color: var(--fg-muted);
+  font-size: 15px;
+}
+
+/* On a phone the corridor becomes a stairway down. */
+@media (max-width: 860px) {
+  .leash {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .corridor ol {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: 74px;
+  }
+
+  .room {
+    display: flex;
+    align-items: center;
+    padding: 0 0 0 108px;
+  }
+
+  .room::before {
+    inset: 0 auto 0 0;
+    width: 2px;
+    height: auto;
+  }
+
+  .room-name {
+    padding: 6px 0 0;
+    text-align: left;
+  }
+
+  .corridor-walker {
+    top: calc(74px * (var(--place) + 0.5));
+    left: 54px;
+    translate: -50% -50%;
+    transition: top 900ms var(--ease-in-out);
+  }
+
+  .corridor-walker svg {
+    --km-size: 70px !important;
+  }
+
+  .door {
+    top: -5px;
+    left: 0;
+    width: 100%;
+    height: 10px;
+    border-radius: 0 7px 7px 0;
+  }
+
+  .door-panel {
+    transform-origin: 0 50%;
+  }
+
+  .door[data-state="yes"] .door-panel {
+    transform: scaleX(0.05);
+  }
+
+  .door-sign {
+    top: 50%;
+    right: 12px;
+    left: auto;
+    translate: 0 -50%;
+  }
+}
