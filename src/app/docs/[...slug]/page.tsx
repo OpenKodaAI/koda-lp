@@ -9,6 +9,7 @@ import { liveHref, repoFile } from "@/koda/site";
 import { agent } from "@/koda/team";
 import { loadDoc, loadMeta } from "@/lib/docs/load";
 import { allPages, neighbours, sectionOf } from "@/lib/docs/nav";
+import { shareCard } from "@/lib/docs/share";
 
 type Props = { params: Promise<{ slug: string[] }> };
 
@@ -26,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description: summary,
     alternates: { canonical: `/docs/${slug}` },
-    openGraph: { title: `${title} | Koda docs`, description: summary, url: `/docs/${slug}` },
+    ...shareCard(`${title} | Koda docs`, summary, `/docs/${slug}`),
   };
 }
 
