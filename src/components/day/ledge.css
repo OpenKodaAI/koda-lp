@@ -1,3 +1,9 @@
+@property --peek {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
 /*
  * Every walker is a point on the ledge. `--walk` (0 in the hero, 1 on the status bar) blends its
  * place and its scale; `--hop` is the arc between the two. Only transforms change.
@@ -44,10 +50,21 @@
   width: var(--full);
   height: var(--full);
   /* Bodies rest on a ground line at 90.5% of their box. */
-  transform: translateY(calc(7.5% * (var(--big) * (1 - var(--walk)) + var(--small) * var(--walk))))
+  /* On the bar they peek over its edge, so they cover less of what you read. */
+  transform: translateY(calc(7.5% * (var(--big) * (1 - var(--walk)) + var(--small) * var(--walk)) + var(--peek) * var(--walk)))
     scale(calc(var(--big) * (1 - var(--walk)) + var(--small) * var(--walk)));
   transform-origin: 50% 100%;
   will-change: transform;
+}
+
+.walker-body {
+  --peek: calc(var(--full) * var(--small) * 0.24);
+  transition: --peek 200ms;
+}
+
+.walker:hover .walker-body,
+.walker-body:focus-visible {
+  --peek: 0px;
 }
 
 .walker-body:focus-visible {

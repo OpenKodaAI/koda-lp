@@ -568,6 +568,7 @@
 
 .segmented {
   display: inline-flex;
+  max-width: 100%;
   padding: 3px;
   border-radius: 11px;
   background: var(--bg-active);
@@ -583,8 +584,13 @@
   cursor: pointer;
 }
 
+.segmented-lg label {
+  padding: 8px 18px;
+  font-size: 15px;
+}
+
 .segmented label.on {
-  background: var(--bg-surface);
+  background: var(--bg-raised);
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.14);
   color: var(--fg);
   font-weight: 500;
@@ -784,8 +790,10 @@
 
 .perches {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--count), minmax(0, 1fr));
   align-items: end;
+  max-width: calc(var(--count) * 175px);
+  min-height: 460px;
   gap: clamp(6px, 2vw, 28px);
 }
 
@@ -800,7 +808,36 @@
   height: max(3px, calc(var(--v) * 300px));
   margin-bottom: 12px;
   border-radius: 6px 6px 0 0;
-  background: linear-gradient(var(--fur), color-mix(in oklab, var(--fur) 55%, var(--bg-canvas)));
+  background: linear-gradient(var(--color), color-mix(in oklab, var(--color) 55%, var(--bg-canvas)));
+}
+
+/* Bars grow one after the other when the view changes. */
+@media (prefers-reduced-motion: no-preference) {
+  .perch {
+    animation: perch-grow 520ms var(--ease-out) calc(var(--i) * 40ms) both;
+  }
+}
+
+@keyframes perch-grow {
+  from {
+    height: 3px;
+  }
+}
+
+.perch-logo {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  margin-bottom: 10px;
+  border-radius: 15px;
+  background: #ffffff;
+  color: #111113;
+}
+
+.perch-name {
+  font-weight: 500;
+  text-align: center;
 }
 
 .perch-koda {
@@ -817,8 +854,15 @@
     --km-size: 52px !important;
     margin-bottom: -6px;
   }
+  .perches {
+    min-height: 320px;
+  }
   .perch {
-    height: max(3px, calc(var(--v) * 220px));
+    height: max(3px, calc(var(--v) * 200px));
+  }
+  .perch-logo {
+    width: 40px;
+    height: 40px;
   }
 }
 
@@ -910,39 +954,16 @@
   }
 }
 
-/* ---- What works, run it, good night ---- */
-
-.status-columns {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(28px, 5vw, 72px);
-  margin-top: 64px;
-}
-
-@media (max-width: 860px) {
-  .status-columns {
-    grid-template-columns: minmax(0, 1fr);
-    margin-top: 40px;
-  }
-}
-
-.promise {
-  max-width: 26em;
-  margin-top: 72px;
-  font-size: clamp(22px, 2.6vw, 36px);
-  font-weight: 500;
-  line-height: 1.25;
-  letter-spacing: -0.02em;
-}
+/* ---- Run it, good night ---- */
 
 .commands {
-  margin-top: 56px;
+  margin-top: 28px;
   border-top: 1px solid var(--line-strong);
 }
 
 .commands li {
   display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 8px 24px;
   padding-block: 18px;
@@ -953,11 +974,6 @@
   font-size: clamp(15px, 1.9vw, 26px);
   letter-spacing: -0.02em;
   overflow-wrap: anywhere;
-}
-
-.commands-note {
-  color: var(--fg-muted);
-  font-size: 15px;
 }
 
 .copy {
@@ -977,20 +993,6 @@
   color: var(--fg);
 }
 
-@media (max-width: 760px) {
-  .commands li {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-  .commands-note {
-    grid-row: 2;
-    grid-column: 1;
-  }
-  .copy {
-    grid-row: 1;
-    grid-column: 2;
-  }
-}
-
 .goodnight {
   display: flex;
   flex-wrap: wrap;
@@ -1003,7 +1005,7 @@
   font-size: 14px;
 }
 
-.goodnight p:first-child {
+.goodnight-word {
   color: var(--fg);
   font-size: clamp(44px, 7vw, 104px);
   font-weight: 600;
@@ -1011,8 +1013,8 @@
   line-height: 1;
 }
 
-.goodnight p:last-child {
-  max-width: 32em;
+.goodnight > div {
+  max-width: 30em;
 }
 
 @media (max-width: 560px) {
@@ -1028,5 +1030,18 @@
   .segmented label {
     flex: 1;
     text-align: center;
+  }
+}
+
+@media (max-width: 560px) {
+  .segmented-lg {
+    display: flex;
+  }
+  .segmented-lg label {
+    flex: 1 1 auto;
+    padding-inline: 8px;
+    font-size: 14px;
+    text-align: center;
+    white-space: normal;
   }
 }

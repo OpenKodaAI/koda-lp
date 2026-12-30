@@ -1,92 +1,93 @@
-import Link from "next/link";
-import { StateGlyph, type StateKind } from "@/components/state-glyph";
-import { kodaSource, repoFile } from "@/koda/site";
-import { Section } from "./section";
+"use client";
 
-const columns: { title: string; kind: StateKind; hue?: number; note: string; items: string[] }[] = [
-  {
-    title: "Works today",
-    kind: "done",
-    hue: 155,
-    note: "In the browser build, on sample data",
-    items: [
-      "Every screen: home, chat, agents, tasks, automations, code, reports, settings",
-      "Dark and light themes, English and Brazilian Portuguese",
-      "Accessibility checks on every route in CI",
-      "In the desktop build, on real data: agents, direct messages, search, settings, model providers and an encrypted vault for keys",
-    ],
-  },
-  {
-    title: "Being built",
-    kind: "in-progress",
-    hue: 85,
-    note: "Milestone 3, the engine",
-    items: [
-      "Runs that stream, pause, resume and survive a crash",
-      "File, shell and web tools behind permissions and approvals",
-      "A sandbox for shell commands and a kill switch",
-      "Long conversations with real models, tested with real keys",
-    ],
-  },
-  {
-    title: "Next",
-    kind: "planned",
-    note: "Milestones 4 to 11",
-    items: [
-      "Memory, skills and knowledge",
-      "Integrations and MCP servers",
-      "Real Git, pull requests and pipelines",
-      "Tasks, channels and automations on the engine",
-      "Computer use, remote access, signed installers",
-    ],
-  },
+import Link from "next/link";
+import { useState, type CSSProperties } from "react";
+import { Check } from "lucide-react";
+import { Mascot } from "@/koda/mascots/Mascot";
+import { kodaSource } from "@/koda/site";
+import { agent } from "@/koda/team";
+import { Section } from "./section";
+import "./status.css";
+
+/** Koda's own plan (docs/plan/logic-phase.pt-BR.md). Update with `scripts/sync-koda.mjs`. */
+const milestones: { name: string; what: string }[] = [
+  { name: "Ground", what: "The specification, the Core process, the database and a typed contract between the two sides." },
+  { name: "Spine", what: "Agents, conversations, the sidebar, settings, search and the vault for keys." },
+  { name: "Models", what: "Real providers with your own keys or a local model, prices, and a ledger of every call." },
+  { name: "Engine", what: "Runs that stream, pause and survive a crash. Tools, permissions, approvals and the sandbox." },
+  { name: "Memory", what: "What agents remember, skills, knowledge, attachments and the files they make." },
+  { name: "Tools", what: "MCP servers and the services you connect, with several accounts each." },
+  { name: "Code", what: "Real Git, worktrees, terminals, pull requests and pipelines on GitHub and GitLab." },
+  { name: "Work", what: "Tasks, channels where agents delegate, automations and notifications." },
+  { name: "Reports", what: "Where the money went, budgets and the full status bar." },
+  { name: "Hands", what: "Agents that use a browser, and later your computer, with a switch that stops them." },
+  { name: "Away", what: "Your team from your phone, and work on other machines over SSH." },
+  { name: "Release", what: "Security review, performance, signed installers and updates." },
 ];
+/** The milestone being built. Everything before it is closed. */
+const NOW = 3;
 
 export function StatusSection() {
+  const [at, setAt] = useState(NOW);
+  const state = at < NOW ? "Closed" : at === NOW ? "Being built now" : at === NOW + 1 ? "Next" : "Planned";
+
   return (
     <Section
       id="status"
-      head="stack"
       title="What is real, as of tonight"
       intro={
         <p>
-          Koda is early and says so. The interface is finished; the Core that runs agents is being
-          built behind it, milestone by milestone, in the open.
+          The whole interface works on sample data. The Core that runs real agents is being built behind it,
+          in twelve steps and in the open. Rune is on the fourth.
         </p>
       }
     >
-      <div className="status-columns">
-        {columns.map((column) => (
-          <section key={column.title} aria-label={column.title}>
-            <h3 className="flex items-center gap-2 text-lg font-semibold">
-              <StateGlyph kind={column.kind} hue={column.hue} size={18} />
-              {column.title}
-            </h3>
-            <p className="mt-1 text-sm text-fg-muted">{column.note}</p>
-            <ul className="mt-5">
-              {column.items.map((item) => (
-                <li key={item} className="border-t border-line py-3 leading-snug text-fg-secondary">
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
+      <div className="path" style={{ "--at": at, "--count": milestones.length, "--now": NOW } as CSSProperties}>
+        <span className="path-koda">
+          <Mascot spec={agent("rune").spec} mood={at < NOW ? "success" : at === NOW ? "working" : "thinking"} size={92} />
+        </span>
+        <ol>
+          {milestones.map((m, i) => (
+            <li key={m.name}>
+              <button type="button" className="stone" data-state={i < NOW ? "done" : i === NOW ? "now" : "later"} aria-pressed={i === at} onClick={() => setAt(i)}>
+                <span className="stone-dot">{i < NOW ? <Check className="size-3.5" strokeWidth={3} aria-hidden /> : i}</span>
+                <span className="stone-name">{m.name}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
       </div>
-      <p className="mt-10 max-w-[44em] text-fg-muted">
+      <p className="path-what" aria-live="polite">
+        <span className="text-fg-muted">
+          Milestone {at}, {state.toLowerCase()}.
+        </span>{" "}
+        {milestones[at]!.what}
+      </p>
+
+      <div className="today">
+        <div>
+          <h3>In your browser, tonight</h3>
+          <p>Every screen, on sample data. Both themes, English and Brazilian Portuguese, checked for accessibility on every route.</p>
+        </div>
+        <div>
+          <h3>On your desktop, tonight</h3>
+          <p>Real agents, direct messages, search, model providers and the key vault. Screens without logic yet say “Coming soon”.</p>
+        </div>
+        <div>
+          <h3>Always</h3>
+          <p>No account and no Koda server. Your data is a SQLite file and a few folders on your machine, and the code is MIT.</p>
+        </div>
+      </div>
+      <p className="mt-8 text-[15px] text-fg-muted">
         Checked against{" "}
         <a className="link" href={kodaSource.url}>
           koda@{kodaSource.short}
-        </a>{" "}
-        ({kodaSource.date}). The details are in <Link className="link" href="/docs/start/status">What works today</Link> and the{" "}
-        <a className="link" href={repoFile("README.md#roadmap")}>
-          roadmap
         </a>
+        , {kodaSource.date}. Screen by screen in{" "}
+        <Link className="link" href="/docs/start/status">
+          What works today
+        </Link>
         .
-      </p>
-      <p className="promise">
-        No account and no Koda server. Your data is one SQLite file and a few folders on your machine,
-        your keys sit in an encrypted vault, and the code is MIT.
       </p>
     </Section>
   );

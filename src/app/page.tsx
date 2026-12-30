@@ -14,6 +14,7 @@ import { RunSection } from "@/components/day/run-section";
 import { StatusSection } from "@/components/day/status-section";
 import { TasksSection } from "@/components/day/tasks-section";
 import { WindowLight } from "@/components/day/window-light";
+import { Search } from "@/components/search/search";
 import { TitleBar } from "@/components/window/title-bar";
 import "@/components/day/day.css";
 
@@ -21,7 +22,7 @@ export default function HomePage() {
   return (
     <>
       <div data-chrome data-theme="light">
-        <TitleBar current="home" />
+        <TitleBar current="home" trailing={<Search shape="tab" keys="always" />} />
         <div className="window-frame" />
         <Ledge />
         <DayBar />
