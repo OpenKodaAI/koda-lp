@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { useInView } from "framer-motion";
-import { ArrowUp, Check, CircleHelp } from "lucide-react";
+import { ArrowUp, AtSign, Check, ChevronRight, CircleHelp, FileText, FlaskConical, Lightbulb, Pencil, Search } from "lucide-react";
 import { Mascot } from "@/koda/mascots/Mascot";
 import type { AgentMood } from "@/koda/mascots/types";
 import { agent, team } from "@/koda/team";
@@ -14,7 +14,14 @@ import { Section } from "./section";
 interface Line {
   from: "you" | string;
   text: ReactNode;
-  work?: string;
+  work?: { title: string; steps: Step[] };
+}
+
+interface Step {
+  icon: typeof FileText;
+  verb: string;
+  target: string;
+  change?: string;
 }
 
 /** The #launch channel of the sample workspace, shortened. */
@@ -29,7 +36,16 @@ const script: Line[] = [
   },
   {
     from: "rune",
-    work: "Worked for 38s · 8 steps",
+    work: {
+      title: "Worked for 38s · 5 steps",
+      steps: [
+        { icon: Search, verb: "Searched", target: "annual toggle" },
+        { icon: FileText, verb: "Read", target: "src/pricing/PlanToggle.tsx" },
+        { icon: Lightbulb, verb: "Thought", target: "about the label below 400px" },
+        { icon: Pencil, verb: "Edited", target: "src/pricing/PlanToggle.tsx", change: "+2 −2" },
+        { icon: FlaskConical, verb: "Ran", target: "pnpm test pricing" },
+      ],
+    },
     text: (
       <>
         On it. The label wraps below 400px, so I will shorten it to “Yearly” and ask{" "}
@@ -40,6 +56,14 @@ const script: Line[] = [
   { from: "juno", text: "Rune pushed the fallback. Re-reviewing now, looks good at first glance." },
   { from: "echo", text: "Nobody else launches on Friday morning." },
 ];
+
+/** Draws "@Name" in plain text as the agent's token. */
+function withMentions(text: string): ReactNode {
+  return text.split(/(@\w+)/).map((part, i) => {
+    const who = part.startsWith("@") ? team.find((a) => a.name.toLowerCase() === part.slice(1).toLowerCase()) : undefined;
+    return who ? <Mention key={i} id={who.id} /> : part;
+  });
+}
 
 /** What a mentioned agent answers here. The app's browser build uses canned replies too. */
 const replies: Record<string, string> = {
@@ -82,13 +106,37 @@ export function ChatSection() {
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
   useEffect(() => {
-    if (extra.length || typing) {
+    if (extra.length || typing || (shown > 0 && shown <= script.length)) {
       scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: reduced ? "auto" : "smooth" });
     }
-  }, [extra, typing, reduced]);
+  }, [extra, typing, shown, reduced]);
 
-  const mention = (name: string) => {
-    setDraft((d) => (d.includes(`@${name}`) ? d : `${d}${d && !d.endsWith(" ") ? " " : ""}@${name} `));
+  // Typing "@" opens the list of agents, filtered by what follows it.
+  const query = /(?:^|\s)@(\w*)$/.exec(draft)?.[1];
+  const [closed, setClosed] = useState(false);
+  const [active, setActive] = useState(0);
+  const matches = useMemo(
+    () => (query === undefined || closed ? [] : team.filter((a) => a.name.toLowerCase().startsWith(query.toLowerCase()))),
+    [query, closed],
+  );
+  const complete = (name: string) => {
+    setDraft((d) => d.replace(/@\w*$/, `@${name} `));
+    setActive(0);
+    input.current?.focus();
+  };
+  const onKey = (event: KeyboardEvent) => {
+    if (!matches.length) return;
+    const step = event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0;
+    if (step) setActive((i) => (i + step + matches.length) % matches.length);
+    else if (event.key === "Enter" || event.key === "Tab") complete(matches[active % matches.length]!.name);
+    else if (event.key === "Escape") setClosed(true);
+    else return;
+    event.preventDefault();
+  };
+
+  const startMention = () => {
+    setClosed(false);
+    setDraft((d) => `${d}${d && !d.endsWith(" ") ? " " : ""}@`);
     // After the new value is in the field, so typing goes on from its end.
     requestAnimationFrame(() => {
       input.current?.focus();
@@ -122,13 +170,10 @@ export function ChatSection() {
       intro={
         <>
           <p>
-            Direct messages, channels with several agents, coding sessions. Mention anyone with @ and
-            they join in. Reasoning and tool calls fold into one line you can open.
+            Type @ and pick anyone; they join in. What they did folds into one line, so open it when you
+            are curious and skip it when you are not.
           </p>
-          <p>
-            Anything that needs a decision waits for you above the composer, and nobody answers it in
-            your place.
-          </p>
+          <p>Decisions wait for you above the composer. Nobody answers them in your place.</p>
         </>
       }
     >
@@ -144,12 +189,12 @@ export function ChatSection() {
         </div>
 
         <div ref={scroller} className="chat-scroll" tabIndex={0} role="log" aria-label="Sample conversation in #launch">
-          {script.map((line, i) => (
+          {script.slice(0, shown).map((line, i) => (
             <Message
               key={i}
               from={line.from}
               work={line.work}
-              hidden={shown <= i}
+              fresh={!reduced}
               mood={speaking === line.from ? "speaking" : "idle"}
             >
               {line.text}
@@ -157,7 +202,7 @@ export function ChatSection() {
           ))}
           {extra.map((line) => (
             <Message key={`x${line.key}`} from={line.from} mood="idle" fresh>
-              {line.text}
+              {withMentions(line.text)}
             </Message>
           ))}
           {typing ? (
@@ -204,28 +249,50 @@ export function ChatSection() {
           <label htmlFor="composer" className="sr-only">
             Message #launch
           </label>
+          {matches.length ? (
+            <ul id="mention-menu" role="listbox" aria-label="Agents" className="mention-menu">
+              {matches.map((a, i) => (
+                <li
+                  key={a.id}
+                  id={`mention-${a.id}`}
+                  role="option"
+                  aria-selected={i === active}
+                  onPointerMove={() => setActive(i)}
+                  onPointerDown={(event) => {
+                    event.preventDefault();
+                    complete(a.name);
+                  }}
+                >
+                  <Mascot spec={a.spec} size={26} animated={false} />
+                  <b>{a.name}</b>
+                  <span>{a.role}</span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
           <input
             ref={input}
             id="composer"
+            role="combobox"
+            aria-expanded={matches.length > 0}
+            aria-controls="mention-menu"
+            aria-autocomplete="list"
+            aria-activedescendant={matches.length ? `mention-${matches[active % matches.length]!.id}` : undefined}
             value={draft}
-            onChange={(event) => setDraft(event.target.value)}
+            onKeyDown={onKey}
+            onChange={(event) => {
+              setDraft(event.target.value);
+              setClosed(false);
+              setActive(0);
+            }}
             maxLength={240}
             autoComplete="off"
-            placeholder="Message #launch"
+            placeholder="Message #launch, @ to mention an agent"
           />
           <div className="flex items-center gap-1">
-            {["rune", "echo", "pixel", "sage"].map((id) => (
-              <button
-                key={id}
-                type="button"
-                className="mention-chip"
-                aria-label={`Mention ${agent(id).name}`}
-                onClick={() => mention(agent(id).name)}
-              >
-                <Mascot spec={agent(id).spec} size={22} animated={false} />
-                <span className="max-sm:hidden">{agent(id).name}</span>
-              </button>
-            ))}
+            <button type="button" className="mention-chip" aria-label="Mention an agent" onClick={() => startMention()}>
+              <AtSign className="size-4" aria-hidden />
+            </button>
             <button type="submit" className="send" aria-label="Send" disabled={!draft.trim() || Boolean(typing)}>
               <ArrowUp className="size-4" strokeWidth={2.25} aria-hidden />
             </button>
@@ -244,33 +311,47 @@ function Message({
   from,
   work,
   mood,
-  hidden = false,
   fresh = false,
   children,
 }: {
   from: string;
-  work?: string;
+  work?: Line["work"];
   mood: AgentMood;
-  hidden?: boolean;
   fresh?: boolean;
   children: ReactNode;
 }) {
   if (from === "you") {
     return (
-      <div className={cn("message ml-auto max-w-[85%]", fresh && "message-fresh")} data-hidden={hidden}>
+      <div className={cn("message ml-auto max-w-[85%]", fresh && "message-fresh")}>
         <p className="bubble">{children}</p>
       </div>
     );
   }
   const who = agent(from);
   return (
-    <div className={cn("message flex gap-3", fresh && "message-fresh")} data-hidden={hidden}>
+    <div className={cn("message flex gap-3", fresh && "message-fresh")}>
       <Mascot spec={who.spec} mood={mood} size={48} className="-mt-1" />
       <div className="min-w-0">
         <p className="text-[13px] text-fg-muted">
           <strong className="font-semibold text-fg">{who.name}</strong> {who.role}
-          {work ? ` · ${work}` : ""}
         </p>
+        {work ? (
+          <details className="work">
+            <summary>
+              {work.title}
+              <ChevronRight className="size-3.5" aria-hidden />
+            </summary>
+            <ol>
+              {work.steps.map((step) => (
+                <li key={step.verb + step.target}>
+                  <step.icon className="size-3.5 text-fg-muted" strokeWidth={1.75} aria-hidden />
+                  {step.verb} <code>{step.target}</code>
+                  {step.change ? <span className="text-success">{step.change}</span> : null}
+                </li>
+              ))}
+            </ol>
+          </details>
+        ) : null}
         <p className="leading-relaxed">{children}</p>
       </div>
     </div>

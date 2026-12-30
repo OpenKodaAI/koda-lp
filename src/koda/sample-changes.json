@@ -1,0 +1,565 @@
+{
+ "branch": "feature/checkout-flow-v2",
+ "base": "main",
+ "note": {
+  "who": "juno",
+  "path": "src/checkout/validators.ts",
+  "line": 8,
+  "body": "The `i` flag lets lowercase postcodes through (`k1a 0b1`). Fine for validation, but normalize with `toUpperCase()` before we store it, or the label printer chokes."
+ },
+ "files": [
+  {
+   "path": "src/checkout/validators.ts",
+   "language": "typescript",
+   "status": "modified",
+   "staged": true,
+   "added": 14,
+   "removed": 3,
+   "hunks": [
+    {
+     "header": "@@ -1,4 +1,13 @@",
+     "lines": [
+      {
+       "kind": "context",
+       "text": "import { z } from 'zod';",
+       "old": 1,
+       "new": 1
+      },
+      {
+       "kind": "context",
+       "text": "",
+       "old": 2,
+       "new": 2
+      },
+      {
+       "kind": "del",
+       "text": "const POSTAL = /^\\d{5}(-\\d{4})?$/;",
+       "old": 3,
+       "new": null
+      },
+      {
+       "kind": "add",
+       "text": "export function postalPattern(country: string): RegExp {",
+       "old": null,
+       "new": 3
+      },
+      {
+       "kind": "add",
+       "text": "  switch (country) {",
+       "old": null,
+       "new": 4
+      },
+      {
+       "kind": "add",
+       "text": "    case 'US':",
+       "old": null,
+       "new": 5
+      },
+      {
+       "kind": "add",
+       "text": "      return /^\\d{5}(-\\d{4})?$/;",
+       "old": null,
+       "new": 6
+      },
+      {
+       "kind": "add",
+       "text": "    case 'CA':",
+       "old": null,
+       "new": 7
+      },
+      {
+       "kind": "add",
+       "text": "      return /^[A-Z]\\d[A-Z] ?\\d[A-Z]\\d$/i;",
+       "old": null,
+       "new": 8
+      },
+      {
+       "kind": "add",
+       "text": "    default:",
+       "old": null,
+       "new": 9
+      },
+      {
+       "kind": "add",
+       "text": "      return /^[\\w\\s-]{3,10}$/;",
+       "old": null,
+       "new": 10
+      },
+      {
+       "kind": "add",
+       "text": "  }",
+       "old": null,
+       "new": 11
+      },
+      {
+       "kind": "add",
+       "text": "}",
+       "old": null,
+       "new": 12
+      },
+      {
+       "kind": "context",
+       "text": "",
+       "old": 4,
+       "new": 13
+      }
+     ]
+    },
+    {
+     "header": "@@ -8,7 +17,9 @@ export const addressSchema = z.object({",
+     "lines": [
+      {
+       "kind": "context",
+       "text": "  line2: z.string().optional(),",
+       "old": 8,
+       "new": 17
+      },
+      {
+       "kind": "context",
+       "text": "  city: z.string().min(1),",
+       "old": 9,
+       "new": 18
+      },
+      {
+       "kind": "context",
+       "text": "  country: z.string().length(2),",
+       "old": 10,
+       "new": 19
+      },
+      {
+       "kind": "del",
+       "text": "  postalCode: z.string().regex(POSTAL),",
+       "old": 11,
+       "new": null
+      },
+      {
+       "kind": "del",
+       "text": "});",
+       "old": 12,
+       "new": null
+      },
+      {
+       "kind": "add",
+       "text": "  postalCode: z.string().trim(),",
+       "old": null,
+       "new": 20
+      },
+      {
+       "kind": "add",
+       "text": "}).refine((a) => postalPattern(a.country).test(a.postalCode), {",
+       "old": null,
+       "new": 21
+      },
+      {
+       "kind": "add",
+       "text": "  message: 'Enter a valid postal code', path: ['postalCode'],",
+       "old": null,
+       "new": 22
+      },
+      {
+       "kind": "add",
+       "text": "});",
+       "old": null,
+       "new": 23
+      },
+      {
+       "kind": "context",
+       "text": "",
+       "old": 13,
+       "new": 24
+      },
+      {
+       "kind": "context",
+       "text": "export type Address = z.infer<typeof addressSchema>;",
+       "old": 14,
+       "new": 25
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "path": "tests/checkout/address.e2e.ts",
+   "language": "typescript",
+   "status": "added",
+   "staged": true,
+   "added": 22,
+   "removed": 0,
+   "hunks": [
+    {
+     "header": "@@ -0,0 +1,22 @@",
+     "lines": [
+      {
+       "kind": "add",
+       "text": "import { expect, test } from '@playwright/test';",
+       "old": null,
+       "new": 1
+      },
+      {
+       "kind": "add",
+       "text": "",
+       "old": null,
+       "new": 2
+      },
+      {
+       "kind": "add",
+       "text": "// Regression for KODA-38: Canadian postcodes were rejected at checkout.",
+       "old": null,
+       "new": 3
+      },
+      {
+       "kind": "add",
+       "text": "const cases = [",
+       "old": null,
+       "new": 4
+      },
+      {
+       "kind": "add",
+       "text": "  { country: 'US', postal: '94107', ok: true },",
+       "old": null,
+       "new": 5
+      },
+      {
+       "kind": "add",
+       "text": "  { country: 'US', postal: '9410', ok: false },",
+       "old": null,
+       "new": 6
+      },
+      {
+       "kind": "add",
+       "text": "  { country: 'CA', postal: 'K1A 0B1', ok: true },",
+       "old": null,
+       "new": 7
+      },
+      {
+       "kind": "add",
+       "text": "  { country: 'PT', postal: '1000-001', ok: true },",
+       "old": null,
+       "new": 8
+      },
+      {
+       "kind": "add",
+       "text": "];",
+       "old": null,
+       "new": 9
+      },
+      {
+       "kind": "add",
+       "text": "",
+       "old": null,
+       "new": 10
+      },
+      {
+       "kind": "add",
+       "text": "for (const { country, postal, ok } of cases) {",
+       "old": null,
+       "new": 11
+      },
+      {
+       "kind": "add",
+       "text": "  test(`postal ${postal} in ${country} is ${ok ? 'accepted' : 'rejected'}`, async ({ page }) => {",
+       "old": null,
+       "new": 12
+      },
+      {
+       "kind": "add",
+       "text": "    await page.goto('/checkout/address');",
+       "old": null,
+       "new": 13
+      },
+      {
+       "kind": "add",
+       "text": "    await page.getByLabel('Country').selectOption(country);",
+       "old": null,
+       "new": 14
+      },
+      {
+       "kind": "add",
+       "text": "    await page.getByLabel('Postal code').fill(postal);",
+       "old": null,
+       "new": 15
+      },
+      {
+       "kind": "add",
+       "text": "    await page.getByRole('button', { name: 'Continue' }).click();",
+       "old": null,
+       "new": 16
+      },
+      {
+       "kind": "add",
+       "text": "",
+       "old": null,
+       "new": 17
+      },
+      {
+       "kind": "add",
+       "text": "    const error = page.getByText('Enter a valid postal code');",
+       "old": null,
+       "new": 18
+      },
+      {
+       "kind": "add",
+       "text": "    if (ok) await expect(error).toBeHidden();",
+       "old": null,
+       "new": 19
+      },
+      {
+       "kind": "add",
+       "text": "    else await expect(error).toBeVisible();",
+       "old": null,
+       "new": 20
+      },
+      {
+       "kind": "add",
+       "text": "  });",
+       "old": null,
+       "new": 21
+      },
+      {
+       "kind": "add",
+       "text": "}",
+       "old": null,
+       "new": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "path": "src/checkout/AddressForm.tsx",
+   "language": "tsx",
+   "status": "modified",
+   "staged": false,
+   "added": 5,
+   "removed": 2,
+   "hunks": [
+    {
+     "header": "@@ -18,7 +18,9 @@ export function AddressForm({ onSubmit }: AddressFormProps) {",
+     "lines": [
+      {
+       "kind": "context",
+       "text": "  const form = useForm<Address>({",
+       "old": 18,
+       "new": 18
+      },
+      {
+       "kind": "context",
+       "text": "    resolver: zodResolver(addressSchema),",
+       "old": 19,
+       "new": 19
+      },
+      {
+       "kind": "del",
+       "text": "    mode: 'onSubmit',",
+       "old": 20,
+       "new": null
+      },
+      {
+       "kind": "add",
+       "text": "    mode: 'onBlur',",
+       "old": null,
+       "new": 20
+      },
+      {
+       "kind": "add",
+       "text": "    reValidateMode: 'onChange',",
+       "old": null,
+       "new": 21
+      },
+      {
+       "kind": "context",
+       "text": "  });",
+       "old": 21,
+       "new": 22
+      },
+      {
+       "kind": "add",
+       "text": "  const country = form.watch('country');",
+       "old": null,
+       "new": 23
+      },
+      {
+       "kind": "context",
+       "text": "",
+       "old": 22,
+       "new": 24
+      },
+      {
+       "kind": "context",
+       "text": "  return (",
+       "old": 23,
+       "new": 25
+      },
+      {
+       "kind": "context",
+       "text": "    <form onSubmit={form.handleSubmit(onSubmit)} className=\"grid gap-3\">",
+       "old": 24,
+       "new": 26
+      }
+     ]
+    },
+    {
+     "header": "@@ -41,4 +43,5 @@",
+     "lines": [
+      {
+       "kind": "context",
+       "text": "      <Field label=\"Postal code\" error={form.formState.errors.postalCode?.message}>",
+       "old": 41,
+       "new": 43
+      },
+      {
+       "kind": "del",
+       "text": "        <Input {...form.register('postalCode')} autoComplete=\"postal-code\" />",
+       "old": 42,
+       "new": null
+      },
+      {
+       "kind": "add",
+       "text": "        <Input {...form.register('postalCode')} autoComplete=\"postal-code\"",
+       "old": null,
+       "new": 44
+      },
+      {
+       "kind": "add",
+       "text": "          placeholder={country === 'CA' ? 'K1A 0B1' : '94107'} />",
+       "old": null,
+       "new": 45
+      },
+      {
+       "kind": "context",
+       "text": "      </Field>",
+       "old": 43,
+       "new": 46
+      },
+      {
+       "kind": "context",
+       "text": "    </fieldset>",
+       "old": 44,
+       "new": 47
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "path": "src/i18n/en/checkout.json",
+   "language": "json",
+   "status": "modified",
+   "staged": false,
+   "added": 2,
+   "removed": 1,
+   "hunks": [
+    {
+     "header": "@@ -12,4 +12,5 @@",
+     "lines": [
+      {
+       "kind": "context",
+       "text": "  \"address\": {",
+       "old": 12,
+       "new": 12
+      },
+      {
+       "kind": "context",
+       "text": "    \"title\": \"Shipping address\",",
+       "old": 13,
+       "new": 13
+      },
+      {
+       "kind": "del",
+       "text": "    \"postalInvalid\": \"Invalid ZIP code\"",
+       "old": 14,
+       "new": null
+      },
+      {
+       "kind": "add",
+       "text": "    \"postalInvalid\": \"Enter a valid postal code\",",
+       "old": null,
+       "new": 14
+      },
+      {
+       "kind": "add",
+       "text": "    \"postalHint\": \"We ship to the US, Canada and the EU.\"",
+       "old": null,
+       "new": 15
+      },
+      {
+       "kind": "context",
+       "text": "  },",
+       "old": 15,
+       "new": 16
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "path": "src/checkout/__fixtures__/addresses.ts",
+   "language": "typescript",
+   "status": "untracked",
+   "staged": false,
+   "added": 9,
+   "removed": 0,
+   "hunks": [
+    {
+     "header": "@@ -0,0 +1,9 @@",
+     "lines": [
+      {
+       "kind": "add",
+       "text": "import type { Address } from '../validators';",
+       "old": null,
+       "new": 1
+      },
+      {
+       "kind": "add",
+       "text": "",
+       "old": null,
+       "new": 2
+      },
+      {
+       "kind": "add",
+       "text": "export const canadianAddress: Address = {",
+       "old": null,
+       "new": 3
+      },
+      {
+       "kind": "add",
+       "text": "  name: 'Maya Costa',",
+       "old": null,
+       "new": 4
+      },
+      {
+       "kind": "add",
+       "text": "  line1: '24 Sussex Dr',",
+       "old": null,
+       "new": 5
+      },
+      {
+       "kind": "add",
+       "text": "  city: 'Ottawa',",
+       "old": null,
+       "new": 6
+      },
+      {
+       "kind": "add",
+       "text": "  country: 'CA',",
+       "old": null,
+       "new": 7
+      },
+      {
+       "kind": "add",
+       "text": "  postalCode: 'K1M 1M4',",
+       "old": null,
+       "new": 8
+      },
+      {
+       "kind": "add",
+       "text": "};",
+       "old": null,
+       "new": 9
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
