@@ -120,8 +120,8 @@ html:not([data-js]) .ledge {
 .walker {
   --walk: 0;
   --hop: 0px;
-  --stage: calc(100vw - 2 * var(--gutter) - 48px);
-  --from: calc(var(--gutter) + 24px + var(--stage) * (var(--i) + 0.5) / var(--n));
+  --room: calc(100vw - 2 * var(--gutter) - 48px);
+  --from: calc(var(--gutter) + 24px + var(--room) * (var(--i) + 0.5) / var(--n));
   --to: calc(var(--slot, 60vw) + (var(--i) + 0.5) * var(--step));
   position: absolute;
   left: 0;

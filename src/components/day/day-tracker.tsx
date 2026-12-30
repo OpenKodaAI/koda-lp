@@ -8,6 +8,14 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
 
 /**
+ * Writes a variable on the one element that reads it, and only when it changed. On the root, every
+ * scrolled frame would restyle the whole page, down to each hair of the team's fur.
+ */
+function put(node: HTMLElement | null, name: string, value: string) {
+  if (node && node.style.getPropertyValue(name) !== value) node.style.setProperty(name, value);
+}
+
+/**
  * Turns scrolling into the time of day. One listener measures the page, then writes:
  * the clock and the running cost (as text), the chrome's theme, the sun's position (`--day`),
  * and how far the team has walked from the hero to the status bar (`--walk`).
@@ -20,12 +28,14 @@ export function DayTracker() {
     const clocks = document.querySelectorAll<HTMLElement>("[data-clock]");
     const costs = document.querySelectorAll<HTMLElement>("[data-cost]");
     const sun = document.querySelector<HTMLInputElement>("[data-sun]");
-    const day = document.querySelector<HTMLElement>("[data-day]");
     const night = document.querySelector<HTMLElement>("[data-night]");
     // Live: a teammate made on this page joins later.
     const walkers = document.getElementsByClassName("walker") as HTMLCollectionOf<HTMLElement>;
 
     const ledge = document.querySelector<HTMLElement>(".ledge");
+    const bar = document.querySelector<HTMLElement>(".daybar");
+    // Live: the light by day is drawn anew every morning.
+    const lights = document.getElementsByClassName("light") as HTMLCollectionOf<HTMLElement>;
 
     let tops: number[] = [];
     let end = 0;
@@ -41,7 +51,7 @@ export function DayTracker() {
       extra = Math.max(0, (tops[1] ?? 0) - window.innerHeight);
       end = root.scrollHeight - window.innerHeight;
       // The team's place inside the status bar.
-      if (slot) root.style.setProperty("--slot", `${slot.getBoundingClientRect().left}px`);
+      if (slot) put(ledge, "--slot", `${slot.getBoundingClientRect().left}px`);
       update();
     };
 
@@ -70,7 +80,7 @@ export function DayTracker() {
 
       // The sun crosses the status bar, one equal stretch per section.
       const passed = (index + t) / chapters.length;
-      root.style.setProperty("--sun-at", passed.toFixed(4));
+      put(bar, "--sun-at", passed.toFixed(4));
       if (sun) {
         sun.value = String(Math.round(passed * 1000));
         sun.setAttribute("aria-valuetext", `${time}, ${current.label}`);
@@ -80,13 +90,11 @@ export function DayTracker() {
       const dark = night ? y + window.innerHeight * 0.5 > tops[NIGHT_FROM]! - window.innerHeight * 0.35 : false;
       for (const node of chrome) node.dataset.theme = dark ? "dark" : "light";
 
-      if (day && night) {
-        root.style.setProperty("--day", clamp(y / Math.max(1, tops[NIGHT_FROM]!)).toFixed(4));
-      }
+      if (lights[0]) put(lights[0], "--day", clamp(y / Math.max(1, tops[NIGHT_FROM]!)).toFixed(4));
 
       // Until the hero's floor reaches the status bar the team moves with the page.
       const sink = Math.max(0, extra - y);
-      root.style.setProperty("--sink", `${sink}px`);
+      put(ledge, "--sink", `${sink}px`);
       ledge?.toggleAttribute("data-sunk", sink > 0);
 
       // Then it hops down to the status bar one by one while the hero leaves.
@@ -94,8 +102,8 @@ export function DayTracker() {
       Array.from(walkers).forEach((walker, i) => {
         const p = clamp((y - extra - 40 - i * distance * 0.09) / distance);
         const eased = p * p * (3 - 2 * p);
-        walker.style.setProperty("--walk", eased.toFixed(4));
-        walker.style.setProperty("--hop", `${(-Math.sin(Math.PI * p) * 70).toFixed(1)}px`);
+        put(walker, "--walk", eased.toFixed(4));
+        put(walker, "--hop", `${(-Math.sin(Math.PI * p) * 70).toFixed(1)}px`);
       });
     };
 

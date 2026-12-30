@@ -26,15 +26,11 @@
   filter: blur(1.5px);
 }
 
-:root {
-  --day: 0;
-}
-
 .light:not([data-moon="true"]) .light-window i {
-  --sun: var(--day);
+  --sun: var(--day, 0);
   background: linear-gradient(
     160deg,
-    color-mix(in oklab, var(--window-light), #ffd9a0 calc(var(--day) * 55%)),
+    color-mix(in oklab, var(--window-light), #ffd9a0 calc(var(--day, 0) * 55%)),
     color-mix(in oklab, var(--window-light) 30%, transparent)
   );
 }
