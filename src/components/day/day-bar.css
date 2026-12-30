@@ -1,0 +1,172 @@
+.daybar {
+  gap: clamp(10px, 1.6vw, 24px);
+}
+
+.daybar-now {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  margin-left: -6px;
+  padding-inline: 6px;
+  border-radius: 8px;
+  color: var(--fg);
+}
+
+.daybar-now:hover {
+  background: var(--bg-hover);
+}
+
+.daybar-label {
+  font-weight: 500;
+}
+
+/* A line of equal stretches; the sun sits where you are. */
+.day-line {
+  --knob: 14px;
+  --at: calc(var(--knob) / 2 + (100% - var(--knob)) * var(--sun-at, 0));
+  position: relative;
+  flex: 1;
+  min-width: 60px;
+  height: 100%;
+}
+
+.day-stops {
+  display: grid;
+  grid-template-columns: repeat(var(--stops), minmax(0, 1fr));
+  height: 26px;
+  padding-inline: calc(var(--knob) / 2);
+}
+
+.day-stops a {
+  display: flex;
+  align-items: end;
+  height: 26px;
+  padding-bottom: 4px;
+  white-space: nowrap;
+  transition: color 120ms var(--ease-out);
+}
+
+.day-stops a:hover,
+.day-stops a[aria-current] {
+  color: var(--fg);
+}
+
+.day-stops a[aria-current] {
+  font-weight: 500;
+}
+
+.day-track {
+  position: absolute;
+  right: calc(var(--knob) / 2);
+  bottom: 7px;
+  left: calc(var(--knob) / 2);
+  height: 2px;
+  border-radius: 2px;
+  background:
+    linear-gradient(var(--fg-muted), var(--fg-muted)) 0 0 / calc(100% * var(--sun-at, 0)) 100% no-repeat,
+    var(--line-strong);
+}
+
+.day-sun {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  width: 100%;
+  height: 16px;
+  margin: 0;
+  appearance: none;
+  background: none;
+  cursor: grab;
+}
+
+.day-sun:active {
+  cursor: grabbing;
+}
+
+.day-sun::-webkit-slider-runnable-track {
+  height: 16px;
+}
+
+.day-sun::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 1px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 30%, #fff3c4, #ffc53d 60%, #f59f0a);
+  box-shadow: 0 0 0 3px var(--bg-frame), 0 0 14px 3px rgb(255 190 60 / 0.55);
+  transition: scale 120ms var(--ease-out);
+}
+
+.day-sun::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 30%, #fff3c4, #ffc53d 60%, #f59f0a);
+  box-shadow: 0 0 0 3px var(--bg-frame), 0 0 14px 3px rgb(255 190 60 / 0.55);
+}
+
+.day-sun:hover::-webkit-slider-thumb {
+  scale: 1.2;
+}
+
+.day-sun[data-moon="true"]::-webkit-slider-thumb {
+  background: radial-gradient(circle at 34% 30%, #fff, #e4e4ee 50%, #b4b6c8);
+  box-shadow: 0 0 0 3px var(--bg-frame), 0 0 12px 2px rgb(214 218 255 / 0.4);
+}
+
+.day-sun[data-moon="true"]::-moz-range-thumb {
+  background: radial-gradient(circle at 34% 30%, #fff, #e4e4ee 50%, #b4b6c8);
+  box-shadow: 0 0 0 3px var(--bg-frame), 0 0 12px 2px rgb(214 218 255 / 0.4);
+}
+
+/* Room for every name, or the current one with a menu. */
+@media (min-width: 1240px) {
+  .daybar-label {
+    display: none;
+  }
+}
+
+@media (max-width: 1239px) {
+  .day-stops {
+    display: none;
+  }
+
+  .day-track {
+    bottom: calc(50% - 1px);
+  }
+
+  .day-sun {
+    bottom: calc(50% - 8px);
+  }
+}
+
+.day-menu {
+  position: fixed;
+  inset: auto auto calc(var(--statusbar) + 8px) max(var(--gutter), 8px);
+  width: 210px;
+  margin: 0;
+  padding: 6px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-float);
+  color: var(--fg-secondary);
+  font-size: 14px;
+}
+
+.day-menu a {
+  display: grid;
+  grid-template-columns: 3.2em 1fr;
+  padding: 7px 10px;
+  border-radius: 9px;
+}
+
+.day-menu a:hover,
+.day-menu a[aria-current] {
+  background: var(--bg-active);
+  color: var(--fg);
+}

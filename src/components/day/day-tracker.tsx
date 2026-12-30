@@ -18,6 +18,7 @@ export function DayTracker() {
     const chrome = document.querySelector<HTMLElement>("[data-chrome]");
     const clocks = document.querySelectorAll<HTMLElement>("[data-clock]");
     const costs = document.querySelectorAll<HTMLElement>("[data-cost]");
+    const sun = document.querySelector<HTMLInputElement>("[data-sun]");
     const day = document.querySelector<HTMLElement>("[data-day]");
     const night = document.querySelector<HTMLElement>("[data-night]");
     // Live: a teammate made on this page joins later.
@@ -55,6 +56,14 @@ export function DayTracker() {
 
       chapterStore.set(index);
 
+      // The sun crosses the status bar, one equal stretch per section.
+      const passed = (index + t) / chapters.length;
+      root.style.setProperty("--sun-at", passed.toFixed(4));
+      if (sun) {
+        sun.value = String(Math.round(passed * 1000));
+        sun.setAttribute("aria-valuetext", `${time}, ${current.label}`);
+      }
+
       // The lights go off when the dusk band is half way up the window.
       const dark = night ? y + window.innerHeight * 0.5 > tops[NIGHT_FROM]! - window.innerHeight * 0.35 : false;
       if (chrome) chrome.dataset.theme = dark ? "dark" : "light";
@@ -73,6 +82,17 @@ export function DayTracker() {
       });
     };
 
+    // Dragging the sun is the same journey the other way round.
+    const drag = () => {
+      if (!sun) return;
+      const passed = (Number(sun.value) / 1000) * chapters.length;
+      const index = Math.min(chapters.length - 1, Math.floor(passed));
+      const start = (i: number) => (i === 0 ? 0 : tops[i]! - window.innerHeight * 0.38);
+      const from = start(index);
+      const to = index + 1 < chapters.length ? start(index + 1) : end;
+      window.scrollTo({ top: mix(from, to, passed - index), behavior: "instant" });
+    };
+
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
     };
@@ -81,12 +101,14 @@ export function DayTracker() {
     resize.observe(document.body);
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", measure);
+    sun?.addEventListener("input", drag);
     measure();
     return () => {
       resize.disconnect();
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", measure);
+      sun?.removeEventListener("input", drag);
     };
   }, []);
 

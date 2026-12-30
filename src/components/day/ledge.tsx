@@ -4,6 +4,7 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { Mascot, type MascotReaction } from "@/koda/mascots/Mascot";
 import { team, type TeamAgent } from "@/koda/team";
 import { cn } from "@/lib/cn";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { chapters } from "./schedule";
 import { useChapter, useTeammate } from "./store";
 import "./ledge.css";
@@ -15,6 +16,7 @@ import "./ledge.css";
 export function Ledge() {
   const chapter = chapters[useChapter()]!;
   const teammate = useTeammate();
+  const awake = useMorning();
   const everyone: TeamAgent[] = teammate
     ? [
         ...team,
@@ -41,13 +43,40 @@ export function Ledge() {
           agent={agent}
           index={i}
           count={everyone.length}
-          mood={agent.id === "yours" ? (chapter.id === "run" ? "sleeping" : "idle") : (chapter.moods[agent.id] ?? agent.mood)}
+          mood={
+            i >= awake || (agent.id === "yours" && chapter.id === "run")
+              ? "sleeping"
+              : (chapter.moods[agent.id] ?? agent.mood)
+          }
         />
       ))}
       </ul>
     </aside>
   );
 }
+
+/**
+ * The page opens at 9:00 with everyone asleep. As the light comes in they wake up, left to right.
+ * Returns how many are awake.
+ */
+function useMorning(): number {
+  const reduced = useReducedMotion();
+  const [awake, setAwake] = useState(0);
+  useEffect(() => {
+    if (reduced || window.scrollY > 40) {
+      setAwake(Infinity);
+      return;
+    }
+    const timers = team.map((_, i) => setTimeout(() => setAwake((n) => Math.max(n, i + 1)), 650 + i * 210));
+    timers.push(setTimeout(() => setAwake(Infinity), 2300));
+    return () => timers.forEach(clearTimeout);
+  }, [reduced]);
+  return awake;
+}
+
+/** How high each body reaches in its box, so the name sits right above the head. */
+const heads: Record<string, number> = { diamond: 0.8, square: 0.74, drop: 0.79, cloud: 0.72, star: 0.76, bean: 0.77, capsule: 0.76, circle: 0.72 };
+const hats: Record<string, number> = { crown: 0.86, beanie: 1.02, tophat: 1.04, cap: 0.88, headphones: 0.82, tuft: 0.84 };
 
 function Walker({
   agent,
@@ -68,7 +97,12 @@ function Walker({
     <li
       className={cn("walker", agent.id === "yours" && "walker-new")}
       data-row={index % 2 ? "back" : "front"}
-      style={{ "--i": index } as CSSProperties}
+      style={
+        {
+          "--i": index,
+          "--head": Math.max(heads[agent.spec.shape] ?? 0.8, hats[agent.spec.accessory] ?? 0),
+        } as CSSProperties
+      }
     >
       <button
         type="button"
@@ -88,9 +122,11 @@ function Walker({
         data-edge={index === 0 ? "start" : index === count - 1 ? "end" : undefined}
         aria-hidden
       >
-        <b>{agent.name}</b> {agent.role}
-        <br />
         {agent.line}
+      </span>
+      <span className="walker-tag" aria-hidden>
+        <b>{agent.name}</b>
+        <span>{agent.role}</span>
       </span>
     </li>
   );

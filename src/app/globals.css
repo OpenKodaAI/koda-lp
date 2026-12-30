@@ -70,7 +70,7 @@
 
   /* The window: title bar on top, status bar at the bottom, a thin frame around the canvas. */
   --titlebar: 48px;
-  --statusbar: calc(40px + env(safe-area-inset-bottom, 0px));
+  --statusbar: calc(44px + env(safe-area-inset-bottom, 0px));
   --gutter: 8px;
 }
 

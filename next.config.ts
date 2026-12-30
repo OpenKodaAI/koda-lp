@@ -23,6 +23,7 @@ const oldSections = "concepts|deployment|integrations|api-reference|operations|g
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  devIndicators: false,
 
   async redirects() {
     return [
