@@ -167,7 +167,7 @@ export function CostSection() {
 
   return (
     <Section id="cost" title="Rune is expensive. Good to know">
-      <Show who="echo" doing="doing the sums" script={script} className="mt-6">
+      <Show who="echo" doing="doing the sums" script={script} perch className="mt-8 max-sm:mt-16">
         <p className="bill">
           <strong className="tabular">{usd(stopped ? limit : TOTAL)}</strong>
           <Words label="Split the cost by" data="view" options={views.map((v) => [v.id, `by ${v.label.toLowerCase()}`] as const)} value={view.id} onChange={(id) => setView(views.find((v) => v.id === id)!)} />

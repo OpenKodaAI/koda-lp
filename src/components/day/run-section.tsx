@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useInView } from "framer-motion";
-import { Lamp, LampDesk, Sunrise } from "lucide-react";
 import { Eyes } from "@/components/eyes";
 import { CopyButton } from "@/components/copy-button";
 import { Mascot } from "@/koda/mascots/Mascot";
+import { Thing } from "@/koda/plush/thing";
 import { REPO_URL } from "@/koda/site";
 import { agent } from "@/koda/team";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
@@ -69,7 +69,7 @@ export function RunSection() {
     >
       <p className="mt-8 text-[20px]">
         Open it{" "}
-        <Words label="How to run it" className="ml-2 font-semibold" options={ways.map((w) => [w.id, w.label] as const)} value={way.id} onChange={(id) => setWay(ways.find((w) => w.id === id)!)} />
+        <Words label="How to run it" className="font-semibold sm:ml-2" options={ways.map((w) => [w.id, w.label] as const)} value={way.id} onChange={(id) => setWay(ways.find((w) => w.id === id)!)} />
       </p>
       <ol ref={list} className="commands">
         {commands.map((command, i) => {
@@ -78,16 +78,20 @@ export function RunSection() {
           return (
             <li key={i} data-state={at < 0 ? "later" : done ? "done" : "now"}>
               <Mascot spec={agent(watch[i]!).spec} mood={done ? "sleeping" : at < 0 ? "idle" : "working"} size={82} />
-              <code aria-label={command}>
-                {at < 0 ? command : command.slice(0, at)}
-                {at >= 0 && !done ? <i className="caret" aria-hidden /> : null}
+              <code>
+                {/* The whole command: heard at once, and it keeps the place of the one being written. */}
+                <span>{command}</span>
+                <b aria-hidden>
+                  {at < 0 ? command : command.slice(0, at)}
+                  {at >= 0 && !done ? <i className="caret" /> : null}
+                </b>
               </code>
               <CopyButton text={command} />
             </li>
           );
         })}
       </ol>
-      <div className="mt-8 flex flex-wrap items-center gap-3">
+      <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2">
         <Link href="/docs" className="btn btn-primary">
           Read the docs
           <Eyes />
@@ -99,19 +103,17 @@ export function RunSection() {
       <footer className="goodnight">
         <p className="goodnight-word">Good night.</p>
         <div>
-          <span className="flex flex-wrap gap-2">
-            <button type="button" className="btn btn-sm btn-quiet" aria-pressed={!lit} onClick={() => setLit((on) => !on)}>
-              {lit ? <LampDesk className="size-4" aria-hidden /> : <Lamp className="size-4" aria-hidden />}
-              {lit ? "Turn off the lamp" : "Turn it back on"}
+          <div className="bedtime">
+            <button type="button" aria-pressed={!lit} onClick={() => setLit((on) => !on)}>
+              <Thing name="lamp" width={96} />
+              <span>{lit ? "Turn off the lamp" : "Turn it back on"}</span>
             </button>
-            <button type="button" className="btn btn-sm btn-quiet" onClick={restart}>
-              <Sunrise className="size-4" aria-hidden />
-              Start the day again
+            <button type="button" onClick={restart}>
+              <Mascot spec={{ seed: "moon", shape: "circle", hue: "honey", accessory: "none" }} mood="sleeping" size={84} extras={false} />
+              <span>Start the day again</span>
             </button>
-          </span>
-          <p className="mt-5">
-            MIT licensed. Product names and logos belong to their owners. The characters are original to the project.
-          </p>
+          </div>
+          <p>MIT licensed. Logos belong to their owners, the characters to Koda.</p>
         </div>
       </footer>
     </Section>

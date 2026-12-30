@@ -95,11 +95,10 @@ export function LiveSection() {
         </span>
       </p>
       <p className="live-small">
-        Koda is a desktop app and needs a wide window. On a phone, look around here and{" "}
+        Koda likes a wide window.{" "}
         <a className="link" href={src} target="_blank" rel="noopener">
-          open the app anyway
-        </a>{" "}
-        if you are curious.
+          Open it here anyway
+        </a>
       </p>
     </Section>
   );

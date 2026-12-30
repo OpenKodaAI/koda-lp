@@ -170,6 +170,11 @@ html:not([data-js]) .ledge {
   }
 }
 
+/* On the bar their sleep is a speck of dust. The eyes say enough. */
+.walker .km-sleep {
+  opacity: calc(1 - var(--walk) * 3);
+}
+
 .walker:has(> .walker-note[data-open="true"]) {
   z-index: 3;
 }
@@ -218,12 +223,13 @@ html:not([data-js]) .ledge {
   translate: calc(-50% + var(--shift)) 5px;
   width: max-content;
   max-width: min(420px, 100vw - 24px);
-  padding: 8px 14px;
-  border-radius: 15px;
+  padding: 9px 16px;
+  border-radius: 20px 17px 22px 18px / 18px 21px 17px 20px;
   background: var(--bg-surface);
-  box-shadow: 0 10px 30px -12px rgb(20 20 40 / 0.35), 0 0 0 1px var(--line-strong);
+  box-shadow: 0 0 0 1.5px var(--fg);
   color: var(--fg);
-  font-size: 14.5px;
+  font-size: 15px;
+  font-weight: 500;
   line-height: 1.35;
   opacity: 0;
   pointer-events: none;
@@ -238,13 +244,12 @@ html:not([data-js]) .ledge {
   position: absolute;
   top: calc(100% - 5px);
   left: calc(50% - var(--shift));
-  width: 10px;
-  height: 10px;
+  width: 11px;
+  height: 11px;
   rotate: 45deg;
   translate: -50% 0;
-  border: solid var(--line-strong);
-  border-width: 0 1px 1px 0;
-  border-radius: 0 0 3px;
+  border: solid var(--fg);
+  border-width: 0 1.5px 1.5px 0;
   background: var(--bg-surface);
 }
 

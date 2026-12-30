@@ -105,14 +105,6 @@ export function EffortSlider({
   );
 }
 
-export function EffortPill({ effort, levels }: { effort: Effort; levels: Effort[] }) {
-  return (
-    <span className="effort-pill" data-level={tone(levels.indexOf(effort), levels.length)}>
-      {effortNames[effort]}
-    </span>
-  );
-}
-
 /** How far a model's effort goes, as dots: one per level, the current one filled. */
 export function EffortRange({ levels, value }: { levels: Effort[]; value?: Effort }) {
   if (!levels.length) return null;

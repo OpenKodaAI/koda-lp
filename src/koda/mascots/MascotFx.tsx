@@ -62,6 +62,7 @@ export function MascotFx({ mood, anchors, palette }: MascotFxProps) {
     case 'sleeping':
       return (
         <g
+          className="km-sleep"
           fill="var(--fg-muted)"
           fontFamily="var(--font-sans)"
           fontWeight={700}

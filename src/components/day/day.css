@@ -697,8 +697,8 @@ html:not([data-js]) .maker > :last-child {
 .maker-there {
   position: absolute;
   top: 50%;
-  left: -1px;
-  margin-top: -26px;
+  left: -6px;
+  margin-top: -27px;
 }
 
 .maker-model > .brand,
@@ -887,6 +887,8 @@ html:not([data-js]) .maker > :last-child {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+  /* The first body stands in line with the words. */
+  margin-left: -10px;
 }
 
 .maker-option {
@@ -938,7 +940,7 @@ html:not([data-js]) .maker > :last-child {
 @media (max-width: 860px) {
   .maker {
     grid-template-columns: minmax(0, 1fr);
-    margin-top: 24px;
+    margin-top: 40px;
   }
   .maker-option:not(.maker-swatch) {
     width: 58px;
@@ -967,8 +969,16 @@ html:not([data-js]) .maker > :last-child {
   font-size: 20px;
 }
 
+@media (min-width: 961px) {
+  /* Level with the amount, so the title keeps its line to itself. */
+  .show:has(> .bill) > .presenter {
+    top: 22px;
+    bottom: auto;
+  }
+}
+
 .bill strong {
-  min-width: 4.6em;
+  min-width: 4.3em;
   font-size: clamp(38px, 5.2vw, 76px);
   font-weight: 650;
   letter-spacing: -0.045em;
@@ -1138,11 +1148,12 @@ html:not([data-js]) .maker > :last-child {
     gap: 40px;
   }
   .budget {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 8px 10px;
   }
-  .budget label {
-    display: none;
+  .budget-walk {
+    order: -1;
+    grid-column: 1 / -1;
   }
 }
 
@@ -1267,8 +1278,9 @@ html:not([data-js]) .maker > :last-child {
 
 .commands li {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, max-content) auto;
   align-items: center;
+  justify-content: start;
   gap: 8px clamp(12px, 2vw, 30px);
   padding-block: 7px;
 }
@@ -1290,7 +1302,20 @@ html:not([data-js]) .maker > :last-child {
   vertical-align: -0.16em;
 }
 
+/* The whole command keeps its place while it is being written. */
+.commands code > span {
+  opacity: 0;
+  user-select: none;
+}
+
+.commands code > b {
+  position: absolute;
+  inset: 0;
+  font-weight: inherit;
+}
+
 .commands code {
+  position: relative;
   font-size: clamp(15px, 1.9vw, 26px);
   letter-spacing: -0.02em;
   overflow-wrap: anywhere;
@@ -1334,7 +1359,55 @@ html:not([data-js]) .maker > :last-child {
 }
 
 .goodnight > div {
-  max-width: 30em;
+  display: grid;
+  gap: 22px;
+  max-width: 27em;
+}
+
+.bedtime {
+  display: flex;
+  align-items: end;
+  gap: 38px;
+}
+
+.bedtime button {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--fg-secondary);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.bedtime button > span:last-child {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 6px;
+}
+
+.bedtime button:hover {
+  color: var(--fg);
+}
+
+.bedtime button > :first-child {
+  transition:
+    translate 240ms var(--ease-spring),
+    filter 300ms var(--ease-out);
+}
+
+.bedtime button:hover > :first-child {
+  translate: 0 -5px;
+}
+
+/* The lamp is on until you pull it. */
+.bedtime [aria-pressed="false"] > :first-child {
+  filter: drop-shadow(0 12px 18px rgb(255 205 110 / 0.6));
+}
+
+.bedtime [aria-pressed="true"] > :first-child {
+  filter: brightness(0.55) saturate(0.7);
 }
 
 @media (max-width: 560px) {

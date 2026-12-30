@@ -53,6 +53,11 @@
 /* A lit room at night, and the dark outside. */
 .house {
   --floor: 40px;
+  /* Where the roof starts and ends, and how thick it is. */
+  --eave: 122px;
+  --ridge: 16px;
+  --beam: 18px;
+  container-type: inline-size;
   position: relative;
   height: 398px;
   margin-top: 20px;
@@ -76,7 +81,7 @@
   inset: 0 27% 0 0;
   overflow: hidden;
   background: radial-gradient(56% 74% at 50% 14%, #ffe2a4, transparent 74%), #b8743d;
-  clip-path: polygon(0 118px, 50% 0, 100% 118px, 100% 100%, 0 100%);
+  clip-path: polygon(0 var(--eave), 50% var(--ridge), 100% var(--eave), 100% 100%, 0 100%);
 }
 
 .house-inside::after {
@@ -87,10 +92,42 @@
   background: #6d3d22;
 }
 
+/* Two beams of the same wood as the desks. They follow the slope at any width. */
+.roof {
+  --run: 36.5cqw;
+  --rise: calc(var(--eave) - var(--ridge));
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--eave) - var(--beam) / 2);
+  left: 0;
+  width: calc(hypot(var(--run), var(--rise)) + var(--beam) / 2);
+  rotate: atan2(calc(-1 * var(--rise)), var(--run));
+  transform-origin: 0 50%;
+}
+
+.roof-right {
+  top: calc(var(--ridge) - var(--beam) / 2);
+  left: var(--run);
+  width: calc(hypot(var(--run), var(--rise)) + 18px);
+  rotate: atan2(var(--rise), var(--run));
+}
+
+/* Sage waits on the top edge of the night. */
+@media (min-width: 961px) {
+  .show:has(> .house) > .presenter {
+    top: 82px;
+    bottom: auto;
+  }
+
+  .show:has(> .house) > .presenter > .presenter-shelf {
+    display: none;
+  }
+}
+
 .house-lamp {
   z-index: 1;
   position: absolute !important;
-  top: 26px;
+  top: 32px;
   left: 36.5%;
   translate: -50% 0;
 }
@@ -218,8 +255,9 @@
 
 .porter > p {
   width: max-content;
-  max-width: 220px;
-  margin-bottom: 8px;
+  position: relative;
+  max-width: 280px;
+  margin-bottom: 12px;
   padding: 10px 16px;
   border-radius: 20px 17px 22px 18px / 18px 21px 17px 20px;
   background: #fbf3e2;
@@ -228,6 +266,19 @@
   font-weight: 600;
   line-height: 1.3;
   text-align: center;
+  text-wrap: balance;
+}
+
+.porter > p::after {
+  content: "";
+  position: absolute;
+  top: calc(100% - 6px);
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  rotate: 45deg;
+  translate: -50% 0;
+  background: inherit;
 }
 
 .porter-load {
@@ -260,7 +311,7 @@
 }
 
 .keep-foot .words {
-  margin-left: 0.4em;
+  margin-left: 0.3em;
   font-weight: 600;
 }
 
@@ -292,10 +343,17 @@
   box-shadow: 0 1px 0 #7b120c, 0 2px 5px rgb(0 0 0 / 0.5);
 }
 
+@media (max-width: 480px) {
+  .keep-foot .words {
+    margin-left: 0;
+  }
+}
+
 @media (max-width: 960px) {
   .items {
     justify-content: space-between;
     gap: 4px;
+    margin-top: 12px;
   }
 
   .items label {
@@ -307,16 +365,16 @@
 
   .house {
     --floor: 26px;
+    --eave: 74px;
+    --ridge: 10px;
+    --beam: 11px;
     height: 292px;
     margin-inline: -8px;
   }
 
-  .house-inside {
-    clip-path: polygon(0 70px, 50% 0, 100% 70px, 100% 100%, 0 100%);
-  }
 
   .house-lamp {
-    top: 14px;
+    top: 18px;
   }
 
   .porter {
@@ -330,6 +388,10 @@
     padding: 8px 12px;
     font-size: 14px;
     text-align: left;
+  }
+
+  .porter > p::after {
+    left: 28px;
   }
 
   .porter-load {

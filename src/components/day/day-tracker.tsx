@@ -50,9 +50,13 @@ export function DayTracker() {
       // When words and team do not fit in one window, the hero is taller than it.
       extra = Math.max(0, (tops[1] ?? 0) - window.innerHeight);
       end = root.scrollHeight - window.innerHeight;
-      // The team's place inside the status bar.
-      if (slot) put(ledge, "--slot", `${slot.getBoundingClientRect().left}px`);
+      stand();
       update();
+    };
+
+    // The team's place inside the status bar. It moves when the words around it change.
+    const stand = () => {
+      if (slot) put(ledge, "--slot", `${Math.round(slot.getBoundingClientRect().left)}px`);
     };
 
     const update = () => {
@@ -124,6 +128,8 @@ export function DayTracker() {
 
     const resize = new ResizeObserver(measure);
     resize.observe(document.body);
+    const around = new ResizeObserver(stand);
+    for (const node of bar?.children ?? []) around.observe(node);
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", measure);
     sun?.addEventListener("input", drag);
@@ -131,6 +137,7 @@ export function DayTracker() {
     measure();
     return () => {
       resize.disconnect();
+      around.disconnect();
       unsubscribe();
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", schedule);

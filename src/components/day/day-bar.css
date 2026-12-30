@@ -158,6 +158,7 @@
 
   .daybar-team {
     --step: min(23px, 6vw);
+    margin-left: auto;
   }
 
   .daybar-now svg:first-child {

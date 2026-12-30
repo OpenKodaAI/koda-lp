@@ -463,3 +463,8 @@
     transform: scale(0.5);
   }
 }
+
+/* A black headband disappears at night, so there it catches the light. */
+[data-theme='dark'] .km-accessory[data-accessory='headphones'] > g > path:first-of-type {
+  stroke: #565a6b;
+}

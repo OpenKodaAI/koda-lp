@@ -323,7 +323,6 @@
 /* Everything that is not the main thing is a word with a line under it. */
 .btn-quiet,
 .btn-plain {
-  padding-inline: 10px;
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-decoration-color: var(--line-strong);
@@ -339,6 +338,13 @@
   height: 38px;
   padding-inline: 15px;
   font-size: 14.5px;
+}
+
+/* A word has no box, so it lines up with the words above it. */
+.btn-quiet,
+.btn-plain {
+  min-width: 28px;
+  padding-inline: 0;
 }
 
 .link {
@@ -419,6 +425,11 @@
 .rail-plank {
   display: block;
   width: 100%;
+}
+
+/* Without scripts nothing measures the plank, so it is cut to length. */
+html:not([data-js]) .rail-plank {
+  overflow: hidden;
 }
 
 .plush > canvas {

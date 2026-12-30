@@ -65,7 +65,8 @@ Everything on the landing page that is not the app itself is made of what the te
   sky whose moon you pull. Privacy is a lit house and the dark outside. Tests are a string of lights.
 - **Words instead of switches** (`words.tsx`). A choice is a word in a sentence, inked and underlined. No pills, no
   segmented controls, no cards inside cards, no gradient tiles, no charts from a library.
-- **Agents ask, you answer in their bubble.** The button sits right under the question.
+- **Agents ask, you answer in their bubble.** The button sits right under the question. A bubble always has a
+  tail, and it points at whoever is talking. If everyone sleeps, the moon talks.
 - **Few words.** A section gets a title. If it needs a paragraph, the scene is not finished.
 - The channel, the diff and the embedded app stay as Koda draws them: they are the product.
 
@@ -75,7 +76,8 @@ Every interactive section is wrapped in `<Show>` (`src/components/day/show.tsx`)
 of the window an agent takes a pointer with its name on it and uses the section, like someone sharing a
 screen. The rules:
 
-- It plays once. The agent stands on the edge of the scene, says what it is doing, and stops or plays it again.
+- It plays once. The agent stands on something in the scene (a desk, the rail, the top of the sky) or brings a
+  little shelf (`perch`), offers to show you, says what it is doing, and stops or plays it again.
 - A moving mouse holds it. A press or a key takes over for good, and `onTake` undoes what was only for show.
 - A script does what an agent may do. It never approves, hires or sends in the visitor's place: it goes to
   the button and says it is yours. What it does is not written to the day's memory (`did()`).

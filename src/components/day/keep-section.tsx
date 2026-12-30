@@ -5,6 +5,7 @@ import { BrandLogo } from "@/components/brand-logo";
 import { Mascot } from "@/koda/mascots/Mascot";
 import { door, type ThingName } from "@/koda/plush/objects";
 import { Plush } from "@/koda/plush/plush";
+import { Rail } from "@/koda/plush/rail";
 import { Thing } from "@/koda/plush/thing";
 import { agent } from "@/koda/team";
 import { useWide } from "@/lib/use-wide";
@@ -21,11 +22,11 @@ const spots: Record<Place, number> = { cabinet: 9, safe: 27, shelf: 43, model: 5
 
 /** What a day leaves behind, and where Koda puts it (docs/spec/logic/L02-storage.md). */
 const items: { id: string; thing: ThingName; size: number; name: string; place: Place; says: string }[] = [
-  { id: "talk", thing: "bubble", size: 66, name: "Conversations", place: "cabinet", says: "One file on your computer" },
+  { id: "talk", thing: "bubble", size: 66, name: "Conversations", place: "cabinet", says: "One file, on your computer" },
   { id: "memory", thing: "notebook", size: 52, name: "Memories", place: "cabinet", says: "Notes you can read, fix and delete" },
   { id: "keys", thing: "key", size: 72, name: "API keys", place: "safe", says: "Locked. Agents never see them" },
   { id: "files", thing: "paper", size: 50, name: "Their files", place: "shelf", says: "A plain folder that is yours" },
-  { id: "ask", thing: "plane", size: 72, name: "Your question", place: "out", says: "To the provider you chose, and nobody else" },
+  { id: "ask", thing: "plane", size: 72, name: "Questions", place: "out", says: "To the provider you chose, and nobody else" },
 ];
 
 const frontDoor = door("coral");
@@ -52,7 +53,7 @@ export function KeepSection() {
 
   return (
     <Section id="keep" title="It is all still here in the morning">
-      <Show who="sage" doing="putting things away" script={script} className="mt-12">
+      <Show who="sage" doing="putting things away" script={script} perch className="mt-12 max-sm:mt-20">
         <div className="items" role="radiogroup" aria-label="What is kept, and where">
           {items.map((t) => (
             <label key={t.id} data-on={t.id === id}>
@@ -65,6 +66,8 @@ export function KeepSection() {
 
         <div className="house" style={{ "--to": spots[place] } as CSSProperties}>
           <span className="house-inside" aria-hidden />
+          <Rail className="roof" height={wide ? 18 : 11} />
+          <Rail className="roof roof-right" height={wide ? 18 : 11} />
           <Thing name="lamp" width={104 * k} className="house-lamp" />
 
           <span className="spot" style={{ "--x": spots.cabinet } as CSSProperties} data-on={place === "cabinet"}>

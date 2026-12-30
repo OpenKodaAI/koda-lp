@@ -40,8 +40,13 @@ function work(deadline?: IdleDeadline): void {
   soon();
 }
 
+/** While the page is on the move the fur can wait longer: nobody counts hairs in passing. */
+let moved = -Infinity;
+if (typeof window !== "undefined") window.addEventListener("scroll", () => void (moved = performance.now()), { passive: true });
+
 function soon(): void {
-  if ("requestIdleCallback" in window) window.requestIdleCallback(work, { timeout: 70 });
+  const timeout = performance.now() - moved < 160 ? 420 : 70;
+  if ("requestIdleCallback" in window) window.requestIdleCallback(work, { timeout });
   else setTimeout(work, 20);
 }
 

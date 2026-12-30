@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Reac
 import { animate, motion, useMotionValue } from "framer-motion";
 import { mascotHueColor } from "@/koda/mascots/color";
 import { Mascot } from "@/koda/mascots/Mascot";
+import { Rail } from "@/koda/plush/rail";
 import { agent } from "@/koda/team";
 import { cn } from "@/lib/cn";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
@@ -43,6 +44,7 @@ export function Show({
   script,
   onTake,
   rounds = 1,
+  perch,
   className,
   children,
 }: {
@@ -56,6 +58,8 @@ export function Show({
   /** The visitor took over: undo anything that was only for show. */
   onTake?: () => void;
   rounds?: number;
+  /** Nothing in the scene to stand on: they bring a little shelf. */
+  perch?: boolean;
   className?: string;
   children: ReactNode;
 }) {
@@ -243,10 +247,11 @@ export function Show({
       {reduced || !script ? null : (
         <button type="button" data-show className="presenter" data-playing={playing} onClick={toggle}>
           <span>
-            {playing ? `${name} is ${doing}` : phase === "over" ? "Again?" : `Ask ${name} to show you`}
-            <u>{playing ? "Stop" : "Play"}</u>
+            {playing ? `${name} is ${doing}` : null}
+            <u>{playing ? "Stop" : phase === "over" ? "Show me again" : `Let ${name} show you`}</u>
           </span>
           <Mascot spec={spec} mood={playing ? "speaking" : "idle"} size={58} extras={false} />
+          {perch ? <Rail className="presenter-shelf" height={12} /> : null}
         </button>
       )}
       <motion.span className="guide" data-on={visible} data-down={down} style={{ x, y }} aria-hidden>

@@ -354,7 +354,7 @@ export function ReviewDesk({
                             Note for line {line.new}
                           </label>
                           <textarea id="desk-note" name="note" rows={2} maxLength={240} autoFocus placeholder="What should Rune change here?" />
-                          <span className="mt-2 flex gap-2">
+                          <span className="mt-2 flex gap-5">
                             <button type="submit" className="btn btn-sm btn-primary">
                               Send to Rune
                             </button>

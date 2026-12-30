@@ -62,11 +62,11 @@ function digest(deeds: Deeds, teammate: Teammate | null): string[] {
 }
 /** Fixed, so that server and browser draw the same sky. */
 const stars: [x: number, y: number, size: number][] = [
-  [4, 30, 3], [9, 12, 2], [14, 44, 2], [19, 22, 4], [24, 9, 2], [29, 36, 2], [34, 18, 3], [38, 50, 2], [43, 8, 2], [47, 28, 2],
+  [3, 38, 3], [50, 19, 2], [14, 44, 2], [37, 27, 4], [58, 25, 2], [29, 36, 2], [34, 18, 3], [38, 50, 2], [49, 6, 2], [46, 33, 2],
   [52, 44, 3], [56, 14, 2], [61, 33, 2], [66, 7, 3], [70, 24, 2], [74, 46, 2], [79, 12, 4], [83, 34, 2], [88, 20, 2], [92, 8, 2], [96, 38, 3],
 ];
 /** Where everyone sleeps, along the hill. */
-const beds: Record<string, string> = { rune: "62%", echo: "75%", nova: "89%" };
+const beds: Record<string, string> = { bolt: "13%", rune: "62%", echo: "75%", nova: "89%" };
 
 const START = 18 * 60;
 const FIRST = 40;
@@ -126,7 +126,7 @@ export function NightSection() {
             <Mascot spec={{ seed: "moon", shape: "circle", hue: "honey", accessory: "none" }} mood={morning ? "success" : checking || job ? "idle" : "sleeping"} size={118} extras={false} />
           </span>
 
-          <div className="night-says" aria-live="polite" data-who={shown?.who ?? ""}>
+          <div className="night-says" aria-live="polite" data-who={shown?.who ?? ""} style={{ "--bed": beds[shown?.who ?? ""] } as CSSProperties}>
             {shown ? (
               <>
                 <b>{shown.name}</b>
@@ -141,12 +141,12 @@ export function NightSection() {
                 )}
               </>
             ) : junoWaits && now < 90 ? (
-              <p>Everyone sleeps. Juno still waits for you.</p>
+              <p>Only Juno is up. Waiting for you.</p>
             ) : null}
           </div>
 
           <span className="hills" aria-hidden />
-          <button type="button" className="sleeper" style={{ "--x": "13%" } as CSSProperties} onClick={() => travel((Math.floor(now / 60) + 1) * 60 > 11 * 60 ? 60 : (Math.floor(now / 60) + 1) * 60)} aria-label="Hourly health check, Bolt, every hour">
+          <button type="button" className="sleeper" style={{ "--x": beds.bolt } as CSSProperties} onClick={() => travel((Math.floor(now / 60) + 1) * 60 > 11 * 60 ? 60 : (Math.floor(now / 60) + 1) * 60)} aria-label="Hourly health check, Bolt, every hour">
             <Mascot spec={agent("bolt").spec} mood={checking ? "working" : "sleeping"} size={104} />
             <span data-on={shown?.who === "bolt"}>every hour</span>
           </button>

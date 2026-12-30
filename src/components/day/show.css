@@ -22,6 +22,18 @@
   padding-bottom: 14px;
 }
 
+.presenter-shelf {
+  position: absolute;
+  right: -8px;
+  bottom: -7px;
+  width: 76px;
+}
+
+.presenter > svg {
+  position: relative;
+  z-index: 1;
+}
+
 .presenter u {
   margin-left: 8px;
   color: var(--fg);
@@ -47,6 +59,10 @@ html:not([data-js]) .presenter {
 @media (max-width: 640px) {
   .presenter > svg {
     --km-size: 46px !important;
+  }
+
+  .presenter-shelf {
+    width: 62px;
   }
 }
 

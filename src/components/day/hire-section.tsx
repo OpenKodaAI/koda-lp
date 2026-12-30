@@ -4,7 +4,7 @@ import { memo, useEffect, useRef, useState, type CSSProperties, type KeyboardEve
 import { AnimatePresence, motion, useInView } from "framer-motion";
 import { Binoculars, BookOpen, Bug, CalendarDays, ListChecks, Rocket, ScrollText, type LucideIcon } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
-import { EffortPill, EffortRange, EffortSlider } from "@/components/effort/effort-slider";
+import { effortNames, EffortRange, EffortSlider } from "@/components/effort/effort-slider";
 import type { Brand } from "@/koda/brands";
 import { mascotAccessories } from "@/koda/mascots/catalog";
 import { mascotHueColor, mascotHues } from "@/koda/mascots/color";
@@ -250,7 +250,7 @@ export function HireSection() {
       id="hire"
       title="Make a teammate"
     >
-      <Show who="pixel" doing="making someone" script={script} className="mt-6">
+      <Show who="pixel" doing="making someone" script={script} perch className="mt-6 max-sm:mt-16">
       <div ref={ref} className="maker">
         <div className="maker-stage" style={{ "--halo": mascotHueColor(spec.hue, { l: 0.8, c: 0.12, alpha: 0.5 }) } as CSSProperties}>
           <p className="maker-says">
@@ -269,7 +269,7 @@ export function HireSection() {
           <p className="maker-facts">
             <BrandLogo brand={model.brand} />
             {model.name}
-            {model.efforts.length ? <EffortPill effort={effort} levels={model.efforts} /> : null}
+            {model.efforts.length ? <span className="text-fg-muted">{effortNames[effort]}</span> : null}
             <span className="maker-tools">
               <AnimatePresence initial={false}>
                 {connected.map((tool) => (
@@ -344,7 +344,7 @@ export function HireSection() {
                     {mascotAccessories.map((accessory) => (
                       <label key={accessory} className="maker-option" title={label(accessory)}>
                         <input type="radio" name="accessory" checked={spec.accessory === accessory} onChange={() => change({ accessory })} aria-label={label(accessory)} />
-                        {near ? <Option spec={{ seed: "option", shape: "circle", hue: "fog", accessory }} /> : null}
+                        {near ? <Option spec={{ seed: "option", shape: "circle", hue: spec.hue, accessory }} /> : null}
                       </label>
                     ))}
                   </div>
@@ -441,7 +441,7 @@ export function HireSection() {
             ) : null}
           </div>
 
-          <div className="mt-7 flex flex-wrap items-center gap-3">
+          <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2">
             <button type="button" className="btn btn-primary" data-join onClick={join} aria-disabled={joined}>
               {joined ? `${draft.name} is on the team` : teammate ? `Update ${teammate.name}` : "Add to the team"}
             </button>

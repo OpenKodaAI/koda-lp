@@ -30,7 +30,7 @@ export function MoodBoard() {
         ))}
       </div>
       <p role="status">{note}</p>
-      <div className="flex flex-wrap gap-1.5" role="group" aria-label="Moods">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5" role="group" aria-label="Moods">
         {moods.map(([id, label]) => (
           <button
             key={id}

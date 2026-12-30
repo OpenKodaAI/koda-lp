@@ -15,7 +15,7 @@ const chatter: [id: string, line: string][] = [
   ["bolt", "Main is red again. The cart test"],
   ["rune", "Not me. Probably"],
   ["echo", "Nobody else launches on Friday. I checked"],
-  ["pixel", "I made four heroes. Four!"],
+  ["pixel", "I made four posters. Four!"],
   ["juno", "PR #412 needs a yes. Not from us"],
 ];
 
@@ -171,7 +171,8 @@ function Walker({
     if (!node || !shown) return;
     node.style.setProperty("--shift", "0px");
     const box = node.getBoundingClientRect();
-    const shift = Math.max(12 - box.left, 0) + Math.min(document.documentElement.clientWidth - 12 - box.right, 0);
+    const edge = document.documentElement.clientWidth > 640 ? 24 : 12;
+    const shift = Math.max(edge - box.left, 0) + Math.min(document.documentElement.clientWidth - edge - box.right, 0);
     node.style.setProperty("--shift", `${Math.round(shift)}px`);
   }, [shown, text, pinned]);
   const [href, label] = places[agent.id] ?? places.nova!;

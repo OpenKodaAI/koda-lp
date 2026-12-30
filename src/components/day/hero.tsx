@@ -10,7 +10,7 @@ export function Hero() {
       <p className="mt-[clamp(14px,2.7svh,24px)] max-w-[34em] text-[clamp(17px,1.4vw,20px)] leading-normal text-fg-secondary">
         Every AI agent gets a name, a face, a job and a cost you can see.
       </p>
-      <div className="mt-[clamp(18px,3.6svh,32px)] flex flex-wrap items-center gap-3">
+      <div className="mt-[clamp(18px,3.6svh,32px)] flex flex-wrap items-center gap-x-6 gap-y-2">
         <a href={LIVE_URL} target="_blank" rel="noopener" className="btn btn-primary">
           Try it in your browser
           <Eyes />

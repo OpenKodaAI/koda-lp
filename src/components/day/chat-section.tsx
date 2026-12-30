@@ -280,13 +280,13 @@ export function ChatSection() {
           <Mascot spec={agent("juno").spec} mood={decision === "open" ? "waiting" : decision === "approve" ? "success" : "working"} size={44} />
           {decision === "open" ? (
             <>
-              <p className="min-w-0 flex-1">
+              <p className="min-w-0 flex-[1_1_12rem]">
                 <span className="flex items-center gap-1.5 text-[13px] text-warning">
                   <CircleHelp className="size-3.5" aria-hidden /> Juno needs a decision
                 </span>
                 <span className="font-medium">Merge the shorter label into the launch branch?</span>
               </p>
-              <span className="flex flex-wrap gap-2">
+              <span className="flex flex-wrap gap-x-5 gap-y-2">
                 <button type="button" className="btn btn-sm btn-quiet" onClick={() => decide("changes")}>
                   Ask for changes
                 </button>

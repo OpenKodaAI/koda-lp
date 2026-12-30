@@ -317,30 +317,6 @@
   position: absolute;
 }
 
-.effort-pill {
-  display: inline-flex;
-  align-items: center;
-  height: 20px;
-  padding-inline: 8px;
-  border-radius: 999px;
-  background: var(--bg-active);
-  color: var(--fg-secondary);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.effort-pill[data-level="high"] {
-  background: color-mix(in oklab, var(--success) 14%, transparent);
-  color: var(--success);
-}
-
-.effort-pill[data-level="max"] {
-  background: #15803d;
-  color: #ffffff;
-}
-
 /* The provider's own default. */
 .effort-mark[data-start]::after {
   content: "default";

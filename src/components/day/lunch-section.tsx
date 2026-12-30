@@ -44,6 +44,8 @@ const modes: { id: string; name: string; leaves: { thing: ThingName; size: numbe
 ];
 
 const leaf = door("cocoa");
+/** From the middle of a key to the middle of its ring, in key lengths: that is where it hangs. */
+const RING = 0.5 - 26 / 92;
 
 export function LunchSection() {
   const { mode: chosen } = useDeeds();
@@ -117,7 +119,7 @@ export function LunchSection() {
               <input type="radio" name="mode" checked={m.id === mode} onChange={() => choose(m.id)} />
               <span className="hook">
                 {m.leaves.map((leaf, i) => (
-                  <span key={i} style={{ rotate: `${leaf.turn ?? 0}deg` }}>
+                  <span key={i} style={leaf.turn ? { rotate: `${leaf.turn}deg`, translate: `${leaf.size * (wide ? 1 : 0.8) * RING}px -15px` } : undefined}>
                     <Thing name={leaf.thing} width={leaf.size * (wide ? 1 : 0.8)} />
                   </span>
                 ))}
@@ -156,7 +158,7 @@ export function LunchSection() {
               const answer = answers[i]!;
               const open = answer === "yes" || (!refused && answer === "asks" && i < place);
               return (
-                <li key={room.name} className="room" data-reached={i < place}>
+                <li key={room.name} className="room" data-reached={i < place} data-here={i === place - 1 || undefined}>
                   <span className="door" data-open={open} data-now={i === place && !refused}>
                     <Plush parts={leaf.parts} box={leaf.box} width={74 * scale} seed={`door${i}`} className="door-leaf" />
                     {open ? null : <Thing name={answer === "asks" ? "bell" : "padlock"} width={42 * scale} className="door-sign" />}

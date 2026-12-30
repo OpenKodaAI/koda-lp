@@ -80,6 +80,7 @@ const line = ["planned", "in-progress", "needs-you", "in-review", "staging", "do
 export function TasksSection() {
   const wide = useWide();
   const map = wide ? wideMap : tallMap;
+  const lines = [...map.ends.map((d) => ({ d, line: "main" as const })), ...map.tracks];
   const reduced = useReducedMotion();
   const [rules, setRules] = useState<Record<string, string>>(() => Object.fromEntries(triggers.map((t) => [t.id, t.to])));
   const [edited, setEdited] = useState("merged");
@@ -235,14 +236,17 @@ export function TasksSection() {
 
   return (
     <Section id="tasks" title="Git moves the work">
-      <Show who="bolt" doing="watching Git" script={script} onTake={onTake} className="mt-14">
+      <Show who="bolt" doing="watching Git" script={script} onTake={onTake} perch className="mt-14 max-sm:mt-20">
         <div ref={scene} className="railway" style={{ aspectRatio: `${map.box[0]} / ${map.box[1]}` }}>
           <svg viewBox={`0 0 ${map.box[0]} ${map.box[1]}`} aria-hidden>
-            {[...map.ends.map((d) => ({ d, line: "main" as const })), ...map.tracks].map((track) => (
-              <g key={track.d} data-line={track.line}>
-                <path className="sleepers" d={track.d} />
-                <path className="rail" d={track.d} />
-              </g>
+            {/* All sleepers lie under all rails, so where two lines meet the wood is not darker. */}
+            <g className="sleepers">
+              {lines.map((track) => (
+                <path key={track.d} d={track.d} />
+              ))}
+            </g>
+            {lines.map((track) => (
+              <path key={track.d} className="rail" data-line={track.line} d={track.d} />
             ))}
           </svg>
 
@@ -255,14 +259,16 @@ export function TasksSection() {
                 <button type="button" className="station-name" onClick={() => send(state.id)} aria-label={`Send KODA-41 to ${state.name}`} aria-current={state.id === at || undefined}>
                   {state.name}
                 </button>
-                {triggers
-                  .filter((t) => rules[t.id] === state.id)
-                  .map((t) => (
-                    <button key={t.id} type="button" className="signal" data-lit={lit === t.id || undefined} onClick={() => move(state.id, told[t.id]!, t.mood)}>
-                      <i aria-hidden />
-                      {t.label}
-                    </button>
-                  ))}
+                <span className="signals">
+                  {triggers
+                    .filter((t) => rules[t.id] === state.id)
+                    .map((t) => (
+                      <button key={t.id} type="button" className="signal" data-lit={lit === t.id || undefined} onClick={() => move(state.id, told[t.id]!, t.mood)}>
+                        <i aria-hidden />
+                        {t.label}
+                      </button>
+                    ))}
+                </span>
               </div>
             </div>
           ))}
@@ -359,12 +365,14 @@ function CartPlace({ x, y, box, children }: { x: ReturnType<typeof useMotionValu
 /** A choice inside a sentence, on the browser's own menu. */
 function Choice({ id, value, onChange, options }: { id: string; value: string; onChange: (value: string) => void; options: [string, string][] }) {
   return (
-    <select id={id} className="choice" value={value} onChange={(event) => onChange(event.target.value)}>
-      {options.map(([key, name]) => (
-        <option key={key} value={key}>
-          {name}
-        </option>
-      ))}
-    </select>
+    <span className="choice">
+      <select id={id} value={value} onChange={(event) => onChange(event.target.value)}>
+        {options.map(([key, name]) => (
+          <option key={key} value={key}>
+            {name}
+          </option>
+        ))}
+      </select>
+    </span>
   );
 }
