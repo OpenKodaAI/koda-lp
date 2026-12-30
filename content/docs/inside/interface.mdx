@@ -1,0 +1,64 @@
+---
+title: The interface
+summary: The interface is a React app in layers that only import downwards. Every screen gets its data from one door, which is how the same code runs on sample data and on the real Core.
+live: /_ds
+source: docs/architecture.md
+---
+
+## Layers
+
+```text
+app  →  features  →  design-system  →  shared  →  domain
+```
+
+| Folder           | Holds                                                            | May import                              |
+| ---------------- | ---------------------------------------------------------------- | --------------------------------------- |
+| `app/`           | The window, the router, the list of features                      | Everything below                        |
+| `features/`      | One folder per area: chat, agents, tasks, code…                   | Other features' `index.ts`, and below   |
+| `design-system/` | Tokens, components, mascots, charts, motion                       | `shared`, `domain`                      |
+| `services/`      | The data door                                                     | `mocks`, `domain`, contract types       |
+| `shared/`        | Translations, hooks, small stores                                 | `domain`                                |
+| `domain/`        | Types                                                             | Nothing                                 |
+
+ESLint fails the build when an import goes the wrong way. It sounds strict, and it is what lets many
+people and many agents work at once without breaking each other's screens.
+
+## One door for data
+
+A screen asks `services` for what it needs and never knows where it comes from:
+
+- In the **browser build**, a mock Core answers from typed fixtures. It implements the same contract as
+  the real one.
+- In the **desktop build**, the real Core answers. What it does not serve yet is reported as unavailable,
+  and the screen says *Coming soon*. Fixtures are not part of that build's answers.
+
+The same contract tests run against both, so they cannot drift apart quietly.
+
+## A feature plugs itself in
+
+Each feature exports a manifest. Routes, translations and quick-search commands are all derived from it:
+
+```ts
+export const tasksFeature: FeatureManifest = {
+  id: 'tasks',
+  routes,
+  locales: { en, 'pt-BR': ptBR },
+  commands,
+};
+```
+
+Add it to `app/registry.ts` and it exists.
+
+## The shell
+
+The frame never changes: title bar with tabs, sidebar, page, an optional panel on the right, and the
+status bar. A page names its tab with `usePageTab` and fills the right panel with `<RightPanelContent>`.
+
+## State
+
+| Kind                                | Where                                       |
+| ----------------------------------- | ------------------------------------------- |
+| Data from the Core                  | A query cache in `services/data`            |
+| Window: sidebar, panels, tabs       | Small Zustand stores in `shared`            |
+| Preferences: theme, density, language | `usePreferences`, mirrored on `<html>`    |
+| One screen's own state              | `useState` inside the feature               |

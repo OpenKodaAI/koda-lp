@@ -1,0 +1,66 @@
+---
+title: What Koda is
+summary: Koda is a desktop app where one person directs a team of AI agents. You talk to them, hand them work, let them run on a schedule and review what they did, all in one window.
+live: /home
+source: docs/spec/README.md
+---
+
+Koda is open source (MIT) and made for macOS and Windows. It is a program on your computer: there is
+no account to create and no Koda server in the middle.
+
+## A team, with names
+
+An agent in Koda is a teammate you set up once and keep. It has a name, a role, a face, a model,
+standing instructions, memory, tools and permissions. You find it in the same place tomorrow, and it
+still knows what you told it.
+
+The sample workspace comes with seven of them, and they are the ones showing you around these docs:
+
+| Agent | Role           | What they do                                                             |
+| ----- | -------------- | ------------------------------------------------------------------------ |
+| Nova  | Team lead      | Breaks big asks into tasks, routes them and keeps you posted             |
+| Rune  | Builder        | Writes and ships code: features, fixes, tests and pull requests          |
+| Echo  | Research       | Finds, reads and compares sources, and always cites them                 |
+| Juno  | Reviewer       | Reviews pull requests, watches CI and flags risky changes                |
+| Pixel | Design         | Critiques interfaces, drafts copy and produces visual assets             |
+| Bolt  | CI watch       | Watches pipelines, retries flaky jobs and explains failures              |
+| Sage  | Docs           | Keeps documentation, changelogs and release notes current                |
+
+They are examples. You build your own team, with your own names and jobs.
+
+## What you do with them
+
+- **Talk** in direct messages, in channels with several agents, or in coding sessions.
+- **Hand over work** on a task board whose states and rules you define.
+- **Automate** a standing instruction on a schedule, an event or a webhook.
+- **Review** diffs, pull requests and pipelines before anything ships.
+- **Watch the cost** by model, agent and project, next to what is left of your plans.
+
+<Shot name="home" alt="Koda's Home: agents on the left with what each one is doing, tasks and Git on the right">
+Home, the screen Koda opens on. Whoever needs you comes first.
+</Shot>
+
+## The ideas behind it
+
+These principles come from the project's own specification, and most design decisions trace back to
+one of them.
+
+- **Local first.** Everything lives on your machine. The network is used only to reach services you
+  connected yourself.
+- **"Needs you" is the central state.** Anything blocked on a human is always amber, always visible,
+  one click away, and never approved on your behalf.
+- **Any provider.** No feature assumes one vendor. What a model can do is data, and the interface
+  adapts to it.
+- **Honest numbers.** Tokens, cost and usage come from a recorded source. When Koda does not know,
+  it says *unknown*.
+- **Deny by default.** Tools, folders, integrations and network access start with the least that
+  works, and you widen them.
+- **Calm.** One neutral palette, colour only for state, and motion that gets out of the way.
+
+## Where it stands
+
+Koda is early. The whole interface is built and runs on sample data. The engine behind it is being
+built milestone by milestone, and part of it already works in the desktop app. Read
+[What works today](/docs/start/status) before you plan anything around it.
+
+Next, [run it yourself](/docs/start/run).

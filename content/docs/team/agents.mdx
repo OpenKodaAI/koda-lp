@@ -1,0 +1,78 @@
+---
+title: Agents
+summary: An agent is a teammate with a name, a role, a face, a model and instructions, plus memory, knowledge, tools and permissions of its own. Everything about it lives on one page.
+today:
+  browser: Every section, on sample data
+  desktop: Identity, instructions, model, storage, permissions and templates are real
+live: /agents
+source: docs/spec/05-agents.md
+---
+
+## The team page
+
+Agents opens on a card for each one: a large mascot in its live mood, name and role, a short
+description, the model it runs on and what it is doing. Click a card to open the agent, or the chat
+button to talk to it.
+
+<Shot name="agents" alt="The Agents page: seven cards with mascots, roles, models and moods">
+The sample team. The panel on the right sorts them by who needs attention.
+</Shot>
+
+The **Templates** tab holds agents you saved to reuse. There are no ready-made ones: a template keeps
+the look, role, model, effort, instructions, tools and skills of an agent you already trust.
+
+## An agent's page
+
+| Section          | What you set there                                                                        |
+| ---------------- | ----------------------------------------------------------------------------------------- |
+| **Overview**     | Nothing: messages, tasks done, tokens, cost and recent activity                             |
+| **Identity**     | Name, role, description and the character                                                   |
+| **Instructions** | The standing brief the agent reads before every task, in Markdown, with a token count       |
+| **Model**        | The model, how hard it thinks, a fallback model and whether to compact long conversations   |
+| **Memory**       | What it remembers: facts, preferences, project notes and feedback                           |
+| **Knowledge**    | Files, links and connected sources it can look things up in                                 |
+| **Tools**        | Integrations and MCP servers, each with its own access level                                |
+| **Skills**       | Its own skills, plus the library skills it may use                                          |
+| **Routines**     | Instructions it runs on a schedule, an event or a webhook                                   |
+| **Artifacts**    | Every file it produced, with previews                                                       |
+| **Storage**      | How much disk it may use and the folder it writes in, `~/Koda/agents/<name>` by default     |
+| **Permissions**  | What it may do without asking you                                                           |
+| **Danger zone**  | Reset memory, archive, delete                                                               |
+
+On the desktop, sections that wait for a later milestone look empty and some counters read zero.
+
+Edits wait in a draft with **Save** and **Discard**, so nothing changes under a running task until
+you say so.
+
+## Model and effort
+
+Every agent has one model and one effort level. Effort is how hard the model reasons before it
+answers, from **Low** (faster, cheaper) to **Max** (slower, more thorough). Koda offers only the
+levels the chosen model supports.
+
+You can override both for a single conversation from the composer. You can also choose a fallback
+model, meant for when the main one is unavailable or rate limited. Koda saves that choice today, and the
+automatic switch is still to come: for now the run waits until the provider is back.
+
+## Writing instructions
+
+Instructions are the part that matters most, and short ones work better. Say what the agent is for,
+what good work looks like, and where it should stop and ask.
+
+```md
+You review pull requests in acme/web.
+
+- Read the whole diff before commenting. One comment per problem.
+- Block on wrong behaviour, data loss and missing tests. Never on style.
+- If a change touches payments, ask me before approving.
+```
+
+Things that belong elsewhere: facts that change go in [memory](/docs/team/memory-knowledge), long
+reference material goes in knowledge, and step-by-step procedures go in a
+[skill](/docs/team/skills), which loads only when it is needed.
+
+## One agent or two
+
+Make a second agent when the job needs a different model, different permissions or different
+judgement. A reviewer that cannot write files is worth more than a builder who also reviews. If only
+the topic changes, open a second conversation with the same agent.

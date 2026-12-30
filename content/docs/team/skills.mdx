@@ -1,0 +1,77 @@
+---
+title: Skills
+summary: A skill is a way of working written down once, such as how you write release notes. An agent sees a one-line description of each skill and loads the full text only when the work matches.
+today:
+  browser: Library and editor, on sample data
+  desktop: Milestone 4
+live: /agents/skills
+source: docs/spec/logic/L12-skills.md
+---
+
+## How an agent uses one
+
+1. The agent always sees a short index: each skill's name and its **When to use** line.
+2. When a task matches a line, it loads that skill's instructions.
+3. If the instructions mention a file, it opens that file.
+
+So a library of forty skills costs the agent forty lines until one is needed. It also means the
+**When to use** line decides everything. If it is vague, the skill never loads.
+
+| Vague                    | Better                                                                                |
+| ------------------------ | ------------------------------------------------------------------------------------- |
+| "Release notes"          | "Use when a version is tagged or someone asks what changed since the last release."   |
+| "Helps with SQL"         | "Use when writing or reviewing a query against the billing database."                 |
+
+## Who gets it
+
+- **Built-in** skills ship with Koda and are read-only. Duplicate one to change it.
+- **Global** skills are yours, and every agent can use them.
+- **Agent** skills belong to one agent.
+
+Library skills are on for everyone. On an agent's **Skills** section you can switch off the ones it
+should not use. You can also move a skill: promote an agent's skill to the library, hand it to
+another agent, or copy a library skill and customise it for one of them.
+
+<Shot name="skills" alt="The skill library: global skills, skills grouped by agent and built-in skills">
+The library, grouped by who can use each skill.
+</Shot>
+
+## The format
+
+Skills use the open Agent Skills format: a folder with a `SKILL.md` and any files it needs. The same
+folder works in other tools that read the format.
+
+```md
+---
+name: release-notes
+description: Use when a version is tagged or someone asks what changed since the last release.
+metadata:
+  koda-title: Release notes
+  koda-tools: github
+---
+
+Collect the pull requests merged since the previous tag.
+
+1. Group them as New, Improved and Fixed.
+2. One line each, in plain language. No internal names.
+3. Put anything that needs action from users at the top.
+
+Use the layout in references/template.md.
+```
+
+- `name` is a slug of up to 48 characters: lowercase letters, numbers and single dashes. It matches
+  the folder's name.
+- `description` is the **When to use** line, from 12 to 1,024 characters.
+- Koda's own fields sit in `metadata` with a `koda-` prefix, so other tools ignore them.
+- Fields Koda does not know are kept as they are when you export.
+
+## Skills from other people
+
+A skill is text an agent will follow and may include scripts it can run, so treat a downloaded one
+like downloaded code. In the specification, importing shows you a review first, and scripts stay off
+until you trust them.
+
+## Skill, memory or instructions?
+
+Write a skill when a job has **steps** and comes back. If it applies to every task, it belongs in the
+agent's instructions. If it is a single fact, it is a memory.

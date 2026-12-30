@@ -1,0 +1,64 @@
+---
+title: Your data and secrets
+summary: Everything Koda knows is on your computer, in one database and a few folders. API keys sit encrypted in a vault that the interface cannot read.
+today:
+  browser: Nothing is stored except your preferences
+  desktop: Storage, the vault and backups are real. Export and delete are not connected yet
+source: docs/spec/logic/L02-storage.md
+---
+
+## Where things are
+
+| What                                             | macOS                                   | Windows             |
+| ------------------------------------------------ | --------------------------------------- | ------------------- |
+| Database, files, logs, backups                   | `~/Library/Application Support/Koda`    | `%APPDATA%\Koda`    |
+| The same, when you run from source               | `~/Library/Application Support/Koda Dev` | `%APPDATA%\Koda Dev` |
+| Files your agents make                           | `~/Koda`                                | `%USERPROFILE%\Koda` |
+
+On Linux, where you can run from source, the first is `~/.config/Koda Dev`.
+
+The database is a single SQLite file, `koda.db`. Your folder of agent files is yours: Koda never cleans
+it up for you.
+
+## What leaves your computer
+
+A message to a cloud model goes to that provider, with the context it needs to answer. With a local model,
+your messages stay on your computer, unless the agent uses the web.
+
+Koda itself makes one kind of request: once a day it downloads the public list of models and prices from
+[models.dev](https://models.dev). There is no Koda server, and Koda collects no usage data.
+
+## The vault
+
+Keys and tokens never sit in the database as plain text.
+
+- Each secret is encrypted with AES-256-GCM under one random key.
+- That key is protected by your system: the Keychain on macOS, DPAPI on Windows.
+- If the system has no safe place, as on some Linux setups, Koda asks for a passphrase of at least
+  twelve characters. It refuses to fall back to plain text.
+
+The rest of Koda refers to a secret by its name. When a provider needs the key, the Core adds it to the
+request at the last moment. The interface, the logs and the model never see it. If you ask to see a key
+again, Koda first asks you to confirm in a system dialog.
+
+An agent that needs a password asks through a secure form. The value goes to the vault, and the agent
+gets a reference it can use and cannot read.
+
+<Note title="The rest is not encrypted">
+Conversations and files are stored as they are, protected by your account on the computer. If that
+matters to you, turn on disk encryption: FileVault on macOS or BitLocker on Windows.
+</Note>
+
+## Backups
+
+Koda copies the database before every upgrade of its format and once a day, and keeps the last seven daily
+copies.
+
+A full export exists in the Core, and it leaves secrets out, so you will enter keys again on a new machine.
+The button for it in **Settings → Privacy & data** is not connected yet.
+
+## Delete everything
+
+The **Delete all data** button is not connected yet either. Today, quit Koda and delete its data folder,
+which is `Koda Dev` when you run from source. That removes the database, the vault, logs and backups. Files
+your agents made in `~/Koda` stay until you delete them yourself.

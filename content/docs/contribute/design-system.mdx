@@ -1,0 +1,60 @@
+---
+title: Design system
+summary: Neutral surfaces do the work, colour appears only when it means something, and the agents are the one playful part. This site is built with the same tokens.
+live: /_ds
+source: docs/design-system.md
+---
+
+## Principles
+
+1. **Neutral first.** Black, greys and white. The main button is the inverse of the page. There is no
+   brand colour.
+2. **Colour is a signal.** Green is done or healthy, amber needs attention, red failed, blue informs,
+   violet is AI and memory. Never decoration.
+3. **Dense where you work, airy where you read.** Lists are 13px on 28 to 32px rows. Chat is 14px with
+   room to breathe.
+4. **One level of depth.** Hairline borders. Shadows only on things that float.
+5. **Fast, never flashy.** Feedback within 180 ms, layout within 240 ms.
+6. **State is shown twice.** By shape or weight, and by colour.
+
+## Tokens
+
+They live in `design-system/tokens/index.css` and reach components as Tailwind utilities.
+
+| Utility                                       | For                                            |
+| --------------------------------------------- | ---------------------------------------------- |
+| `bg-frame`, `bg-canvas`, `bg-surface`         | The window, the page, things on the page       |
+| `bg-overlay`                                  | Menus and dialogs                              |
+| `bg-hover`, `bg-active`, `bg-selected`        | Interaction, on top of any surface             |
+| `text-fg`, `text-fg-secondary`, `text-fg-muted` | Primary, secondary and quiet text            |
+| `border-line`, `border-line-strong`           | Hairlines                                      |
+| `text-success`, `-warning`, `-danger`, `-info`, `-ai` | State, each with `-soft` and `-line` versions |
+
+Type is Inter for the interface and JetBrains Mono for code, paths and ids. Controls share one scale: 24,
+28, 32 and 36 pixels tall.
+
+<Shot name="design-system" alt="The design system gallery inside Koda" />
+
+## Motion
+
+| Token  | Time   | For                                  |
+| ------ | ------ | ------------------------------------ |
+| Fast   | 120 ms | Hover, press                         |
+| Base   | 180 ms | Menus, tooltips, toggles             |
+| Slow   | 240 ms | Panels, dialogs                      |
+
+Things enter with an ease-out and leave faster than they came. Nothing loops unless it shows live state.
+
+## Mascots
+
+The team is drawn by the same engine you see on this page. See
+[Faces and moods](/docs/team/moods) for how they work. A few rules for using them:
+
+- Agents get a mascot. People get an avatar with initials. Services keep their own logo.
+- Waiting on an agent is shown by a mascot, never by a spinner.
+- A mascot next to a name is decoration for a screen reader. The name carries the meaning.
+
+## This site
+
+These pages use Koda's tokens and its mascot engine, copied from the repository, and embed its browser
+build. If something here looks like the app, that is because it is.

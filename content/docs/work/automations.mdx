@@ -1,0 +1,70 @@
+---
+title: Automations
+summary: An automation is an instruction, an agent and a trigger. It runs on a schedule, on an event or when a webhook is called, and leaves a record of every run.
+today:
+  browser: List, editor and run history, on sample data
+  desktop: Milestone 7
+live: /automations
+source: docs/spec/07-automations.md
+---
+
+<Shot name="automations" alt="The Automations page: totals, upcoming runs and the list with each automation's last runs">
+The strip under the totals shows what runs next.
+</Shot>
+
+## Make one
+
+**New automation** offers starting points such as *Morning digest*, *Triage new issues* and *Watch CI*,
+or a blank one. Then answer four questions.
+
+### When
+
+- **Schedule**: every hour, daily, weekdays, weekly, or a cron expression. A sentence repeats it back
+  to you: *Runs on weekdays at 9:00 AM (São Paulo)*.
+- **Event**: something in a connected tool, such as *CI fails on main* or *New GitHub issue*.
+- **Webhook**: an address another system calls.
+
+### Who
+
+The agent that does the work. It uses its own model, tools and permissions.
+
+### What
+
+The instruction. Write it as you would brief a person who was not in the meeting:
+
+```text
+Good morning. Summarize what changed since {{last_run}} across #launch, open pull
+requests and the task board. Start with anything that needs Maya today, then flag
+what @Rune or @Juno still owe. Keep it under 150 words.
+```
+
+- `@Name` mentions another agent.
+- `@/skill-name` asks the agent to load a [skill](/docs/team/skills).
+- `{{date}}`, `{{last_run}}` and `{{event.title}}` are variables, filled in at run time.
+
+### Where
+
+Where the result goes: a conversation, the Inbox, or nowhere.
+
+Under **Advanced** you can use another model, limit the run time, and skip the run when nothing
+changed.
+
+## After it runs
+
+Each run records its state, duration, tokens, cost and a one-line summary. Open it for the full output.
+**Run now** tests a change without waiting for the schedule, and the switch pauses the automation and
+keeps its history.
+
+<Shot name="automation" alt="One automation: its trigger, agent and instructions on the left, run history on the right" />
+
+## Automation or routine?
+
+They work the same way. A **routine** belongs to one agent and lives on its page, like a habit. An
+**automation** belongs to the workspace.
+
+## Nobody is watching at 3 AM
+
+Unattended runs are held to stricter rules. In the specification they can never use Full access, an
+action that would need your approval waits for a short time and is then refused, and the text of an
+event is treated as data, never as instructions. Write automations that read and report first. Give
+them power later, one tool at a time.

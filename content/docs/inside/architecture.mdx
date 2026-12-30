@@ -1,0 +1,60 @@
+---
+title: Architecture
+summary: Koda is three programs that trust each other as little as possible. The interface only shows things, the Core owns all data and work, and a small main process keeps the Core alive.
+source: docs/architecture.md
+---
+
+<ProcessMap />
+
+## The processes
+
+**Core** is where everything happens: the database, the vault, the engine that runs agents, the tools
+and the guardrails. It is plain Node with no knowledge of Electron, so the same code runs inside the
+app, on its own for development, and in tests. Only one Core may own a data folder at a time.
+
+**Renderer** is the interface. It runs sandboxed and cannot touch Node, files or secrets. You can reload
+or close it in the middle of a run and nothing is lost, because the work does not live there.
+
+**Main** opens windows, shows native dialogs, and looks after the Core: it starts it, hands every window
+a direct port to it, and starts it again if it falls. It never sits between the two once they are
+connected.
+
+**Preload** is a few lines that pass that port to the page.
+
+## How they talk
+
+The renderer and the Core speak through a typed contract in `src/contracts`, written with Zod and served
+with oRPC over a `MessagePort`. Three shapes cover everything:
+
+| Shape       | For                                    | Example           |
+| ----------- | -------------------------------------- | ----------------- |
+| **Query**   | Reading. Safe to repeat                | `agents.list`     |
+| **Command** | Changing something                     | `sessions.send`   |
+| **Stream**  | Following something as it happens      | `sessions.events` |
+
+Inputs and outputs are validated in the Core. Every call carries a **principal**, which says who is
+asking: the desktop window, an agent, a webhook, or the system itself. Access is decided from it.
+
+After each command the Core announces what changed on a numbered feed. The interface listens and
+refreshes only that. If it loses its place, it is told to start over.
+
+## Events are the source of truth
+
+A conversation is an append-only list of events. Messages, the state of a run and the size of the context
+are all worked out from it. That is what makes it possible to resume after a crash, rewind, fork a
+conversation and check later what really happened.
+
+## What is under each part
+
+| Part            | Built with                                                              |
+| --------------- | ----------------------------------------------------------------------- |
+| Desktop shell   | Electron 45, electron-vite                                              |
+| Interface       | React 19, TypeScript, Vite 8, Tailwind CSS 4, Radix UI, Motion, Zustand |
+| Contract        | Zod, oRPC                                                               |
+| Storage         | SQLite through better-sqlite3 in WAL mode                               |
+| Models          | Vercel AI SDK 7                                                         |
+| Shell sandbox   | `@anthropic-ai/sandbox-runtime`, with Koda's own network proxy          |
+| Tests           | Vitest, Playwright, axe                                                 |
+
+The reasons are written down in the
+[decision records](https://github.com/ryan-mf-eloy/koda/tree/main/docs/adr).

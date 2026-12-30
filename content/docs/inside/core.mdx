@@ -1,0 +1,57 @@
+---
+title: The Core
+summary: The Core is about eighty thousand lines of plain Node, split into small modules that meet only through interfaces. This is the map.
+source: docs/spec/logic/L00-overview.md
+---
+
+## Modules
+
+Each folder in `src/core` is one module with one job.
+
+| Group             | Modules                                                                                  |
+| ----------------- | ---------------------------------------------------------------------------------------- |
+| **Foundation**    | `kernel` (clock, ids, logger, events), `db` (connection, migrations, change feed), `storage` (files, backups, export), `settings` |
+| **Models**        | `catalogue` (models and prices), `providers`, `provider-net` (the only way out to a vendor), `model-policy` (defaults and fallbacks), `usage` (the ledger) |
+| **Agents at work** | `agents`, `engine` (sessions and runs), `context` (what the model sees), `runtimes`, `tools`, `workspace` (files and shell) |
+| **Safety**        | `secrets` (the vault), `guardrails`, `sandbox`, `egress-proxy`, `processes`               |
+| **What you see**  | `status`, `inbox`, `search`, `media`                                                     |
+| **Edges**         | `api` (wiring and handlers), `host` (how the Core starts, in Electron or alone)          |
+
+## The shape of a module
+
+```text
+src/core/usage/
+  index.ts      the only file others may import
+  ports.ts      what it needs from others, as interfaces
+  *.ts          one responsibility per file, under about 250 lines
+  *.test.ts     next to what they test
+```
+
+A module never imports another module's implementation. It declares what it needs in `ports.ts`, and
+`core/api/compose.ts` plugs the real one in at startup. Tests plug in a small fake. The linter enforces
+the borders.
+
+## Conventions
+
+- **Ids** are ULIDs with a prefix that says what they are: `agt_` for an agent, `run_` for a run, `tsk_`
+  for a task.
+- **Time** comes from `kernel/clock`, never from `Date.now()`, so tests can move it.
+- **Money** is an integer in millionths of a dollar. Floating point and invoices do not mix.
+- **Errors** are always a `KodaError` with a code from a catalogue, such as `provider.auth_failed`.
+- **No sentences.** The Core sends message keys with values, and the interface translates them. That is
+  how one Core serves two languages.
+
+## The database
+
+One SQLite file. Migrations are written by hand, numbered by time, checked by checksum, and never edited
+after they ship. The database is copied before they run. A database newer than the program refuses to
+open instead of guessing.
+
+## Run it alone
+
+```bash
+pnpm core:info
+```
+
+This builds the Core, starts it without a window, prints what it is and stops. Use `pnpm dev:core` to
+keep one running and connect the browser interface to it.

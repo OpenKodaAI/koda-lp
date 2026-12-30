@@ -1,0 +1,56 @@
+---
+title: Settings and Git profiles
+summary: Settings apply the moment you change them. The one worth ten minutes is Git, where you decide which name and account sign the work of each project.
+today:
+  browser: Every section
+  desktop: Most settings are real. Export, delete and update checks are not connected yet
+live: /settings
+source: docs/spec/13-settings.md
+---
+
+There is no Save button. A small *Saved* appears next to what you changed. Use the search field above
+the sections if you do not know where something is.
+
+| Section               | What is in it                                                                      |
+| --------------------- | ---------------------------------------------------------------------------------- |
+| **General**           | Launch at login, first page, how to send messages, default permission mode, workspace folder |
+| **Appearance**        | Theme, density, font size, chat width, animated agents, reduced motion, status bar detail |
+| **Language & region** | English or Português (Brasil), date and time formats, time zone                    |
+| **Notifications**     | What may interrupt you, sounds and a do-not-disturb schedule                       |
+| **Shortcuts**         | Every key, and how to change it                                                    |
+| **Providers**         | Which models are connected                                                         |
+| **Integrations**      | Which services are connected                                                       |
+| **Git**               | Profiles, branch prefix, where worktrees go, draft pull requests                   |
+| **Privacy & data**    | What is stored and where, export and delete. The buttons are not connected yet     |
+| **About**             | Version, licences and, later, updates                                              |
+
+<Shot name="settings" alt="Settings, Appearance: theme previews and density" />
+
+Theme and language change the whole app at once, with no restart.
+
+## Git profiles
+
+These work in the browser build. On the desktop they arrive with Git, in milestone 6.
+
+If you use one computer for a job, a client and your own projects, you have probably pushed a commit
+with the wrong email. Git profiles exist to prevent that.
+
+A profile is:
+
+- a **label**, such as *Acme — work*;
+- a **service** and the **account** connected to it: GitHub, GitLab, Bitbucket, or Local only;
+- the **name and email** that go on commits;
+- how to **sign** them: not at all, with SSH or with GPG.
+
+One profile is the default. Each project uses its own choice or follows the default, and agents working
+in that project commit, push and open pull requests as that profile.
+
+<Shot name="settings-git" alt="Settings, Git: a list of profiles with service, name, email, signing and number of projects">
+Each profile says how many projects use it.
+</Shot>
+
+Choose a project's profile from the header of its Code page or from its menu in the sidebar. A profile
+that cannot work there, such as a GitLab account on a GitHub project, is listed and disabled, with the
+reason.
+
+If you remove a profile that projects still use, Koda asks where they should go first.

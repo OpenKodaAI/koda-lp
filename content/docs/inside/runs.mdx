@@ -1,0 +1,71 @@
+---
+title: Runs and recovery
+summary: A run is one turn of work, from your message to a final state. Runs can wait, pause and survive a crash, and an action with outside effects is never repeated blindly.
+today:
+  desktop: Running on the engine, being hardened in M3
+source: docs/spec/logic/L06-sessions-runs.md
+---
+
+## Four words
+
+| Word             | Meaning                                                                         |
+| ---------------- | ------------------------------------------------------------------------------- |
+| **Conversation** | The place where you talk                                                        |
+| **Session**      | One continuous context inside it. Clearing or forking starts another            |
+| **Run**          | One turn of work, from an input to a final state                                |
+| **Step**         | One call to a model or to a tool                                                |
+
+## The states of a run
+
+| State                  | Meaning                                                     | Ends with                            |
+| ---------------------- | ----------------------------------------------------------- | ------------------------------------ |
+| **Queued**             | Waiting for its turn                                        | Starting                             |
+| **Running**            | A model or a tool is working                                | Any of the below                     |
+| **Waiting for you**    | An approval, a question or a sign-in                        | Your answer, or its expiry           |
+| **Held**               | Waiting for something that is not a person                  | The reason going away                |
+| **Paused**             | You paused it, or used the kill switch                      | You resuming it                      |
+| **Interrupted**        | The app stopped in the middle                               | Resuming, automatic or by you        |
+| **Completed, failed, cancelled** | Over                                              |                                      |
+
+*Held* always comes with a reason you can read: the agent is busy, a provider limit was reached and
+resets at four, you are offline, a key expired, a budget ran out.
+
+## The queue
+
+Messages in one session run in order, one at a time. Limits on each agent, each provider and the whole app
+decide how many run at once, so ten eager agents do not exhaust your plan in a minute.
+
+While an agent works you can:
+
+- **Queue** another message for when it finishes.
+- **Steer**: send a message into the current run, and it takes it into account at its next step.
+- **Stop**: end it. What it already wrote stays.
+
+## What the model sees
+
+For each call, Koda assembles the context in a fixed order: the tools, who the agent is, its
+instructions, then the conversation. The parts that change least come first, so providers can reuse their cache
+and you pay less. The context of a run is frozen at its start, so a memory edited halfway through does not
+change the rules under it.
+
+## After a crash
+
+When Koda starts again, before anything new runs, it goes through what the last session left behind:
+
+1. It stops any command still running from before.
+2. It marks runs that were working as **interrupted**.
+3. It sorts the open tool calls. Something harmless, like reading a file, counts as failed and can be
+   repeated. Something with an outside effect counts as **unknown**.
+4. It keeps the approvals that were waiting. You can still answer them.
+5. It resumes a run on its own only when that is safe: nothing unknown, less than six hours old, and not
+   already recovered once.
+
+For an unknown action, Koda asks: *Did this happen?* You can say it did, skip it, or run it again.
+
+Text that was streaming is saved every half second, so a crash costs you at most that.
+
+## Going back
+
+Because a session is a list of events, you can **rewind** to an earlier message, or **fork** a conversation
+and try another way without losing this one. A rewind keeps the changes made to files. The engine can restore
+the ones its file tools made, and the interface does not offer that yet.

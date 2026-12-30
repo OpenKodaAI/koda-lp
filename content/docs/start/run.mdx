@@ -1,0 +1,83 @@
+---
+title: Run it
+summary: There are no installers yet, so you run Koda from its source code. You need Node 22 or newer and pnpm 10 or newer, and about two minutes.
+live: /home
+source: README.md
+---
+
+If you only want to look around, you do not need to install anything: open the
+[live app](/live/index.html). It is the same interface, built for the browser, on sample data.
+
+## Get the code
+
+```bash
+git clone https://github.com/ryan-mf-eloy/koda
+```
+
+```bash
+cd koda && pnpm install
+```
+
+## In the browser
+
+```bash
+pnpm dev:web
+```
+
+This opens the interface at `http://localhost:5173` on sample data. It is the fastest way to look
+around and the usual way to work on the interface.
+
+A few switches in the address change how it starts:
+
+| Switch            | What it does                                                       |
+| ----------------- | ------------------------------------------------------------------ |
+| `?theme=light`    | Starts in the light theme                                          |
+| `?lang=pt-BR`     | Starts in Brazilian Portuguese                                     |
+| `?platform=mac`   | Draws the macOS window controls (`win` for Windows)                |
+| `?live=off`       | Freezes the activity simulator and the clocks                      |
+| `?seed=empty`     | Starts with no agents, conversations or providers                  |
+| `?latency=`       | Adds delay to every call, to see the loading states                |
+| `?fail=`          | Makes calls fail, to see the error states                          |
+
+They go before the `#`, for example `http://localhost:5173/?theme=light&lang=pt-BR#/tasks`.
+
+## As a desktop app
+
+```bash
+pnpm dev
+```
+
+This starts the real thing: an Electron window talking to the Koda Core, which keeps its data in a
+database on your machine. A development build uses its own folder, `Koda Dev`, so it never touches
+the data of an installed copy.
+
+Screens the Core does not serve yet say *Coming soon* here. Inside an agent, sections that are not
+connected yet look empty.
+
+<Note title="The Electron download">
+The Electron binary downloads the first time it is needed. To fetch it up front, run
+`node node_modules/electron/install.js`.
+</Note>
+
+## The Core on its own
+
+The Core also runs without a window, which is useful when you work on it:
+
+```bash
+pnpm dev:core
+```
+
+It listens on `127.0.0.1:7317` and keeps its data in `.koda-dev-data/`. With `pnpm dev:web` running
+as well, open `http://localhost:5173/?core=attach` and the browser interface uses that Core for
+everything it serves. The other screens stay on sample data.
+
+## Something went wrong
+
+| You see                                   | Try                                                                   |
+| ----------------------------------------- | --------------------------------------------------------------------- |
+| `Unsupported engine` during install       | Update Node to 22 or newer                                            |
+| Port 5173 is in use                       | Stop the other server; the port is fixed on purpose                   |
+| The desktop window never opens            | Run `node node_modules/electron/install.js`, then `pnpm dev` again    |
+| Keys cannot be saved on Linux             | Set a passphrase during the first run, or install a keyring           |
+
+Next, take the [ten-minute tour](/docs/start/tour).
