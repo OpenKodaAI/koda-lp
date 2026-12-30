@@ -1,7 +1,8 @@
 .desk {
   display: grid;
   grid-template-columns: 290px minmax(0, 1fr);
-  height: 640px;
+  grid-template-rows: 46px minmax(0, 1fr);
+  height: 660px;
   margin-top: 48px;
   border-radius: 20px;
   overflow: hidden;
@@ -30,10 +31,57 @@
   white-space: nowrap;
 }
 
+.desk-branch {
+  grid-column: 1 / -1;
+}
+
 .desk-branch code {
   overflow: hidden;
   color: var(--fg);
   text-overflow: ellipsis;
+}
+
+.desk-request,
+.desk-last {
+  display: flex;
+  gap: 10px;
+  margin: 8px 4px;
+  font-size: 14px;
+  line-height: 1.4;
+  outline-offset: 2px;
+}
+
+.desk-request {
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--bg-surface);
+  box-shadow: 0 0 0 1px var(--line-strong);
+}
+
+.desk-request svg:first-child,
+.desk-last svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.desk-request b {
+  display: block;
+  font-weight: 600;
+}
+
+.desk-request small,
+.desk-last small {
+  color: var(--fg-muted);
+  font-size: 13px;
+}
+
+.desk-last {
+  padding: 4px 8px;
+  color: var(--fg-secondary);
+}
+
+.desk-last small {
+  display: block;
 }
 
 .desk-path b {
@@ -183,7 +231,6 @@
 .desk-code {
   flex: 1;
   overflow: auto;
-  overscroll-behavior: contain;
   padding-bottom: 16px;
   font-size: 13.5px;
   line-height: 24px;
@@ -339,6 +386,7 @@
 @media (max-width: 860px) {
   .desk {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
     height: auto;
   }
   .desk-side {
@@ -346,7 +394,6 @@
   }
   .desk-diff {
     order: 2;
-    height: 460px;
     border-top: 1px solid var(--line);
   }
   .desk-commit {

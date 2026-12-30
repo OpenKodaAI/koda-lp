@@ -123,14 +123,20 @@
   box-shadow: 0 0 0 3px var(--bg-frame), 0 0 12px 2px rgb(214 218 255 / 0.4);
 }
 
+.daybar-team {
+  --step: 34px;
+  flex: none;
+  width: calc(var(--people) * var(--step));
+}
+
 /* Room for every name, or the current one with a menu. */
-@media (min-width: 1240px) {
+@media (min-width: 1280px) {
   .daybar-label {
     display: none;
   }
 }
 
-@media (max-width: 1239px) {
+@media (max-width: 1279px) {
   .day-stops {
     display: none;
   }
@@ -141,6 +147,37 @@
 
   .day-sun {
     bottom: calc(50% - 8px);
+  }
+}
+
+/* On a phone the day runs along the top edge of the bar and the team gets the middle. */
+@media (max-width: 640px) {
+  .daybar {
+    justify-content: space-between;
+  }
+
+  .daybar-team {
+    --step: 23px;
+  }
+
+  .daybar-now svg:last-child {
+    display: none;
+  }
+
+  .day-line {
+    position: absolute;
+    top: -9px;
+    right: 10px;
+    left: 10px;
+    height: 18px;
+  }
+
+  .day-track {
+    bottom: 8px;
+  }
+
+  .day-sun {
+    bottom: 1px;
   }
 }
 

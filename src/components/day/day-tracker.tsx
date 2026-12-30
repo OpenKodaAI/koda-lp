@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { chapters, DAY_END, formatClock, NIGHT_FROM } from "./schedule";
-import { chapterStore } from "./store";
+import { chapterStore, clockStore } from "./store";
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
@@ -15,7 +15,8 @@ const clamp = (n: number) => Math.min(1, Math.max(0, n));
 export function DayTracker() {
   useEffect(() => {
     const root = document.documentElement;
-    const chrome = document.querySelector<HTMLElement>("[data-chrome]");
+    const chrome = document.querySelectorAll<HTMLElement>("[data-chrome]");
+    const slot = document.querySelector<HTMLElement>("[data-team-slot]");
     const clocks = document.querySelectorAll<HTMLElement>("[data-clock]");
     const costs = document.querySelectorAll<HTMLElement>("[data-cost]");
     const sun = document.querySelector<HTMLInputElement>("[data-sun]");
@@ -32,6 +33,8 @@ export function DayTracker() {
     const measure = () => {
       tops = sections.map((s) => (s ? s.getBoundingClientRect().top + window.scrollY : 0));
       end = root.scrollHeight - window.innerHeight;
+      // The team's place inside the status bar.
+      if (slot) root.style.setProperty("--slot", `${slot.getBoundingClientRect().left}px`);
       update();
     };
 
@@ -49,7 +52,8 @@ export function DayTracker() {
       const from = index === 0 ? 0 : tops[index]! - window.innerHeight * 0.38;
       const to = next ? tops[index + 1]! - window.innerHeight * 0.38 : end;
       const t = clamp((y - from) / Math.max(1, to - from));
-      const time = formatClock(mix(current.at, next?.at ?? DAY_END, t));
+      const looking = current.id === "night" ? clockStore.get() : null;
+      const time = formatClock(looking ?? mix(current.at, next?.at ?? DAY_END, t));
       const cost = `$${mix(current.cost, next?.cost ?? current.cost, t).toFixed(2)}`;
       for (const node of clocks) node.textContent = time;
       for (const node of costs) node.textContent = cost;
@@ -66,7 +70,7 @@ export function DayTracker() {
 
       // The lights go off when the dusk band is half way up the window.
       const dark = night ? y + window.innerHeight * 0.5 > tops[NIGHT_FROM]! - window.innerHeight * 0.35 : false;
-      if (chrome) chrome.dataset.theme = dark ? "dark" : "light";
+      for (const node of chrome) node.dataset.theme = dark ? "dark" : "light";
 
       if (day && night) {
         root.style.setProperty("--day", clamp(y / Math.max(1, tops[NIGHT_FROM]!)).toFixed(4));
@@ -102,9 +106,11 @@ export function DayTracker() {
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", measure);
     sun?.addEventListener("input", drag);
+    const unsubscribe = clockStore.subscribe(schedule);
     measure();
     return () => {
       resize.disconnect();
+      unsubscribe();
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", measure);

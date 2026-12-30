@@ -113,7 +113,7 @@
   html {
     background: var(--bg-frame);
     scroll-behavior: smooth;
-    scroll-padding-top: calc(var(--titlebar) + 40px);
+    scroll-padding-top: var(--titlebar);
     -webkit-text-size-adjust: 100%;
   }
 
@@ -185,6 +185,23 @@
 }
 
 @layer components {
+.skip {
+  position: fixed;
+  z-index: 60;
+  top: 8px;
+  left: 8px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-weight: 500;
+  translate: 0 -80px;
+}
+
+.skip:focus {
+  translate: 0 0;
+}
+
 /* ---- The window frame, shared by every page ---- */
 
 /* Paints the frame outside a rounded rectangle, so the page scrolls inside a window. */
@@ -285,6 +302,11 @@
 
 .btn:active {
   transform: scale(0.97);
+}
+
+.btn[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: default;
 }
 
 .btn-primary {

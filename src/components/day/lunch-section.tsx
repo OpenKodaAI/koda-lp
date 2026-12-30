@@ -7,6 +7,7 @@ import type { AgentMood } from "@/koda/mascots/types";
 import { agent } from "@/koda/team";
 import { cn } from "@/lib/cn";
 import { Section } from "./section";
+import { did, useDeeds } from "./store";
 import "./lunch.css";
 
 type Answer = "yes" | "asks" | "no";
@@ -29,7 +30,7 @@ const modes = [
 ];
 
 export function LunchSection() {
-  const [mode, setMode] = useState("ask");
+  const { mode } = useDeeds();
   const [through, setThrough] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -46,12 +47,18 @@ export function LunchSection() {
   const choose = (id: string) => {
     clearTimeout(timer.current);
     setThrough(false);
-    setMode(id);
+    const first = rooms.find((room) => room.answers[id] !== "yes");
+    did({ mode: id, atDoor: first?.answers[id] === "asks" });
   };
 
   const allowOnce = () => {
+    if (through) return;
     setThrough(true);
-    timer.current = setTimeout(() => setThrough(false), 2600);
+    did({ atDoor: false });
+    timer.current = setTimeout(() => {
+      setThrough(false);
+      did({ atDoor: true });
+    }, 2600);
   };
 
   return (
@@ -109,7 +116,7 @@ export function LunchSection() {
         <p aria-live="polite">
           <strong className="font-semibold">{current.name}.</strong> {current.note}
         </p>
-        <button type="button" className={cn("btn btn-sm btn-primary", !(asking && next) && "invisible")} onClick={allowOnce} disabled={through}>
+        <button type="button" className={cn("btn btn-sm btn-primary", !(asking && next) && "invisible")} onClick={allowOnce} aria-disabled={through}>
           {through ? "Through, once" : "Allow once"}
         </button>
       </div>

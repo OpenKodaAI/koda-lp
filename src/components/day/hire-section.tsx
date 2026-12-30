@@ -2,7 +2,7 @@
 
 import { memo, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { AnimatePresence, motion, useInView } from "framer-motion";
-import { Dices, UserPlus } from "lucide-react";
+import { Check, Dices, UserPlus } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
 import { EffortPill, EffortSlider, effortNotes, type Effort } from "@/components/effort/effort-slider";
 import type { Brand } from "@/koda/brands";
@@ -14,7 +14,8 @@ import type { MascotSpec } from "@/koda/mascots/types";
 import { cn } from "@/lib/cn";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { Section } from "./section";
-import { setTeammate, useTeammate } from "./store";
+import { focusLater } from "@/lib/focus-later";
+import { setTeammate, useTeammate, type Teammate } from "./store";
 
 const names = ["Pip", "Moss", "Otto", "Lumen", "Biscuit", "Tofu", "Wren", "Miso", "Clover", "Figo", "Zuca", "Bento"];
 const roles = ["Release manager", "Data analyst", "Support triage", "Translator", "Bug hunter", "Meeting notes", "Growth", "Security review"];
@@ -85,12 +86,26 @@ export function HireSection() {
   const ref = useRef<HTMLDivElement>(null);
   const near = useInView(ref, { once: true, margin: "600px" });
 
+  // Come back later and your teammate is in the form, as you left it.
+  const restored = useRef(false);
+  useEffect(() => {
+    if (!teammate || restored.current) return;
+    restored.current = true;
+    setName(teammate.name);
+    setRole(teammate.role);
+    setSpec(teammate.spec);
+    setModel(models.find((m) => m.id === teammate.model) ?? models[0]!);
+    if (teammate.effort) setEffort(teammate.effort);
+    if (teammate.access) setAccess(teammate.access as Record<string, Access>);
+  }, [teammate]);
+
   const known = name.trim();
   const greeting = useTyped(
     known ? `Hi, I'm ${known}. Tell me what you need and I'll take it from there.` : "Hi! Give me a name and tell me what you need.",
   );
   const connected = tools.filter((tool) => (access[tool.name] ?? "Off") !== "Off");
-  const joined = teammate?.name === (known || "Pip") && teammate.spec.seed === spec.seed && teammate.spec.shape === spec.shape;
+  const draft: Teammate = { name: known || "Pip", role: role.trim(), spec, model: model.id, effort, access };
+  const joined = teammate !== null && JSON.stringify({ ...teammate, spec: { ...teammate.spec } }) === JSON.stringify(draft);
 
   const react = (kind: MascotReaction["kind"]) => setReaction((r) => ({ kind, key: Number(r?.key ?? 0) + 1 }));
   const change = (part: Partial<MascotSpec>) => {
@@ -116,7 +131,9 @@ export function HireSection() {
     react("happy");
   };
   const join = () => {
-    setTeammate({ name: known || "Pip", role: role.trim(), spec });
+    if (joined) return;
+    restored.current = true;
+    setTeammate(draft);
     react("happy");
   };
 
@@ -313,22 +330,22 @@ export function HireSection() {
           </div>
 
           <div className="mt-7 flex flex-wrap items-center gap-3">
-            <button type="button" className="btn btn-primary" onClick={join} disabled={joined}>
-              <UserPlus className="size-4" aria-hidden />
-              {joined ? `${teammate.name} is on the team` : "Add to the team"}
+            <button type="button" className="btn btn-primary" data-join onClick={join} aria-disabled={joined}>
+              {joined ? <Check className="size-4" aria-hidden /> : <UserPlus className="size-4" aria-hidden />}
+              {joined ? `${draft.name} is on the team` : teammate ? `Update ${teammate.name}` : "Add to the team"}
             </button>
             <button type="button" className="btn btn-quiet" onClick={surprise}>
               <Dices className="size-4" aria-hidden />
               Surprise me
             </button>
             {teammate ? (
-              <button type="button" className="link text-sm" onClick={() => setTeammate(null)}>
+              <button type="button" className="link text-sm" onClick={() => { setTeammate(null); focusLater(ref.current, "[data-join]"); }}>
                 Say goodbye to {teammate.name}
               </button>
             ) : null}
           </div>
           <p className="mt-4 text-sm text-fg-muted" role="status">
-            {teammate ? `Look down: ${teammate.name} is standing on the status bar, and will be there next time too.` : "It lands on the status bar with the others."}
+            {teammate ? `Look down: ${teammate.name} is on the status bar, on Home's list and in the channel, and will be here next time too.` : "It joins the others on the status bar, on Home and in the channel."}
           </p>
         </div>
       </div>

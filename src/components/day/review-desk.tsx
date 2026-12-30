@@ -1,11 +1,13 @@
 "use client";
 
 import { Fragment, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { Check, GitBranch, GitCommitHorizontal, GitPullRequest, Minus, Plus, Upload } from "lucide-react";
+import { Check, CircleDashed, GitBranch, GitCommitHorizontal, GitPullRequest, Minus, Plus, Upload } from "lucide-react";
 import { GitHubIcon } from "@/components/github-icon";
 import { Mascot } from "@/koda/mascots/Mascot";
 import { agent } from "@/koda/team";
 import { cn } from "@/lib/cn";
+import { focusLater } from "@/lib/focus-later";
+import { did } from "./store";
 import "./review-desk.css";
 
 export interface Token {
@@ -75,25 +77,56 @@ export function ReviewDesk({
   const [message, setMessage] = useState("Accept Canadian postcodes at checkout");
   const [stage, setStage] = useState<Stage>("commit");
   const [fixed, setFixed] = useState(false);
+  // Files that left with the commit, and whether the pull request's checks have come back.
+  const [gone, setGone] = useState<ReadonlySet<string>>(new Set());
+  const [checked, setChecked] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
   const file = files.find((f) => f.path === selected)!;
   const groups = [
-    { name: "Staged changes", list: files.filter((f) => staged.has(f.path)), on: true },
-    { name: "Changes", list: files.filter((f) => !staged.has(f.path)), on: false },
+    { name: "Staged changes", list: files.filter((f) => !gone.has(f.path) && staged.has(f.path)), on: true },
+    { name: "Changes", list: files.filter((f) => !gone.has(f.path) && !staged.has(f.path)), on: false },
   ];
 
-  const toggle = (path: string) =>
+  const toggle = (path: string) => {
     setStaged((set) => {
       const next = new Set(set);
       if (!next.delete(path)) next.add(path);
       return next;
     });
+    // The row moves to the other list; focus goes with it.
+    focusLater(root.current, `[data-stage="${path}"]`);
+  };
+
+  const advance = (next: Stage) => {
+    setStage(next);
+    if (next === "push") {
+      setGone(new Set(staged));
+      const left = files.find((f) => !staged.has(f.path));
+      if (left && staged.has(selected)) setSelected(left.path);
+    }
+    if (next === "open") {
+      did({ requested: true });
+      timers.current.push(setTimeout(() => setChecked(true), 2600));
+      focusLater(root.current, ".desk-request");
+    }
+  };
+
+  const again = () => {
+    setStage("commit");
+    setGone(new Set());
+    setChecked(false);
+    setSelected(files[0]!.path);
+    did({ requested: false });
+    focusLater(root.current, ".desk-commit .btn-primary");
+  };
 
   const send = (id: number) => {
     const mark = (state: Note["state"]) => setNotes((list) => list.map((n) => (n.id === id ? { ...n, state } : n)));
     mark("sent");
+    focusLater(root.current, `[data-reply="${id}"]`);
     timers.current.push(
       setTimeout(() => {
         mark("done");
@@ -126,15 +159,38 @@ export function ReviewDesk({
   const button = buttons[stage];
 
   return (
-    <div className="desk">
+    <div ref={root} className="desk">
+      <p className="desk-branch">
+        <GitBranch className="size-3.5" aria-hidden />
+        <code>{branch}</code>
+        <span>→ {base}</span>
+        <span className="desk-hint max-sm:hidden">Pick a line to leave a note</span>
+      </p>
       <div className="desk-side">
-        <p className="desk-branch">
-          <GitBranch className="size-3.5" aria-hidden />
-          <code>{branch}</code>
-          <span>→ {base}</span>
-        </p>
         <div className="desk-files">
-          {groups.map((group) => (
+          {stage === "open" ? (
+            <div className="desk-request" tabIndex={-1} role="status">
+              <GitPullRequest className="size-4 text-success" aria-hidden />
+              <span>
+                <b>{message}</b>
+                <small>
+                  #421 · opened by @maya-acme
+                  <br />
+                  {checked ? <Check className="inline size-3.5 text-success" aria-hidden /> : <CircleDashed className="inline size-3.5 text-warning" aria-hidden />}{" "}
+                  {checked ? "4 checks passed" : "Checks running"}
+                </small>
+              </span>
+            </div>
+          ) : null}
+          {gone.size && stage !== "open" ? (
+            <p className="desk-last">
+              <GitCommitHorizontal className="size-3.5" aria-hidden />
+              <span>
+                {message} <small>{gone.size} {gone.size === 1 ? "file" : "files"}{stage === "push" ? ", not pushed yet" : ", pushed"}</small>
+              </span>
+            </p>
+          ) : null}
+          {groups.filter((group) => group.list.length).map((group) => (
             <section key={group.name} aria-label={group.name}>
               <h3>
                 {group.name} <span>{group.list.length}</span>
@@ -157,6 +213,7 @@ export function ReviewDesk({
                       <button
                         type="button"
                         className="desk-stage"
+                        data-stage={f.path}
                         disabled={stage !== "commit"}
                         aria-label={`${group.on ? "Unstage" : "Stage"} ${f.path.slice(cut)}`}
                         title={group.on ? "Unstage" : "Stage"}
@@ -181,7 +238,7 @@ export function ReviewDesk({
             <GitHubIcon className="size-3.5 shrink-0" />
             {stage === "commit" || stage === "push" ? "Committing as Maya Costa · Signed" : "Opening as @maya-acme"}
           </p>
-          <button type="button" className="btn btn-sm btn-primary w-full" disabled={button.off} onClick={() => button.next && setStage(button.next)}>
+          <button type="button" className="btn btn-sm btn-primary w-full" disabled={button.off} onClick={() => button.next && advance(button.next)}>
             {button.icon}
             {button.label}
           </button>
@@ -193,7 +250,7 @@ export function ReviewDesk({
             ))}
           </ol>
           {stage === "open" ? (
-            <button type="button" className="link text-[13px]" onClick={() => setStage("commit")}>
+            <button type="button" className="link text-[13px]" onClick={again}>
               Do it again
             </button>
           ) : null}
@@ -206,7 +263,6 @@ export function ReviewDesk({
             {file.path.slice(0, file.path.lastIndexOf("/") + 1)}
             <b>{file.path.slice(file.path.lastIndexOf("/") + 1)}</b>
           </code>
-          <span className="desk-hint max-sm:hidden">Pick a line to leave a note</span>
         </p>
         <div className="desk-code" tabIndex={0} role="group" aria-label={`Diff of ${file.path}`}>
           {file.hunks.map((hunk) => (
@@ -255,7 +311,7 @@ export function ReviewDesk({
                               Send to Rune
                             </button>
                           ) : (
-                            <p className="desk-reply" role="status">
+                            <p className="desk-reply" role="status" tabIndex={-1} data-reply={n.id}>
                               <Mascot spec={agent("rune").spec} size={38} mood={n.state === "sent" ? "working" : "success"} extras={false} />
                               <span>
                                 <b>Rune</b>{" "}

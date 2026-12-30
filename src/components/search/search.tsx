@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { AppWindow, Clock, Search as SearchIcon, Terminal } from "lucide-react";
 import { chapters, formatClock } from "@/components/day/schedule";
@@ -100,6 +100,11 @@ const loadDocs = () =>
       throw error;
     }));
 
+const never = () => () => {};
+/** "⌘K" or "Ctrl K", and nothing on a touch screen. Empty until the browser is known. */
+const shortcut = () =>
+  window.matchMedia("(pointer: coarse)").matches ? "" : /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘K" : "Ctrl K";
+
 /** Titles count most, then the heading, then the text. Every word of the query must match. */
 function rank(items: Item[], query: string): Item[] {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
@@ -146,6 +151,7 @@ export function Search({ shape, keys }: { shape: "field" | "icon" | "tab"; keys:
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const [copied, setCopied] = useState(false);
+  const keysLabel = useSyncExternalStore(never, shortcut, () => "");
   const router = useRouter();
   const id = useId();
   const results = useMemo(() => {
@@ -205,7 +211,7 @@ export function Search({ shape, keys }: { shape: "field" | "icon" | "tab"; keys:
       >
         <SearchIcon className="size-4" strokeWidth={1.75} aria-hidden />
         {shape === "field" ? "Search" : null}
-        {shape === "icon" ? null : <kbd className={cn("kbd", shape === "field" && "ml-auto")}>⌘K</kbd>}
+        {shape === "icon" || !keysLabel ? null : <kbd className={cn("kbd", shape === "field" && "ml-auto")}>{keysLabel}</kbd>}
       </button>
       <dialog ref={dialog} className="palette" aria-label="Search" onClick={(event) => event.target === dialog.current && dialog.current?.close()}>
         <div className="palette-input">

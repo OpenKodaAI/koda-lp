@@ -9,6 +9,7 @@ import type { AgentMood } from "@/koda/mascots/types";
 import { agent } from "@/koda/team";
 import { cn } from "@/lib/cn";
 import { Section } from "./section";
+import { useTeammate } from "./store";
 
 interface Bar {
   id: string;
@@ -97,7 +98,22 @@ const usd = (n: number, digits = 2) => `$${n.toLocaleString("en-US", { minimumFr
 
 export function CostSection() {
   const [view, setView] = useState(views[0]!);
-  const max = Math.max(...view.bars.map((bar) => bar.usd));
+  const teammate = useTeammate();
+  // The agent you made is new here: it has a place in the row and nothing on the bill yet.
+  const bars: Bar[] =
+    view.id === "agent" && teammate
+      ? [
+          ...view.bars,
+          {
+            id: "yours",
+            name: teammate.name,
+            usd: 0,
+            color: mascotHueColor(teammate.spec.hue, { l: 0.66, c: 0.13 }),
+            top: <Mascot spec={teammate.spec} mood="idle" size={96} className="perch-koda" />,
+          },
+        ]
+      : view.bars;
+  const max = Math.max(...bars.map((bar) => bar.usd));
 
   return (
     <Section
@@ -126,16 +142,19 @@ export function CostSection() {
       </div>
 
       <figure className="mt-10">
-        <ol key={view.id} className="perches" style={{ "--count": view.bars.length } as CSSProperties} aria-label={`Cost by ${view.label.toLowerCase()}`}>
-          {view.bars.map((bar, i) => (
+        <ol key={view.id} className="perches" style={{ "--count": bars.length } as CSSProperties} aria-label={`Cost by ${view.label.toLowerCase()}`}>
+          {bars.map((bar, i) => (
             <li key={bar.id} style={{ "--v": bar.usd / max, "--color": bar.color, "--i": i } as CSSProperties}>
               {bar.top}
               <span className="perch" />
-              <span className="perch-name">{bar.name}</span>
-              <span className="tabular text-fg-muted max-sm:hidden">
-                {usd(bar.usd)} · {Math.round((bar.usd / TOTAL) * 100)}%
+              <span className="perch-label">
+              <b>{bar.name}</b>
+              <span className="tabular text-fg-muted">
+                <span className="max-md:hidden">{usd(bar.usd)}</span>
+                <span className="md:hidden">{usd(bar.usd, 0)}</span>
               </span>
-              <span className="tabular text-fg-muted sm:hidden">{usd(bar.usd, 0)}</span>
+              <span className="tabular text-fg-muted max-sm:hidden">{bar.id === "yours" ? "First day" : `${Math.round((bar.usd / TOTAL) * 100)}%`}</span>
+              </span>
             </li>
           ))}
         </ol>

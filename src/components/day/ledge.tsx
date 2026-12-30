@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Mascot, type MascotReaction } from "@/koda/mascots/Mascot";
 import { team, type TeamAgent } from "@/koda/team";
 import { cn } from "@/lib/cn";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { chapters } from "./schedule";
-import { useChapter, useTeammate } from "./store";
+import { moodOf, useChapter, useDeeds, useTeammate } from "./store";
 import "./ledge.css";
 
 /**
@@ -17,6 +17,7 @@ export function Ledge() {
   const chapter = chapters[useChapter()]!;
   const teammate = useTeammate();
   const awake = useMorning();
+  const deeds = useDeeds();
   const everyone: TeamAgent[] = teammate
     ? [
         ...team,
@@ -46,7 +47,7 @@ export function Ledge() {
           mood={
             i >= awake || (agent.id === "yours" && chapter.id === "run")
               ? "sleeping"
-              : (chapter.moods[agent.id] ?? agent.mood)
+              : moodOf(agent.id, chapter.moods[agent.id] ?? agent.mood, deeds, chapter, chapters)
           }
         />
       ))}
@@ -91,7 +92,21 @@ function Walker({
 }) {
   const [reaction, setReaction] = useState<MascotReaction>();
   const [open, setOpen] = useState(false);
-  const greet = () => setReaction((r) => ({ kind: "happy", key: Number(r?.key ?? 0) + 1 }));
+  // Someone who is asleep wakes up when you poke them, says so, and dozes off again.
+  const [roused, setRoused] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  const greet = () => {
+    if (mood === "sleeping") setRoused(true);
+    setReaction((r) => ({ kind: mood === "sleeping" ? "curious" : "happy", key: Number(r?.key ?? 0) + 1 }));
+    setOpen(true);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => {
+      setRoused(false);
+      setOpen(false);
+    }, 3200);
+  };
 
   return (
     <li
@@ -114,7 +129,7 @@ function Walker({
         onFocus={() => setOpen(true)}
         onBlur={() => setOpen(false)}
       >
-        <Mascot spec={agent.spec} mood={mood} size={208} reaction={reaction} />
+        <Mascot spec={agent.spec} mood={roused ? "idle" : mood} size={208} reaction={reaction} />
       </button>
       <span
         className="walker-note"
@@ -122,7 +137,7 @@ function Walker({
         data-edge={index === 0 ? "start" : index === count - 1 ? "end" : undefined}
         aria-hidden
       >
-        {agent.line}
+        {roused ? "Mm? Five more minutes" : agent.line}
       </span>
       <span className="walker-tag" aria-hidden>
         <b>{agent.name}</b>

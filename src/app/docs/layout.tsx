@@ -31,7 +31,7 @@ export default function DocsLayout({ children }: { children: ReactNode }) {
         <DocsNav />
       </aside>
       <div className="window-frame" />
-      <main className="docs-main">{children}</main>
+      <main id="main" tabIndex={-1} className="docs-main outline-none">{children}</main>
       <DocsBar />
     </div>
   );

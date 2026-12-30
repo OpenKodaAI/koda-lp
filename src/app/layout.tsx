@@ -74,13 +74,16 @@ const structuredData = {
 };
 
 /** Runs before the first paint: the docs open in the theme you last chose, or your system's. */
-const themeScript = `try{document.documentElement.dataset.theme=localStorage.getItem("koda:theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch{}`;
+const themeScript = `document.documentElement.dataset.js="";try{document.documentElement.dataset.theme=localStorage.getItem("koda:theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch{}`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${inter.variable} ${jetbrains.variable}`} suppressHydrationWarning>
       <body>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <a href="#main" className="skip">
+          Skip to content
+        </a>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}

@@ -10,6 +10,7 @@ import { agent } from "@/koda/team";
 import { cn } from "@/lib/cn";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { Section } from "./section";
+import { did, useDeeds } from "./store";
 import "./tasks.css";
 
 interface WorkflowState {
@@ -54,7 +55,9 @@ const named = (id: string) => states.find((s) => s.id === id)!.name;
 export function TasksSection() {
   const [rules, setRules] = useState<Record<string, string>>(() => Object.fromEntries(triggers.map((t) => [t.id, t.to])));
   const [edited, setEdited] = useState("merged");
-  const [at, setAt] = useState("planned");
+  const at = useDeeds().task;
+  // On a touch screen: tap the card to pick it up, then tap where it goes.
+  const [held, setHeld] = useState(false);
   const [mood, setMood] = useState<AgentMood>("idle");
   const [last, setLast] = useState<{ why: string; from: string }>();
   const [over, setOver] = useState<string>();
@@ -66,7 +69,8 @@ export function TasksSection() {
 
   const move = (to: string, why: string, next: AgentMood) => {
     if (to !== at) setLast({ why, from: at });
-    setAt(to);
+    did({ task: to });
+    setHeld(false);
     setMood(next);
   };
 
@@ -98,7 +102,7 @@ export function TasksSection() {
       intro={
         <p>
           Each state lists the events that lead to it. Press one and the card goes there by itself, or
-          drag it. Then change a rule: the workflow is yours.
+          move it with your own hands. Then change a rule: the workflow is yours.
         </p>
       }
     >
@@ -118,6 +122,11 @@ export function TasksSection() {
                 <StateGlyph kind={state.kind} hue={state.hue} />
                 {state.name}
               </p>
+              {held && state.id !== at ? (
+                <button type="button" className="board-here" onClick={() => move(state.id, "moved by you", state.id === "done" ? "success" : "idle")}>
+                  <span className="sr-only">Put it in {state.name}</span>
+                </button>
+              ) : null}
               <div className="board-triggers">
                 {triggers
                   .filter((t) => rules[t.id] === state.id)
@@ -148,6 +157,8 @@ export function TasksSection() {
                     onDrag={(_, info) => setOver(columnAt(info.point.x - window.scrollX))}
                     onDragEnd={onDrop}
                     tabIndex={0}
+                    onClick={() => !mouse && setHeld((h) => !h)}
+                    data-held={held}
                     onKeyDown={onKey}
                     aria-label={`KODA-41, Pay button ignores first tap on Safari. ${state.name}. Alt and an arrow move it.`}
                     className={cn("card", mouse && "card-drag")}
@@ -161,6 +172,17 @@ export function TasksSection() {
                         aria-hidden
                       />
                     </p>
+                    <span className="card-hint" aria-hidden>
+                      {mouse ? (
+                        <>
+                          <kbd className="kbd">Alt</kbd> <kbd className="kbd">←</kbd> <kbd className="kbd">→</kbd>
+                        </>
+                      ) : held ? (
+                        "Now tap a column"
+                      ) : (
+                        "Tap to pick it up"
+                      )}
+                    </span>
                   </motion.article>
                 ) : null}
               </div>
@@ -178,7 +200,7 @@ export function TasksSection() {
                 type="button"
                 className="link ml-2 inline-flex items-center gap-1"
                 onClick={() => {
-                  setAt(last.from);
+                  did({ task: last.from });
                   setMood("idle");
                   setLast(undefined);
                 }}

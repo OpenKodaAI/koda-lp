@@ -2,8 +2,9 @@
 
 import { ChevronUp, CircleHelp, Coins, Moon, Sun } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { team } from "@/koda/team";
 import { chapters, formatClock, NIGHT_FROM } from "./schedule";
-import { useChapter } from "./store";
+import { useChapter, useDeeds, useTeammate, waitingOnYou } from "./store";
 import "./day-bar.css";
 
 const icon = { className: "size-3.5 shrink-0", strokeWidth: 1.75, "aria-hidden": true } as const;
@@ -15,6 +16,8 @@ const icon = { className: "size-3.5 shrink-0", strokeWidth: 1.75, "aria-hidden":
 export function DayBar() {
   const index = useChapter();
   const chapter = chapters[index]!;
+  const needsYou = waitingOnYou(useDeeds(), chapter, chapters);
+  const people = team.length + (useTeammate() ? 1 : 0);
   const Sky = index >= NIGHT_FROM ? Moon : Sun;
 
   return (
@@ -54,23 +57,26 @@ export function DayBar() {
         <input data-sun type="range" min={0} max={1000} step={1} defaultValue={0} aria-label="Time of day" className="day-sun" data-moon={index >= NIGHT_FROM} />
       </div>
 
-      <span className="ml-auto flex shrink-0 items-center gap-4" title="Figures from the sample day this page follows">
-        <span className="flex items-center gap-1.5 max-md:hidden">
+      {/* The team stands here once the hero is gone (see ledge.css). */}
+      <span data-team-slot className="daybar-team" style={{ "--people": people } as React.CSSProperties} aria-hidden />
+
+      <span className="flex shrink-0 items-center gap-4" title="Figures from the sample day this page follows">
+        <span className="flex items-center gap-1.5 max-xl:hidden">
           <span className={cn("size-2 rounded-full", chapter.running ? "bg-warning" : "bg-line-strong")} aria-hidden />
           <span className="tabular">{chapter.running} running</span>
         </span>
-        <span className={cn("flex items-center gap-1.5 max-xl:hidden", chapter.needsYou > 0 && "text-fg")}>
-          <CircleHelp {...icon} className={cn(icon.className, chapter.needsYou > 0 && "text-warning")} />
+        <span className={cn("flex items-center gap-1.5", needsYou > 0 ? "text-fg" : "max-md:hidden")}>
+          <CircleHelp {...icon} className={cn(icon.className, needsYou > 0 && "text-warning")} />
           <span className="tabular">
-            {chapter.needsYou} {chapter.needsYou === 1 ? "needs" : "need"} you
+            {needsYou}
+            <span className="max-md:sr-only"> {needsYou === 1 ? "needs" : "need"} you</span>
           </span>
         </span>
-        <span className="flex items-center gap-1.5">
+        <span className="flex items-center gap-1.5 max-sm:hidden">
           <Coins {...icon} />
           <span data-cost className="tabular">
             $0.40
           </span>
-          <span className="max-lg:hidden">today</span>
         </span>
       </span>
     </footer>

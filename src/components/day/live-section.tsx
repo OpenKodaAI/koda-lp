@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Maximize2, Play } from "lucide-react";
 import { Screen } from "@/components/screen";
 import { liveHref } from "@/koda/site";
 import { cn } from "@/lib/cn";
+import { focusLater } from "@/lib/focus-later";
 import { Section } from "./section";
 
 const screens = [
@@ -23,6 +24,7 @@ export function LiveSection() {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [lang, setLang] = useState<"en" | "pt-BR">("en");
   const [running, setRunning] = useState(false);
+  const view = useRef<HTMLDivElement>(null);
   const src = liveHref(route, theme, lang);
 
   return (
@@ -67,11 +69,11 @@ export function LiveSection() {
             </a>
           </div>
         </div>
-        <div className="live-view">
+        <div ref={view} className="live-view">
           {running ? (
             <iframe key={src} src={src} title="Koda, running on sample data" />
           ) : (
-            <button type="button" className="live-start" onClick={() => setRunning(true)}>
+            <button type="button" className="live-start" onClick={() => { setRunning(true); focusLater(view.current, "iframe"); }}>
               <Screen name="home" theme="dark" alt="Koda's Home late at night: the team on the left, tasks and Git on the right" />
               <span className={cn("btn btn-primary live-play")}>
                 <Play className="size-4" fill="currentColor" aria-hidden />

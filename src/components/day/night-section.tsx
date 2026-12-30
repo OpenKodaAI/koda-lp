@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { AtSign, Hash } from "lucide-react";
 import { Mascot } from "@/koda/mascots/Mascot";
 import { agent } from "@/koda/team";
@@ -8,6 +8,7 @@ import { cn } from "@/lib/cn";
 import { Mention } from "./mention";
 import { formatClock } from "./schedule";
 import { Section } from "./section";
+import { clockStore, useDeeds, useTeammate, type Deeds, type Teammate } from "./store";
 
 interface Job {
   /** Minutes since 18:00. */
@@ -16,25 +17,14 @@ interface Job {
   who: string;
   trigger: string;
   prompt: ReactNode;
-  result: string;
+  result?: string;
   to: { icon: typeof Hash; label: string };
 }
 
-const Token = ({ children }: { children: string }) => (
-  <code className="rounded bg-active px-1.5 py-0.5 text-[0.88em]">{children}</code>
-);
+const Token = ({ children }: { children: string }) => <code className="rounded bg-active px-1.5 py-0.5 text-[0.88em]">{children}</code>;
 
-/** Three automations and one routine of the sample workspace, in the order the night reaches them. */
+/** Three automations of the sample workspace, in the order the night reaches them. */
 const jobs: Job[] = [
-  {
-    at: 8 * 60,
-    name: "Hourly health check",
-    who: "bolt",
-    trigger: "Every hour",
-    prompt: "Check that main is green and the last deploy succeeded.",
-    result: "main is green again.",
-    to: { icon: Hash, label: "eng" },
-  },
   {
     at: 12 * 60,
     name: "Dependency updates",
@@ -60,28 +50,65 @@ const jobs: Job[] = [
     trigger: "Weekdays 9:00 AM",
     prompt: (
       <>
-        Good morning. Summarize what changed since <Token>{"{{last_run}}"}</Token>. Start with
-        anything that needs Maya today, then flag what <Mention id="rune" /> or <Mention id="juno" />{" "}
-        still owe. Keep it under 150 words.
+        Good morning. Summarize what changed since <Token>{"{{last_run}}"}</Token>. Start with anything that
+        needs an answer, then flag what <Mention id="rune" /> or <Mention id="juno" /> still owe.
       </>
     ),
-    result: "“Quiet night. #412 got a change request from Juno; e2e flaked once on main.”",
     to: { icon: AtSign, label: "Nova" },
   },
 ];
+
+/** Bolt's own routine: every hour, on the hour. */
+const hourly: Job = {
+  at: 0,
+  name: "Hourly health check",
+  who: "bolt",
+  trigger: "Every hour",
+  prompt: "Check that main is green and the last deploy succeeded.",
+  result: "main is green again.",
+  to: { icon: Hash, label: "eng" },
+};
+
+/** Nova's digest is about the day this visitor had. */
+function digest(deeds: Deeds, teammate: Teammate | null): string[] {
+  return [
+    deeds.merged ? "You merged #412, so the pricing page is out." : "Juno has been waiting for you on #412 since 9:05.",
+    deeds.label === "open"
+      ? "The shorter label still needs your yes."
+      : deeds.label === "approve"
+        ? "The shorter label is in the launch branch."
+        : "Rune is changing the label again, as you asked.",
+    deeds.retried ? "" : "Nobody retried e2e/cart.spec. Bolt thinks it is flaky.",
+    deeds.mode === "full" ? "Rune had Full access over lunch. Nothing caught fire." : deeds.mode === "plan" ? "Rune spent lunch planning, as told." : "",
+    deeds.task === "done" ? "KODA-41 is done." : deeds.task === "needs-you" ? "KODA-41 is stuck on a question for you." : "",
+    deeds.requested ? "Canadian postcodes are waiting for review in #421." : "",
+    teammate ? `${teammate.name} joined the team${teammate.role ? ` as ${teammate.role.toLowerCase()}` : ""}. Say hello.` : "",
+  ].filter(Boolean);
+}
 
 const START = 18 * 60;
 const FIRST = 40;
 const LAST = 15 * 60;
 const pct = (at: number) => `${((at - FIRST) / (LAST - FIRST)) * 100}%`;
+const hours = Array.from({ length: 15 }, (_, i) => (i + 1) * 60);
 
 export function NightSection() {
   const [now, setNow] = useState(FIRST);
-  // The job that ran most recently, or the next one while the night is young.
-  const past = jobs.filter((job) => job.at <= now);
-  const job = past.at(-1);
-  const awake = job && now - job.at < 40;
+  const deeds = useDeeds();
+  const teammate = useTeammate();
+
+  // A job holds the stage for the hour after it runs; on every hour in between, Bolt has a look.
+  const job = jobs.find((j) => now >= j.at && now < j.at + 60) ?? (now >= LAST ? jobs.at(-1) : undefined);
+  const checking = now % 60 < 15 && now >= 60;
+  const shown = job ?? (checking ? hourly : undefined);
   const next = jobs.find((j) => j.at > now);
+
+  useEffect(() => () => clockStore.set(null), []);
+  const travel = (to: number) => {
+    setNow(to);
+    // The status bar's clock comes along while you are in this section.
+    clockStore.set(START + to);
+  };
 
   return (
     <Section
@@ -89,8 +116,8 @@ export function NightSection() {
       title="Leave something for them to do overnight"
       intro={
         <p>
-          An automation is an instruction, an agent and a trigger: a schedule, an event in a connected
-          tool or a webhook. Drag the night along and see who wakes up.
+          An automation is an instruction, an agent and a trigger: a schedule, an event in a connected tool
+          or a webhook. Drag the moon to look ahead and see who wakes up.
         </p>
       }
     >
@@ -99,35 +126,58 @@ export function NightSection() {
           {formatClock(START + now)}
         </output>
         <div className="night-job" aria-live="polite">
-          {job ? (
+          {shown ? (
             <>
               <p className="text-fg-muted">
-                <strong className="font-semibold text-fg">{job.name}</strong> · {job.trigger}
+                <strong className="font-semibold text-fg">{shown.name}</strong> · {shown.trigger}
               </p>
-              <p className="mt-3 text-[clamp(18px,1.7vw,23px)] leading-snug">{job.prompt}</p>
-              <p className="mt-5 flex flex-wrap items-center gap-x-2 text-fg-secondary">
-                <job.to.icon className="size-4 text-fg-muted" aria-hidden />
-                <span className="text-fg-muted">{job.to.label}</span>
-                <span>{job.result}</span>
-              </p>
+              <p className="mt-3 text-[clamp(18px,1.6vw,22px)] leading-snug">{shown.prompt}</p>
+              {shown.result ? (
+                <p className="mt-5 flex flex-wrap items-center gap-x-2 text-fg-secondary">
+                  <shown.to.icon className="size-4 text-fg-muted" aria-hidden />
+                  <span className="text-fg-muted">{shown.to.label}</span>
+                  <span>{shown.result}</span>
+                </p>
+              ) : (
+                <div className="night-says">
+                  <Mascot spec={agent(shown.who).spec} mood="speaking" size={60} />
+                  <div>
+                    <ul>
+                      {digest(deeds, teammate).map((line) => (
+                        <li key={line}>{line}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              )}
             </>
           ) : (
-            <p className="text-[clamp(18px,1.7vw,23px)] leading-snug text-fg-secondary">
-              Everyone is asleep. First up is {agent(next!.who).name} at {formatClock(START + next!.at)}.
+            <p className="text-[clamp(18px,1.6vw,22px)] leading-snug text-fg-secondary">
+              Everyone is asleep, and Bolt opens an eye every hour. Next up is {agent(next!.who).name} at{" "}
+              {formatClock(START + next!.at)}.
             </p>
           )}
         </div>
         <div className="night-line">
+          <span className="night-ticks" aria-hidden>
+            {hours.map((at) => (
+              <i key={at} style={{ "--at": pct(at) } as CSSProperties} />
+            ))}
+          </span>
+          <button type="button" className="night-stop" style={{ "--at": pct(FIRST + 95) } as CSSProperties} onClick={() => travel((Math.floor(now / 60) + 1) * 60 > 11 * 60 ? 60 : (Math.floor(now / 60) + 1) * 60)} aria-label="Hourly health check, Bolt, every hour">
+            <Mascot spec={agent("bolt").spec} mood={checking ? "working" : "sleeping"} size={76} />
+            <span className={cn("text-xs", shown === hourly ? "font-medium text-fg" : "text-fg-muted")}>every hour</span>
+          </button>
           {jobs.map((j) => (
             <button
               key={j.name}
               type="button"
               className="night-stop"
               style={{ "--at": pct(j.at) } as CSSProperties}
-              onClick={() => setNow(j.at)}
+              onClick={() => travel(j.at)}
               aria-label={`${j.name}, ${agent(j.who).name}, ${formatClock(START + j.at)}`}
             >
-              <Mascot spec={agent(j.who).spec} mood={j === job && awake ? "working" : j === job && now >= LAST ? "speaking" : "sleeping"} size={76} />
+              <Mascot spec={agent(j.who).spec} mood={j !== job ? "sleeping" : j.result ? "working" : "speaking"} size={76} />
               <span className={cn("tabular text-xs", j === job ? "font-medium text-fg" : "text-fg-muted")}>{formatClock(START + j.at)}</span>
             </button>
           ))}
@@ -139,7 +189,7 @@ export function NightSection() {
             max={LAST}
             step={5}
             value={now}
-            onChange={(event) => setNow(Number(event.target.value))}
+            onChange={(event) => travel(Number(event.target.value))}
             aria-label="Time of night"
             aria-valuetext={formatClock(START + now)}
             style={{ "--at": pct(now) } as CSSProperties}

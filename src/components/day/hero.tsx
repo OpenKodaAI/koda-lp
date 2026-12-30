@@ -4,7 +4,7 @@ import { LIVE_URL } from "@/koda/site";
 export function Hero() {
   return (
     <section id="top" className="hero relative px-[clamp(20px,6vw,88px)]">
-      <h1 className="max-w-[13.5em] text-[clamp(40px,6.3vw,92px)] font-semibold leading-[0.98] tracking-[-0.045em]">
+      <h1 tabIndex={-1} className="outline-none max-w-[13.5em] text-[clamp(36px,6.3vw,92px)] font-semibold leading-[0.98] tracking-[-0.045em]">
         One calm window for a whole team of agents
       </h1>
       <p className="mt-6 max-w-[34em] text-[clamp(17px,1.4vw,20px)] leading-normal text-fg-secondary">

@@ -53,8 +53,18 @@
   }
 }
 
+/* Moonlight: only there once the lamp is off. */
+.light[data-moon="true"] {
+  opacity: 0;
+  transition: opacity 1400ms var(--ease-in-out);
+}
+
 .light[data-moon="true"] .light-window i {
-  opacity: 0.7;
+  background: linear-gradient(160deg, rgb(150 165 215 / 0.2), rgb(150 165 215 / 0.04));
+}
+
+[data-lamp="off"] .light[data-moon="true"] {
+  opacity: 1;
 }
 
 @media (max-width: 960px) {

@@ -38,7 +38,7 @@ export function StatusSection() {
       intro={
         <p>
           The whole interface works on sample data. The Core that runs real agents is being built behind it,
-          in twelve steps and in the open. Rune is on the fourth.
+          in the open, in twelve steps counted from zero. Rune is on number three.
         </p>
       }
     >

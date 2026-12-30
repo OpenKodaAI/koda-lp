@@ -24,10 +24,8 @@ export default function HomePage() {
       <div data-chrome data-theme="light">
         <TitleBar current="home" trailing={<Search shape="tab" keys="always" />} />
         <div className="window-frame" />
-        <Ledge />
-        <DayBar />
       </div>
-      <main>
+      <main id="main" tabIndex={-1} className="outline-none">
         <div data-day data-theme="light" className="day">
           <WindowLight />
           <Hero />
@@ -40,6 +38,7 @@ export default function HomePage() {
           <div className="dusk" aria-hidden />
         </div>
         <div data-night data-theme="dark" className="night">
+          <WindowLight moon />
           <NightSection />
           <CostSection />
           <LiveSection />
@@ -47,6 +46,10 @@ export default function HomePage() {
           <RunSection />
         </div>
       </main>
+      <div data-chrome data-theme="light">
+        <DayBar />
+        <Ledge />
+      </div>
       <DayTracker />
     </>
   );

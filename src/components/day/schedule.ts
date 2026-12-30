@@ -86,7 +86,7 @@ export const chapters: Chapter[] = [
   {
     id: "night",
     at: h(18, 40),
-    label: "Overnight",
+    label: "Night",
     moods: { nova: "sleeping", rune: "sleeping", juno: "sleeping", echo: "sleeping", bolt: "working", pixel: "sleeping" },
     running: 1,
     needsYou: 0,
@@ -113,7 +113,7 @@ export const chapters: Chapter[] = [
   {
     id: "status",
     at: h(23, 5),
-    label: "What works",
+    label: "Status",
     moods: { nova: "idle", rune: "working", juno: "idle", echo: "sleeping", bolt: "idle", pixel: "sleeping" },
     running: 1,
     needsYou: 0,

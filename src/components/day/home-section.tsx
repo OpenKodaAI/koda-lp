@@ -4,10 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import { Mascot, type MascotReaction } from "@/koda/mascots/Mascot";
 import type { AgentMood } from "@/koda/mascots/types";
-import { team } from "@/koda/team";
+import { team, type TeamAgent } from "@/koda/team";
 import { cn } from "@/lib/cn";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
+import { focusLater } from "@/lib/focus-later";
 import { Section } from "./section";
+import { did, useDeeds, useTeammate } from "./store";
 
 type Row = { mood: AgentMood; line: string };
 type State = Record<string, Row>;
@@ -46,30 +48,46 @@ const answers: Record<string, { action: string; now: Row; then: Row; after: numb
 };
 
 export function HomeSection() {
-  const [state, setState] = useState(start);
+  const [answered, setAnswered] = useState<State>({});
+  const deeds = useDeeds();
+  const teammate = useTeammate();
+  const root = useRef<HTMLDivElement>(null);
   const [reactions, setReactions] = useState<Record<string, MascotReaction>>({});
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const reduced = useReducedMotion();
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
-  const order = [...team].sort((a, b) => rank(state[a.id]!.mood) - rank(state[b.id]!.mood));
-  const count = (...moods: AgentMood[]) => team.filter((a) => moods.includes(state[a.id]!.mood)).length;
+  // Whoever you made later in the day is on the list when you come back.
+  const everyone: TeamAgent[] = teammate
+    ? [...team, { id: "yours", name: teammate.name, role: teammate.role || "New here", line: "First day. Waiting for something to do", mood: "idle", spec: teammate.spec }]
+    : team;
+  const state: State = {
+    ...start,
+    yours: { mood: "idle", line: "First day. Waiting for something to do" },
+    ...answered,
+  };
+  const order = [...everyone].sort((a, b) => rank(state[a.id]!.mood) - rank(state[b.id]!.mood));
+  const count = (...moods: AgentMood[]) => everyone.filter((a) => moods.includes(state[a.id]!.mood)).length;
   const needs = count("waiting");
   const failed = count("error");
-  const touched = state !== start;
+  const touched = deeds.merged || deeds.retried;
 
   const answer = (id: string) => {
     const plan = answers[id];
     if (!plan) return;
     setReactions((r) => ({ ...r, [id]: { kind: "nod", key: Date.now() } }));
-    setState((s) => ({ ...s, [id]: plan.now }));
-    timers.current.push(setTimeout(() => setState((s) => ({ ...s, [id]: plan.then })), plan.after));
+    setAnswered((s) => ({ ...s, [id]: plan.now }));
+    did(id === "juno" ? { merged: true } : { retried: true });
+    timers.current.push(setTimeout(() => setAnswered((s) => ({ ...s, [id]: plan.then })), plan.after));
+    focusLater(root.current, ".team-action button", "[data-reset]");
   };
 
   const reset = () => {
     timers.current.forEach(clearTimeout);
     timers.current = [];
-    setState(start);
+    setAnswered({});
+    did({ merged: false, retried: false });
+    focusLater(root.current, ".team-action button");
   };
 
   return (
@@ -84,6 +102,7 @@ export function HomeSection() {
         </p>
       }
     >
+      <div ref={root}>
       <div className="mt-12 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 text-[15px] text-fg-muted" aria-live="polite">
         <p>
           <span className={cn(needs > 0 && "font-medium text-warning")}>
@@ -92,7 +111,7 @@ export function HomeSection() {
           {failed ? ` · ${failed} failed` : ""}
           {` · ${count("working", "thinking", "speaking")} working`}
         </p>
-        <button type="button" onClick={reset} className={cn("link", !touched && "invisible")}>
+        <button type="button" data-reset onClick={reset} className={cn("link", !touched && "invisible")}>
           Start the morning again
         </button>
       </div>
@@ -141,6 +160,7 @@ export function HomeSection() {
           })}
         </ul>
       </LayoutGroup>
+      </div>
     </Section>
   );
 }

@@ -11,19 +11,40 @@
   padding-bottom: calc(var(--statusbar) + 230px);
 }
 
-@media (max-width: 960px) {
+@media (max-width: 640px) {
   .hero {
-    padding-bottom: calc(var(--statusbar) + 220px);
+    padding-top: calc(var(--titlebar) + clamp(20px, 5vh, 56px));
+    padding-bottom: calc(var(--statusbar) + 190px);
   }
+}
+
+.night {
+  transition: background-color 1200ms var(--ease-in-out);
+}
+
+.night .stop > * {
+  transition: opacity 900ms var(--ease-in-out);
+}
+
+/* The lamp is off: the page goes quiet and the moon does the rest. */
+.night[data-lamp="off"] {
+  background: #08080b;
+}
+
+.night[data-lamp="off"] .stop > :not(.goodnight) {
+  opacity: 0.1;
 }
 
 /* ---- One stop in the day ---- */
 
 .stop {
+  --pad: clamp(88px, 15vh, 160px);
   position: relative;
+  /* A link to a section puts its title just under the title bar. */
+  scroll-margin-top: calc(48px - var(--pad));
   max-width: 1320px;
   margin-inline: auto;
-  padding: clamp(88px, 15vh, 160px) clamp(20px, 6vw, 88px);
+  padding: var(--pad) clamp(20px, 6vw, 88px);
 }
 
 .stop-head {
@@ -186,7 +207,6 @@
   gap: 22px;
   height: 440px;
   overflow-y: auto;
-  overscroll-behavior: contain;
   padding: 24px 20px;
   font-size: 15px;
   scrollbar-width: thin;
@@ -334,7 +354,7 @@
 }
 
 .composer input {
-  flex: 1 1 220px;
+  flex: 1 1 140px;
   min-width: 0;
   height: 36px;
   background: none;
@@ -725,6 +745,43 @@
   border-radius: 14px;
 }
 
+/* One tick an hour: Bolt opens an eye at each. */
+.night-ticks {
+  position: absolute;
+  inset: auto 0 31px;
+  height: 11px;
+}
+
+.night-ticks i {
+  position: absolute;
+  bottom: 0;
+  left: var(--at);
+  width: 2px;
+  height: 11px;
+  translate: -50% 0;
+  border-radius: 2px;
+  background: var(--line-strong);
+}
+
+.night-says {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.night-says > div {
+  margin-bottom: 14px;
+  padding: 12px 18px;
+  border-radius: 18px 18px 18px 5px;
+  background: var(--bg-surface);
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.night-says li + li {
+  margin-top: 4px;
+}
+
 .night-range {
   position: absolute;
   bottom: 22px;
@@ -782,7 +839,11 @@
     margin-inline: 14px;
   }
   .night-stop svg {
-    --km-size: 48px !important;
+    --km-size: 44px !important;
+  }
+  /* 6:00 and 7:00 are too close for one line. */
+  .night-stop:nth-of-type(2) > span {
+    translate: 0 18px;
   }
 }
 
@@ -835,9 +896,18 @@
   color: #111113;
 }
 
-.perch-name {
-  font-weight: 500;
+/* The same room under every bar, however long the name, so they all stand on one floor. */
+.perch-label {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  min-height: 5.6em;
+  line-height: 1.35;
   text-align: center;
+}
+
+.perch-label b {
+  font-weight: 500;
 }
 
 .perch-koda {

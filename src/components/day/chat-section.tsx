@@ -5,11 +5,13 @@ import { useInView } from "framer-motion";
 import { ArrowUp, AtSign, Check, ChevronRight, CircleHelp, FileText, FlaskConical, Lightbulb, Pencil, Search } from "lucide-react";
 import { Mascot } from "@/koda/mascots/Mascot";
 import type { AgentMood } from "@/koda/mascots/types";
-import { agent, team } from "@/koda/team";
+import { agent, team, type TeamAgent } from "@/koda/team";
 import { cn } from "@/lib/cn";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { Mention } from "./mention";
+import { focusLater } from "@/lib/focus-later";
 import { Section } from "./section";
+import { did, useDeeds, useTeammate } from "./store";
 
 interface Line {
   from: "you" | string;
@@ -58,10 +60,10 @@ const script: Line[] = [
 ];
 
 /** Draws "@Name" in plain text as the agent's token. */
-function withMentions(text: string): ReactNode {
+function withMentions(text: string, people: TeamAgent[]): ReactNode {
   return text.split(/(@\w+)/).map((part, i) => {
-    const who = part.startsWith("@") ? team.find((a) => a.name.toLowerCase() === part.slice(1).toLowerCase()) : undefined;
-    return who ? <Mention key={i} id={who.id} /> : part;
+    const who = part.startsWith("@") ? people.find((a) => a.name.toLowerCase() === part.slice(1).toLowerCase()) : undefined;
+    return who ? <Mention key={i} who={who} /> : part;
   });
 }
 
@@ -86,20 +88,27 @@ export function ChatSection() {
   const seen = useInView(panel, { once: true, amount: 0.35 });
   // Everything is in the page from the start; with motion on, the lines come in one by one.
   const [shown, setShown] = useState(script.length + 1);
-  const [decision, setDecision] = useState<"open" | "approve" | "changes">("open");
+  const { label: decision } = useDeeds();
+  const teammate = useTeammate();
+  const decide = (label: "open" | "approve" | "changes") => {
+    did({ label });
+    focusLater(panel.current, label === "open" ? ".decision .btn-primary" : ".decision .link");
+  };
   const [extra, setExtra] = useState<Extra[]>([]);
   const [typing, setTyping] = useState<string>();
   const [draft, setDraft] = useState("");
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   useEffect(() => {
-    if (!reduced && panel.current && panel.current.getBoundingClientRect().top > window.innerHeight) setShown(0);
-  }, [reduced]);
+    // Read the setting here: on the first pass the hook still holds the server's answer.
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!still && panel.current && panel.current.getBoundingClientRect().top > window.innerHeight) setShown(2);
+  }, []);
 
   useEffect(() => {
     if (!seen) return;
-    const waits = [150, 1500, 3100, 4300, 5300];
-    const running = waits.map((wait, i) => setTimeout(() => setShown((n) => Math.max(n, i + 1)), wait));
+    const waits = [900, 1800, 2600];
+    const running = waits.map((wait, i) => setTimeout(() => setShown((n) => Math.max(n, i + 3)), wait));
     return () => running.forEach(clearTimeout);
   }, [seen]);
 
@@ -111,13 +120,18 @@ export function ChatSection() {
     }
   }, [extra, typing, shown, reduced]);
 
+  // The team, and whoever the visitor made.
+  const people = useMemo<TeamAgent[]>(
+    () => (teammate ? [...team, { id: "yours", name: teammate.name, role: teammate.role || "New here", line: "", mood: "idle", spec: teammate.spec }] : team),
+    [teammate],
+  );
   // Typing "@" opens the list of agents, filtered by what follows it.
   const query = /(?:^|\s)@(\w*)$/.exec(draft)?.[1];
   const [closed, setClosed] = useState(false);
   const [active, setActive] = useState(0);
   const matches = useMemo(
-    () => (query === undefined || closed ? [] : team.filter((a) => a.name.toLowerCase().startsWith(query.toLowerCase()))),
-    [query, closed],
+    () => (query === undefined || closed ? [] : people.filter((a) => a.name.toLowerCase().startsWith(query.toLowerCase()))),
+    [query, closed, people],
   );
   const complete = (name: string) => {
     setDraft((d) => d.replace(/@\w*$/, `@${name} `));
@@ -148,14 +162,14 @@ export function ChatSection() {
     event.preventDefault();
     const text = draft.trim();
     if (!text || typing) return;
-    const target = team.find((a) => text.toLowerCase().includes(`@${a.id}`))?.id ?? "nova";
+    const target = people.find((a) => text.toLowerCase().includes(`@${a.name.toLowerCase()}`))?.id ?? "nova";
     setDraft("");
     setExtra((list) => [...list, { key: list.length, from: "you", text }]);
     timers.current.push(
       setTimeout(() => setTyping(target), 350),
       setTimeout(() => {
         setTyping(undefined);
-        setExtra((list) => [...list, { key: list.length, from: target, text: replies[target]! }]);
+        setExtra((list) => [...list, { key: list.length, from: target, text: replies[target] ?? "First day, so I will ask a lot of questions. On it!" }]);
       }, 1900),
     );
   };
@@ -201,14 +215,14 @@ export function ChatSection() {
             </Message>
           ))}
           {extra.map((line) => (
-            <Message key={`x${line.key}`} from={line.from} mood="idle" fresh>
-              {withMentions(line.text)}
+            <Message key={`x${line.key}`} from={line.from} who={people.find((a) => a.id === line.from)} mood="idle" fresh>
+              {withMentions(line.text, people)}
             </Message>
           ))}
           {typing ? (
             <p className="flex items-center gap-3 text-sm text-fg-muted" role="status">
-              <Mascot spec={agent(typing).spec} mood="thinking" size={44} />
-              {agent(typing).name} is thinking
+              <Mascot spec={people.find((a) => a.id === typing)!.spec} mood="thinking" size={44} />
+              {people.find((a) => a.id === typing)!.name} is thinking
             </p>
           ) : null}
         </div>
@@ -224,10 +238,10 @@ export function ChatSection() {
                 <span className="font-medium">Merge the shorter label into the launch branch?</span>
               </p>
               <span className="flex flex-wrap gap-2">
-                <button type="button" className="btn btn-sm btn-quiet" onClick={() => setDecision("changes")}>
+                <button type="button" className="btn btn-sm btn-quiet" onClick={() => decide("changes")}>
                   Ask for changes
                 </button>
-                <button type="button" className="btn btn-sm btn-primary" onClick={() => setDecision("approve")}>
+                <button type="button" className="btn btn-sm btn-primary" onClick={() => decide("approve")}>
                   Approve
                 </button>
               </span>
@@ -238,7 +252,7 @@ export function ChatSection() {
                 <Check className="size-4 text-success" aria-hidden />
                 You chose <strong className="font-semibold">{decision === "approve" ? "Approve" : "Ask for changes"}</strong>
               </span>
-              <button type="button" className="link text-sm" onClick={() => setDecision("open")}>
+              <button type="button" className="link text-sm" onClick={() => decide("open")}>
                 Undo
               </button>
             </p>
@@ -287,7 +301,7 @@ export function ChatSection() {
             }}
             maxLength={240}
             autoComplete="off"
-            placeholder="Message #launch, @ to mention an agent"
+            placeholder="Message, or @ for an agent"
           />
           <div className="flex items-center gap-1">
             <button type="button" className="mention-chip" aria-label="Mention an agent" onClick={() => startMention()}>
@@ -312,22 +326,23 @@ function Message({
   work,
   mood,
   fresh = false,
+  who = from === "you" ? undefined : agent(from),
   children,
 }: {
   from: string;
   work?: Line["work"];
   mood: AgentMood;
   fresh?: boolean;
+  who?: TeamAgent;
   children: ReactNode;
 }) {
-  if (from === "you") {
+  if (!who) {
     return (
       <div className={cn("message ml-auto max-w-[85%]", fresh && "message-fresh")}>
         <p className="bubble">{children}</p>
       </div>
     );
   }
-  const who = agent(from);
   return (
     <div className={cn("message flex gap-3", fresh && "message-fresh")}>
       <Mascot spec={who.spec} mood={mood} size={48} className="-mt-1" />

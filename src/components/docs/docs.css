@@ -317,6 +317,10 @@
   margin-top: 18px;
 }
 
+.prose :is(h2, h3) {
+  scroll-margin-top: 32px;
+}
+
 .prose h2 {
   margin-top: 56px;
   font-size: 27px;

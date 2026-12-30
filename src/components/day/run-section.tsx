@@ -1,13 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { ArrowRight, Sunrise } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowRight, Lamp, LampDesk, Sunrise } from "lucide-react";
 import { CopyButton } from "@/components/copy-button";
 import { GitHubIcon } from "@/components/github-icon";
 import { REPO_URL } from "@/koda/site";
 import { cn } from "@/lib/cn";
+import { chapters } from "./schedule";
 import { Section } from "./section";
+import { useChapter } from "./store";
 
 const ways = [
   { id: "web", label: "In the browser", command: "pnpm dev:web", note: "Opens on sample data. The fastest way to look around and to work on the interface." },
@@ -17,6 +19,24 @@ const ways = [
 
 export function RunSection() {
   const [way, setWay] = useState(ways[0]!);
+  const [lit, setLit] = useState(true);
+  const here = chapters[useChapter()]?.id === "run";
+
+  // With the lamp off, moonlight comes through the window. Leaving the section turns it back on.
+  useEffect(() => {
+    if (!here) setLit(true);
+  }, [here]);
+  useEffect(() => {
+    const night = document.querySelector<HTMLElement>("[data-night]");
+    if (night) night.dataset.lamp = lit ? "on" : "off";
+  }, [lit]);
+
+  const restart = () => {
+    setLit(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    document.querySelector<HTMLElement>("#top h1")?.focus({ preventScroll: true });
+  };
+
   const commands = [`git clone ${REPO_URL}`, "cd koda && pnpm install", way.command];
 
   return (
@@ -58,10 +78,16 @@ export function RunSection() {
       <footer className="goodnight">
         <p className="goodnight-word">Good night.</p>
         <div>
-          <button type="button" className="btn btn-sm btn-quiet" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
-            <Sunrise className="size-4" aria-hidden />
-            Start the day again
-          </button>
+          <span className="flex flex-wrap gap-2">
+            <button type="button" className="btn btn-sm btn-quiet" aria-pressed={!lit} onClick={() => setLit((on) => !on)}>
+              {lit ? <LampDesk className="size-4" aria-hidden /> : <Lamp className="size-4" aria-hidden />}
+              {lit ? "Turn off the lamp" : "Turn it back on"}
+            </button>
+            <button type="button" className="btn btn-sm btn-quiet" onClick={restart}>
+              <Sunrise className="size-4" aria-hidden />
+              Start the day again
+            </button>
+          </span>
           <p className="mt-5">
             MIT licensed. Product names and logos belong to their owners. The Kodas are original to the project.
           </p>
