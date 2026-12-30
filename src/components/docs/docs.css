@@ -137,7 +137,7 @@
 .docs-main {
   min-height: 100svh;
   margin-left: var(--side);
-  padding: calc(var(--titlebar) + 56px) clamp(20px, 5vw, 72px) calc(var(--statusbar) + 110px);
+  padding: calc(var(--titlebar) + 56px) clamp(20px, 5vw, 72px) calc(var(--statusbar) + 80px);
 }
 
 .doc {
@@ -287,15 +287,32 @@
   padding-left: 14px;
 }
 
-/* The reader walks along the status bar. */
+/* The reader walks along a line in the status bar, from the first word to the last. */
+.docs-bar {
+  gap: 24px;
+}
+
+.reading {
+  position: relative;
+  flex: 1;
+  height: 100%;
+}
+
+.reading::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 6px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--line-strong);
+}
+
 .reader {
   --read: 0;
-  position: fixed;
-  z-index: 35;
-  bottom: calc(var(--statusbar) - 4px);
-  left: calc(var(--side) + var(--gutter) + 10px + (100vw - var(--side) - 2 * var(--gutter) - 66px) * var(--read));
-  height: 46px;
-  pointer-events: none;
+  position: absolute;
+  bottom: 4px;
+  left: calc((100% - 36px) * var(--read));
+  height: 36px;
 }
 
 [data-theme="dark"] .theme-sun,

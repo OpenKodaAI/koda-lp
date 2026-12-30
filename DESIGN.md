@@ -56,7 +56,10 @@ screens of the live app and the docs.
 - `DayTracker` is the only scroll listener on the landing page. It writes text and CSS variables
   (`--day`, `--walk`, `--hop`) and never re-renders React, except when the section changes.
 - The page's HTML carries smooth mascots. Their fur is about 60 KB each and grows in the browser.
-- The team stands large in the hero, then peeks over the edge of the status bar so it covers little text.
+- The team stands large in the hero, then lives inside the status bar (`data-team-slot`), so it never covers text.
+- `src/components/day/store.ts` remembers what the visitor does. Moods, counts, lists and the digest read from it;
+  a section that asks for a decision should write there with `did()`.
+- When a button disappears after being pressed, move focus with `focusLater()`.
 - `src/koda/sample-changes.json` and `src/koda/brands.ts` are generated from Koda's fixtures and artwork.
 - The live app is about 1 MB and loads only when someone presses *Start Koda*.
 - Docs are MDX compiled at build time. Nothing about them runs in the browser except search, the table of

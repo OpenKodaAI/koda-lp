@@ -10,7 +10,7 @@ import { agent } from "@/koda/team";
 import { sectionOf } from "@/lib/docs/nav";
 
 /**
- * The docs' status bar. An agent walks along it as you read: yours if you made one on the home
+ * The docs' status bar. An agent walks along its line as you read: yours if you made one on the home
  * page, otherwise whoever looks after the section. When they reach the other side, you are done.
  */
 export function DocsBar() {
@@ -44,20 +44,19 @@ export function DocsBar() {
   }, [path, reader?.name]);
 
   return (
-    <>
-      {reader ? (
-        <span ref={walker} className="reader" aria-hidden>
-          <Mascot spec={reader.spec} mood={done ? "success" : "idle"} size={46} extras={false} />
-        </span>
-      ) : null}
-      <footer className="statusbar">
-        <a href={kodaSource.url} className="flex items-center gap-1.5 hover:text-fg">
-          <GitCommitHorizontal className="size-3.5" strokeWidth={1.75} aria-hidden />
-          Checked against koda@{kodaSource.short}
-          <span className="max-sm:hidden">, {kodaSource.date}</span>
-        </a>
-        <span className="ml-auto max-sm:hidden">Koda {kodaSource.version}, early</span>
-      </footer>
-    </>
+    <footer className="statusbar docs-bar">
+      <a href={kodaSource.url} className="flex shrink-0 items-center gap-1.5 hover:text-fg">
+        <GitCommitHorizontal className="size-3.5" strokeWidth={1.75} aria-hidden />
+        <span className="max-sm:sr-only">Checked against</span> koda@{kodaSource.short}
+      </a>
+      <span className="reading" aria-hidden>
+        {reader ? (
+          <span ref={walker} className="reader">
+            <Mascot spec={reader.spec} mood={done ? "success" : "idle"} size={36} extras={false} />
+          </span>
+        ) : null}
+      </span>
+      <span className="shrink-0 max-md:hidden">Koda {kodaSource.version}, early</span>
+    </footer>
   );
 }
