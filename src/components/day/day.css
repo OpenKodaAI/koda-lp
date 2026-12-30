@@ -60,7 +60,13 @@
   max-width: 40em;
 }
 
+/* A title on its own may be as wide as it likes. */
+.stop-head:not(:has(.stop-intro)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .stop-title {
+  max-width: 17em;
   font-size: clamp(34px, 4.7vw, 68px);
   font-weight: 600;
   line-height: 1.02;
@@ -126,6 +132,35 @@
   .stop-split .stop-head {
     position: static;
     grid-row: auto;
+  }
+}
+
+/* Whoever is talking, life size. */
+.speaker {
+  display: block;
+  margin: 34px 0 0 -34px;
+}
+
+.speaker > svg {
+  display: block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .speaker {
+    animation: speaker-in 420ms var(--ease-spring);
+  }
+}
+
+@keyframes speaker-in {
+  from {
+    translate: -60px 0;
+    opacity: 0;
+  }
+}
+
+@media (max-width: 980px) {
+  .speaker {
+    display: none;
   }
 }
 
@@ -302,17 +337,12 @@
 
 .rich-covers {
   display: grid;
-  grid-template-columns: repeat(4, 74px);
-  gap: 7px;
+  grid-template-columns: repeat(2, minmax(0, 150px));
+  gap: 8px;
 }
 
-.rich-covers i {
-  height: 50px;
-  border-radius: 9px;
-}
-
-.rich-covers i:nth-child(2) {
-  box-shadow: 0 0 0 2px var(--bg-surface), 0 0 0 4px var(--accent);
+.rich-covers .poster {
+  border-radius: 9px 8px 10px 8px;
 }
 
 .rich-jobs {
@@ -373,7 +403,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .rich-list li,
-  .rich-covers i,
+  .rich-covers .poster,
   .rich-jobs li {
     animation: block-in 360ms calc(120ms + var(--i) * 130ms) var(--ease-spring) backwards;
   }
@@ -386,15 +416,10 @@
   }
 }
 
-@media (max-width: 480px) {
-  .rich-covers {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
 .prompts {
   display: flex;
-  gap: 6px;
+  justify-content: space-between;
+  gap: 18px;
   margin-top: 10px;
   padding-inline: 12px;
   overflow-x: auto;
@@ -402,19 +427,26 @@
 }
 
 .prompts button {
+  display: inline-flex;
   flex: none;
-  min-height: 34px;
-  padding: 0 13px;
-  border-radius: 999px;
-  background: var(--bg-active);
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
   color: var(--fg-secondary);
-  font-size: 14px;
+  font-size: 15px;
   white-space: nowrap;
+}
+
+.prompts button > svg {
+  transition: translate 220ms var(--ease-spring);
 }
 
 .prompts button:hover:not(:disabled) {
   color: var(--fg);
-  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.prompts button:hover:not(:disabled) > svg {
+  translate: 0 -4px;
 }
 
 .prompts button:disabled {
@@ -539,16 +571,33 @@ html:not([data-js]) .maker > :last-child {
 }
 
 .maker-says {
-  max-width: 20em;
-  min-height: 3.6em;
-  margin-bottom: 6px;
-  padding: 12px 18px;
-  border-radius: 20px 20px 20px 5px;
+  position: relative;
+  min-width: 11em;
+  min-height: 2.5em;
+  margin-bottom: 14px;
+  padding: 11px 20px;
+  border-radius: 24px 20px 26px 21px / 22px 25px 20px 24px;
   background: var(--bg-surface);
-  box-shadow: 0 0 0 1px var(--line);
-  font-size: 16px;
-  line-height: 1.45;
-  width: 100%;
+  box-shadow: 0 0 0 1.5px var(--fg);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.maker-says::after {
+  content: "";
+  position: absolute;
+  top: calc(100% - 5.5px);
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  rotate: 45deg;
+  translate: -50% 0;
+  border: solid var(--fg);
+  border-width: 0 1.5px 1.5px 0;
+  background: var(--bg-surface);
 }
 
 .maker-facts {
@@ -574,17 +623,16 @@ html:not([data-js]) .maker > :last-child {
 
 .maker-tabs {
   display: flex;
-  gap: 24px;
-  margin-bottom: 24px;
-  border-bottom: 1px solid var(--line-strong);
+  gap: 26px;
+  margin-bottom: 22px;
 }
 
 .maker-tabs button {
-  position: relative;
-  padding-block: 10px;
+  padding-block: 8px;
   color: var(--fg-muted);
-  font-size: 17px;
-  font-weight: 500;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
 }
 
 .maker-tabs button:hover,
@@ -592,20 +640,17 @@ html:not([data-js]) .maker > :last-child {
   color: var(--fg);
 }
 
-.maker-tabs button[aria-selected="true"]::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 -1px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--fg);
+.maker-tabs button[aria-selected="true"] {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 7px;
 }
 
 .maker-controls {
   display: grid;
   align-content: start;
-  gap: 26px;
-  min-height: 512px;
+  gap: 24px;
+  min-height: 456px;
 }
 
 .maker-legend {
@@ -623,6 +668,7 @@ html:not([data-js]) .maker > :last-child {
 }
 
 .maker-model {
+  transition: padding 240ms var(--ease-spring);
   position: relative;
   display: flex;
   align-items: center;
@@ -643,9 +689,25 @@ html:not([data-js]) .maker > :last-child {
   background: var(--bg-hover);
 }
 
+.maker-model:has(:checked) b {
+  font-weight: 700;
+}
+
+/* Your teammate goes and stands by the brain you picked. */
+.maker-there {
+  position: absolute;
+  top: 50%;
+  left: -1px;
+  margin-top: -26px;
+}
+
+.maker-model > .brand,
+.maker-model > svg:not(.km) {
+  transition: translate 240ms var(--ease-spring);
+}
+
 .maker-model:has(:checked) {
-  background: var(--bg-surface);
-  box-shadow: 0 0 0 2px var(--accent);
+  padding-left: 46px;
 }
 
 .maker-model:has(:focus-visible) {
@@ -671,59 +733,63 @@ html:not([data-js]) .maker > :last-child {
   margin-left: auto;
 }
 
-/* The way to an answer: a light runs along it, longer for every level. */
+/* The way to an answer. Your teammate walks it, and it is longer for every level. */
 .think {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 20px;
-  min-height: 34px;
-  margin: 26px 0 10px;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--steps), minmax(0, 1fr));
+  margin: 30px 0 6px;
+  padding-top: 46px;
+  font-size: 15px;
+  text-align: center;
 }
 
 .think li {
   position: relative;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--bg-active);
-  color: var(--fg-secondary);
-  font-size: 13px;
+  padding-top: 10px;
+  color: var(--fg-muted);
+}
+
+.think li::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 3px;
+  background: var(--fg);
+  opacity: 0.2;
+}
+
+.think li:first-child::before {
+  border-radius: 3px 0 0 3px;
 }
 
 .think li[data-answer] {
-  background: var(--accent);
-  color: var(--accent-fg);
-  font-weight: 500;
+  color: var(--fg);
+  font-weight: 700;
 }
 
-.think li + li::before {
-  content: "";
+.think li[data-answer]::before {
+  opacity: 1;
+}
+
+.think-walker {
   position: absolute;
-  top: 50%;
-  right: calc(100% + 4px);
-  width: 12px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--line-strong);
+  top: 1px;
+  left: calc(100% * (var(--steps) - 0.5) / var(--steps));
+  translate: -50% 0;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .think li {
-    animation: think-step calc(var(--steps) * 420ms + 1200ms) calc(var(--i) * 420ms) var(--ease-out) 3 backwards;
+  .think-walker {
+    animation: think-walk calc(var(--steps) * 480ms) var(--ease-in-out);
   }
 }
 
-@keyframes think-step {
-  0% {
-    opacity: 0.35;
-    scale: 0.96;
-  }
-  8% {
-    opacity: 1;
-    scale: 1.08;
-  }
-  18% {
-    scale: 1;
+@keyframes think-walk {
+  from {
+    left: calc(50% / var(--steps));
   }
 }
 
@@ -735,90 +801,79 @@ html:not([data-js]) .maker > :last-child {
   font-size: 14px;
 }
 
+/* Badges, earned and sewn on. */
 .maker-skills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
 }
 
-.skill {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 38px;
-  padding: 0 14px;
-  border-radius: 999px;
-  background: var(--bg-active);
-  color: var(--fg-secondary);
-  font-size: 15px;
+@media (max-width: 640px) {
+  .maker-skills {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px 8px;
+  }
+
+  .maker-access .words {
+    gap: 0 12px;
+    font-size: 15px;
+  }
+}
+
+.badge {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 9px;
+  color: var(--fg-muted);
+  font-size: 14px;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.badge > span:first-child {
+  position: relative;
+  display: grid;
+  place-items: center;
+  opacity: 0.4;
+  filter: saturate(0.25);
   transition:
-    background-color 140ms var(--ease-out),
-    scale 140ms var(--ease-out);
+    opacity 200ms var(--ease-out),
+    filter 200ms var(--ease-out),
+    scale 240ms var(--ease-spring);
 }
 
-.skill:hover {
+.badge > span:first-child > svg {
+  position: absolute;
+  color: #fff8e8;
+}
+
+.badge:hover > span:first-child {
+  scale: 1.08;
+}
+
+.badge[aria-pressed="true"] {
   color: var(--fg);
+  font-weight: 600;
 }
 
-.skill:active {
-  scale: 0.96;
+.badge[aria-pressed="true"] > span:first-child {
+  opacity: 1;
+  filter: none;
 }
 
-.skill[aria-pressed="true"] {
-  background: var(--bg-surface);
-  box-shadow: 0 0 0 1.5px var(--accent);
-  color: var(--fg);
-  font-weight: 500;
+.maker-access .words {
+  gap: 0 18px;
+  font-size: 16px;
 }
 
 .maker-access li {
   display: grid;
-  grid-template-columns: 22px minmax(0, 1fr) auto;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
   align-items: center;
   gap: 14px;
-  padding-block: 11px;
-  border-bottom: 1px solid var(--line);
-}
-
-.segmented {
-  display: inline-flex;
-  max-width: 100%;
-  padding: 3px;
-  border-radius: 11px;
-  background: var(--bg-active);
-}
-
-.segmented label {
-  position: relative;
-  padding: 5px 12px;
-  border-radius: 8px;
-  color: var(--fg-secondary);
-  font-size: 14px;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.segmented-lg label {
-  padding: 8px 18px;
-  font-size: 15px;
-}
-
-.segmented label.on {
-  background: var(--bg-raised);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.14);
-  color: var(--fg);
-  font-weight: 500;
-}
-
-.segmented label:has(:focus-visible) {
-  outline: 2px solid var(--ring);
-}
-
-.segmented input {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  cursor: pointer;
+  padding-block: 4px;
+  font-size: 17px;
 }
 
 .maker-controls legend {
@@ -845,13 +900,21 @@ html:not([data-js]) .maker > :last-child {
   transition: background-color 120ms var(--ease-out);
 }
 
-.maker-option:hover {
-  background: var(--bg-hover);
+/* The chosen one steps forward. */
+.maker-option > :not(input) {
+  opacity: 0.62;
+  transition:
+    scale 260ms var(--ease-spring),
+    opacity 160ms var(--ease-out);
 }
 
-.maker-option:has(:checked) {
-  background: var(--bg-surface);
-  box-shadow: 0 0 0 2px var(--accent);
+.maker-option:hover > :not(input) {
+  opacity: 1;
+}
+
+.maker-option:has(:checked) > :not(input) {
+  scale: 1.32;
+  opacity: 1;
 }
 
 .maker-option:has(:focus-visible) {
@@ -869,12 +932,6 @@ html:not([data-js]) .maker > :last-child {
 .maker-swatch {
   width: 48px;
   height: 48px;
-  border-radius: 999px;
-}
-
-.maker-swatch span {
-  width: 36px;
-  height: 36px;
   border-radius: 999px;
 }
 
@@ -900,305 +957,192 @@ html:not([data-js]) .maker > :last-child {
   height: auto;
 }
 
-/* ---- Overnight ---- */
+/* ---- Cost ---- */
 
-.night-panel {
-  display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-  column-gap: clamp(24px, 5vw, 80px);
-  margin-top: 64px;
-}
-
-.night-clock {
-  font-size: clamp(72px, 11vw, 168px);
-  font-weight: 500;
-  line-height: 0.9;
-  letter-spacing: -0.06em;
-}
-
-/* Room for the longest thing said at night, so the moon never moves the page. */
-.night-job {
-  min-height: 270px;
-  max-width: 42em;
-}
-
-.night-line {
-  position: relative;
-  grid-column: 1 / -1;
-  height: 150px;
-  margin: 24px 38px 0;
-}
-
-.night-stop {
-  position: absolute;
-  bottom: 0;
-  left: var(--at);
-  display: grid;
-  justify-items: center;
-  gap: 24px;
-  translate: -50% 0;
-  border-radius: 14px;
-}
-
-/* One tick an hour: Bolt opens an eye at each. */
-.night-ticks {
-  position: absolute;
-  inset: auto 0 31px;
-  height: 11px;
-}
-
-.night-ticks i {
-  position: absolute;
-  bottom: 0;
-  left: var(--at);
-  width: 2px;
-  height: 11px;
-  translate: -50% 0;
-  border-radius: 2px;
-  background: var(--line-strong);
-}
-
-.night-says {
+.bill {
   display: flex;
-  align-items: flex-end;
-  gap: 10px;
-  margin-top: 18px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 36px;
+  font-size: 20px;
 }
 
-.night-says > div {
-  margin-bottom: 14px;
-  padding: 12px 18px;
-  border-radius: 18px 18px 18px 5px;
-  background: var(--bg-surface);
-  box-shadow: 0 0 0 1px var(--line);
+.bill strong {
+  min-width: 4.6em;
+  font-size: clamp(38px, 5.2vw, 76px);
+  font-weight: 650;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
 }
 
-.night-says li + li {
-  margin-top: 4px;
-}
-
-.night-range {
-  position: absolute;
-  bottom: 22px;
-  left: -14px;
-  width: calc(100% + 28px);
-  height: 28px;
-  appearance: none;
-  background: none;
-  cursor: grab;
-}
-
-.night-range::-webkit-slider-runnable-track {
-  height: 2px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, var(--fg-secondary) var(--at), var(--line-strong) var(--at));
-}
-
-.night-range::-moz-range-track {
-  height: 2px;
-  background: linear-gradient(90deg, var(--fg-secondary) var(--at), var(--line-strong) var(--at));
-}
-
-/* The thumb is the moon. */
-.night-range::-webkit-slider-thumb {
-  appearance: none;
-  width: 28px;
-  height: 28px;
-  margin-top: -13px;
-  border-radius: 999px;
-  background: radial-gradient(circle at 34% 30%, #fff, #e9e9f2 45%, #b9bbcc);
-  box-shadow: 0 0 28px 4px rgb(214 218 255 / 0.35);
-}
-
-.night-range::-moz-range-thumb {
-  width: 28px;
-  height: 28px;
-  border: 0;
-  border-radius: 999px;
-  background: radial-gradient(circle at 34% 30%, #fff, #e9e9f2 45%, #b9bbcc);
-  box-shadow: 0 0 28px 4px rgb(214 218 255 / 0.35);
-}
-
-@media (max-width: 860px) {
-  .night-panel {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 24px;
-    margin-top: 40px;
-  }
-  .night-job {
-    order: 1;
-    min-height: 400px;
-  }
-  .night-line {
-    height: 124px;
-    margin-inline: 14px;
-  }
-  .night-stop svg {
-    --km-size: 44px !important;
-  }
-  /* 6:00 and 7:00 are too close for one line. */
-  .night-stop:nth-of-type(2) > span {
-    translate: 0 18px;
-  }
-}
-
-/* ---- Cost: each agent sits on what it spent ---- */
-
-.perches {
+.towers {
   display: grid;
-  grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+  grid-template-columns: repeat(var(--count), auto);
   align-items: end;
-  max-width: calc(var(--count) * 175px);
-  min-height: 486px;
-  gap: clamp(6px, 2vw, 28px);
+  justify-content: space-between;
+  height: 452px;
 }
 
-.perches li {
+.towers:has(> li:nth-child(4):last-child) {
+  justify-content: start;
+  gap: 90px;
+}
+
+.towers li {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
-  font-size: 15px;
+  font-size: 16px;
+  text-align: center;
 }
 
-.perches li {
+/* Room for two lines of name, so the floor stays level. */
+.tower-name {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  height: 4.9em;
+  padding-top: 12px;
+  line-height: 1.25;
+}
+
+.tower-name b {
+  max-width: 7.6em;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+
+.tower-name b + span {
+  color: var(--fg-muted);
+}
+
+.tower-top {
   position: relative;
+  z-index: 1;
+  margin-bottom: -14px;
 }
 
-.perch {
-  --tall: 300px;
-  width: 100%;
-  height: max(3px, calc(var(--v) * var(--tall) * var(--share, 1)));
-  margin-bottom: 12px;
-  border-radius: 6px 6px 0 0;
-  background: linear-gradient(var(--color), color-mix(in oklab, var(--color) 55%, var(--bg-canvas)));
+.tower-top svg {
+  display: block;
 }
 
-/* Bars grow one after the other when the view changes. */
+/* The floor cuts the tower; its sides and top keep their fur. */
+.tower-body {
+  display: block;
+  clip-path: inset(-24px -24px 0);
+  transition: height 260ms var(--ease-out);
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .perch {
-    animation: perch-grow 520ms var(--ease-out) calc(var(--i) * 40ms) backwards;
+  .towers li {
+    animation: tower-rise 720ms var(--ease-spring) calc(var(--i) * 60ms) backwards;
   }
 }
 
-@keyframes perch-grow {
+@keyframes tower-rise {
   from {
-    height: 3px;
+    translate: 0 70px;
+    opacity: 0;
   }
 }
 
-/* What the month would have cost: an outline above every bar once the budget ends it. */
-.perches[data-stopped="true"] .perch {
-  position: relative;
+.tower-badge {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  margin-bottom: 24px;
+  border-radius: 48% 52% 50% 50% / 52% 48% 52% 48%;
+  background: #fbf3e2;
+  color: #1d1a22;
 }
 
-.perches[data-stopped="true"] .perch::before {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: calc(var(--v) * var(--tall));
-  border: 1.5px dashed color-mix(in oklab, var(--color) 60%, transparent);
-  border-bottom: 0;
-  border-radius: 6px 6px 0 0;
-}
-
+/* A piggy bank walks along the month's money. */
 .budget {
   display: grid;
-  grid-template-columns: auto minmax(120px, 420px) 5.5em;
-  align-items: center;
-  gap: 18px;
-  margin-top: 14px;
-  font-size: 16px;
+  grid-template-columns: auto minmax(0, 560px) minmax(0, 1fr);
+  align-items: end;
+  gap: 26px;
+  margin-top: 10px;
+  font-size: 18px;
+}
+
+.budget label,
+.budget output {
+  padding-bottom: 2px;
 }
 
 .budget output {
   font-weight: 600;
 }
 
+.budget-walk {
+  position: relative;
+  height: 70px;
+  border-bottom: 3px solid var(--fg-muted);
+}
+
+.budget-pig {
+  position: absolute !important;
+  bottom: 0;
+  left: calc((100% - 78px) * var(--at));
+}
+
 .budget input {
-  --knob: 26px;
-  height: 36px;
-  appearance: none;
-  background: linear-gradient(var(--fg), var(--fg)) 0 50% / calc((100% - var(--knob)) * var(--at) + var(--knob) / 2) 4px no-repeat, linear-gradient(var(--line-strong), var(--line-strong)) 0 50% / 100% 4px no-repeat;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
   cursor: grab;
 }
 
-.budget input::-webkit-slider-thumb {
-  width: var(--knob);
-  height: var(--knob);
-  appearance: none;
-  border: 3px solid #a16207;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fde68a, #eab308 70%);
-}
-
-.budget input::-moz-range-thumb {
-  width: 20px;
-  height: 20px;
-  border: 3px solid #a16207;
-  border-radius: 50%;
-  background: #facc15;
-}
-
-@media (max-width: 640px) {
-  .budget {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-  .budget input {
-    grid-area: 2 / 1 / 3 / 3;
-  }
-}
-
-.perch-logo {
-  display: grid;
-  place-items: center;
-  width: 54px;
-  height: 54px;
-  margin-bottom: 10px;
-  border-radius: 15px;
-  background: #ffffff;
-  color: #111113;
-}
-
-/* The same room under every bar, however long the name, so they all stand on one floor. */
-.perch-label {
-  display: grid;
-  align-content: start;
-  justify-items: center;
-  min-height: 5.6em;
-  line-height: 1.35;
-  text-align: center;
-}
-
-.perch-label b {
-  max-width: 100%;
-  overflow: hidden;
-  font-weight: 500;
-  text-overflow: ellipsis;
-}
-
-.perch-koda {
-  position: relative;
-  z-index: 1;
-  margin-bottom: -10px;
+.budget-walk:has(:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+  border-radius: 8px;
 }
 
 @media (max-width: 760px) {
-  .perches li {
+  .towers {
+    grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+    height: 340px;
+  }
+  .towers li {
     font-size: 12px;
   }
-  .perches svg {
-    --km-size: 52px !important;
-    margin-bottom: -6px;
+  .tower-name b {
+    max-width: 46px;
   }
-  .perches {
-    min-height: 336px;
+  .tower-top svg.km {
+    --km-size: 44px !important;
   }
-  .perch {
-    --tall: 200px;
+  .tower-top {
+    margin-bottom: -7px;
   }
-  .perch-logo {
-    width: 40px;
-    height: 40px;
+  .tower-name {
+    height: 5.6em;
+    font-size: 11.5px;
+  }
+  .tower-badge {
+    width: 38px;
+    height: 38px;
+    margin-bottom: 13px;
+  }
+  .tower-badge svg {
+    width: 20px;
+    height: 20px;
+  }
+  .towers:has(> li:nth-child(4):last-child) {
+    gap: 40px;
+  }
+  .budget {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .budget label {
+    display: none;
   }
 }
 
@@ -1318,17 +1262,15 @@ html:not([data-js]) .maker > :last-child {
 /* ---- Run it, good night ---- */
 
 .commands {
-  margin-top: 28px;
-  border-top: 1px solid var(--line-strong);
+  margin-top: 26px;
 }
 
 .commands li {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 8px 24px;
-  padding-block: 18px;
-  border-bottom: 1px solid var(--line);
+  gap: 8px clamp(12px, 2vw, 30px);
+  padding-block: 7px;
 }
 
 .commands li {
@@ -1346,19 +1288,6 @@ html:not([data-js]) .maker > :last-child {
   margin-left: 0.08em;
   background: var(--fg-muted);
   vertical-align: -0.16em;
-}
-
-.commands-done {
-  display: inline-grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  margin-right: 14px;
-  border-radius: 50%;
-  background: var(--success);
-  color: var(--bg-canvas);
-  vertical-align: 0.05em;
-  animation: block-in 300ms var(--ease-spring);
 }
 
 .commands code {
@@ -1412,27 +1341,5 @@ html:not([data-js]) .maker > :last-child {
   .maker-models {
     grid-template-columns: minmax(0, 1fr);
   }
-  .maker-access li {
-    grid-template-columns: 22px minmax(0, 1fr);
-  }
-  .maker-access .segmented {
-    grid-column: 1 / -1;
-  }
-  .segmented label {
-    flex: 1;
-    text-align: center;
-  }
 }
 
-@media (max-width: 560px) {
-  .segmented-lg {
-    display: flex;
-  }
-  .segmented-lg label {
-    flex: 1 1 auto;
-    padding-inline: 8px;
-    font-size: 14px;
-    text-align: center;
-    white-space: normal;
-  }
-}

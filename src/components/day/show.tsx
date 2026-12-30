@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { animate, motion, useMotionValue } from "framer-motion";
-import { Pause, Play } from "lucide-react";
 import { mascotHueColor } from "@/koda/mascots/color";
 import { Mascot } from "@/koda/mascots/Mascot";
 import { agent } from "@/koda/team";
@@ -128,7 +127,8 @@ export function Show({
         if (!target) return;
         setDown(true);
         await wait(140);
-        target.click();
+        // The control inside a label, so that a show never takes the visitor's keyboard focus.
+        (target.querySelector<HTMLElement>(":scope > input") ?? target).click();
         setDown(false);
         await wait(120);
       },
@@ -241,10 +241,12 @@ export function Show({
     <div ref={root} className={cn("show", className)} style={{ "--guide": mascotHueColor(spec.hue, { l: 0.5, c: 0.14 }) } as CSSProperties}>
       {children}
       {reduced || !script ? null : (
-        <button type="button" data-show className="show-button" data-playing={playing} onClick={toggle}>
-          <Mascot spec={spec} mood={playing ? "speaking" : "idle"} size={26} extras={false} />
-          <span>{playing ? `${name} is ${doing}` : phase === "over" ? "Show me again" : "Show me"}</span>
-          {playing ? <Pause className="size-3" fill="currentColor" aria-label="Stop" /> : <Play className="size-3" fill="currentColor" aria-hidden />}
+        <button type="button" data-show className="presenter" data-playing={playing} onClick={toggle}>
+          <span>
+            {playing ? `${name} is ${doing}` : phase === "over" ? "Again?" : `Ask ${name} to show you`}
+            <u>{playing ? "Stop" : "Play"}</u>
+          </span>
+          <Mascot spec={spec} mood={playing ? "speaking" : "idle"} size={58} extras={false} />
         </button>
       )}
       <motion.span className="guide" data-on={visible} data-down={down} style={{ x, y }} aria-hidden>

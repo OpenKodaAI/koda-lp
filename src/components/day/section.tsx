@@ -9,14 +9,18 @@ export function Section({
   children,
   className,
   head = "side",
+  beside,
 }: {
   id: string;
   title: ReactNode;
-  intro: ReactNode;
+  /** A line at most. The section itself should explain the rest. */
+  intro?: ReactNode;
   children: ReactNode;
   className?: string;
   /** Where the paragraph goes: beside the title or under it. */
   head?: "side" | "stack";
+  /** Something to look at under the title. */
+  beside?: ReactNode;
 }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className={cn("stop", className)}>
@@ -24,7 +28,8 @@ export function Section({
         <h2 id={`${id}-title`} className="stop-title">
           {title}
         </h2>
-        <div className="stop-intro">{intro}</div>
+        {intro ? <div className="stop-intro">{intro}</div> : null}
+        {beside}
       </div>
       {children}
     </section>

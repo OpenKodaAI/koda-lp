@@ -3,21 +3,25 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useInView } from "framer-motion";
-import { ArrowRight, Check, Lamp, LampDesk, Sunrise } from "lucide-react";
+import { Lamp, LampDesk, Sunrise } from "lucide-react";
+import { Eyes } from "@/components/eyes";
 import { CopyButton } from "@/components/copy-button";
-import { GitHubIcon } from "@/components/github-icon";
+import { Mascot } from "@/koda/mascots/Mascot";
 import { REPO_URL } from "@/koda/site";
-import { cn } from "@/lib/cn";
+import { agent } from "@/koda/team";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { chapters } from "./schedule";
 import { Section } from "./section";
+import { Words } from "./words";
 import { askForNewDay, useChapter } from "./store";
 
 const ways = [
-  { id: "web", label: "In the browser", command: "pnpm dev:web", note: "Opens with the sample team inside. The fastest way to look around." },
-  { id: "app", label: "As a desktop app", command: "pnpm dev", note: "Your own team, with its database on your machine. Connect a model and say good morning." },
-  { id: "core", label: "Only the Core", command: "pnpm dev:core", note: "No window. Open the interface in a browser and attach to it with ?core=attach." },
+  { id: "web", label: "in the browser", command: "pnpm dev:web" },
+  { id: "app", label: "as an app", command: "pnpm dev" },
+  { id: "core", label: "without a window", command: "pnpm dev:core" },
 ];
+/** Who stays up for each command, and goes to sleep when it is done. */
+const watch = ["rune", "bolt", "nova"];
 
 export function RunSection() {
   const [way, setWay] = useState(ways[0]!);
@@ -61,30 +65,20 @@ export function RunSection() {
   return (
     <Section
       id="run"
-      head="stack"
       title="Three commands before bed"
-      intro={<p>Koda is open source and runs from its repository. With Node 22 and pnpm 10 it takes a couple of minutes.</p>}
     >
-      <span role="radiogroup" aria-label="How to run it" className="segmented segmented-lg mt-10">
-        {ways.map((w) => (
-          <label key={w.id} className={cn(w === way && "on")}>
-            <input type="radio" name="way" checked={w === way} onChange={() => setWay(w)} />
-            {w.label}
-          </label>
-        ))}
-      </span>
+      <p className="mt-8 text-[20px]">
+        Open it{" "}
+        <Words label="How to run it" className="ml-2 font-semibold" options={ways.map((w) => [w.id, w.label] as const)} value={way.id} onChange={(id) => setWay(ways.find((w) => w.id === id)!)} />
+      </p>
       <ol ref={list} className="commands">
         {commands.map((command, i) => {
           const at = typed - starts[i]!;
           const done = at >= command.length + 8;
           return (
             <li key={i} data-state={at < 0 ? "later" : done ? "done" : "now"}>
+              <Mascot spec={agent(watch[i]!).spec} mood={done ? "sleeping" : at < 0 ? "idle" : "working"} size={82} />
               <code aria-label={command}>
-                {done ? (
-                  <span className="commands-done" aria-hidden>
-                    <Check className="size-3.5" strokeWidth={3} />
-                  </span>
-                ) : null}
                 {at < 0 ? command : command.slice(0, at)}
                 {at >= 0 && !done ? <i className="caret" aria-hidden /> : null}
               </code>
@@ -93,16 +87,12 @@ export function RunSection() {
           );
         })}
       </ol>
-      <p className="mt-5 min-h-[3em] max-w-[44em] text-fg-muted" aria-live="polite">
-        {way.note}
-      </p>
-      <div className="mt-6 flex flex-wrap gap-3">
+      <div className="mt-8 flex flex-wrap items-center gap-3">
         <Link href="/docs" className="btn btn-primary">
           Read the docs
-          <ArrowRight className="size-4" aria-hidden />
+          <Eyes />
         </Link>
         <a href={REPO_URL} className="btn btn-quiet">
-          <GitHubIcon className="size-4" />
           Star it on GitHub
         </a>
       </div>

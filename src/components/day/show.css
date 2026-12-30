@@ -1,41 +1,53 @@
-/* A section that shows itself: the guide's pointer and the button that starts and stops it. */
+/* A section that shows itself: the guide's pointer, and the guide standing by. */
 .show {
   position: relative;
 }
 
-.show-button {
+/* Whoever is showing stands on the edge of what they show. */
+.presenter {
   position: absolute;
   z-index: 3;
-  right: 0;
-  bottom: calc(100% + 10px);
+  right: 6px;
+  bottom: calc(100% - 7px);
   display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  height: 32px;
-  padding: 0 12px 0 5px;
-  border-radius: 999px;
+  align-items: flex-end;
+  gap: 4px;
   color: var(--fg-muted);
-  font-size: 13px;
+  font-size: 14px;
+  line-height: 1.3;
   white-space: nowrap;
-  transition: color 120ms var(--ease-out);
 }
 
-.show-button:hover,
-.show-button[data-playing="true"] {
-  background: var(--bg-surface);
-  box-shadow: 0 0 0 1px var(--line-strong);
+.presenter > span {
+  padding-bottom: 14px;
+}
+
+.presenter u {
+  margin-left: 8px;
+  color: var(--fg);
+  text-underline-offset: 3px;
+}
+
+.presenter:hover {
   color: var(--fg);
 }
 
-/* Comfortable to touch without looking larger. */
-.show-button::before {
-  content: "";
-  position: absolute;
-  inset: -6px 0;
+.presenter > svg {
+  transition: translate 260ms var(--ease-spring);
 }
 
-html:not([data-js]) .show-button {
+.presenter:hover > svg {
+  translate: 0 -5px;
+}
+
+html:not([data-js]) .presenter {
   display: none;
+}
+
+@media (max-width: 640px) {
+  .presenter > svg {
+    --km-size: 46px !important;
+  }
 }
 
 .guide {

@@ -52,13 +52,30 @@ screens of the live app and the docs.
 5. **Quiet copy.** Sentence case, plain verbs, a little humour. Say what it does and what it does not.
 6. **One h1, real headings, real buttons.** AA contrast in both themes, everything reachable by keyboard.
 
+## One material, and no stock parts
+
+Everything on the landing page that is not the app itself is made of what the team is made of.
+
+- **Fur and felt** (`src/koda/plush`). `draw.ts` grows the mascots' fur, with their dyes and their light, on any
+  closed outline. `objects.ts` holds the office: doors, keys, a cabinet, a piggy bank, a mine cart. A new object is
+  a few outlines in there, then `<Thing name>`. A canvas draws it once, when the browser is free; the HTML carries
+  a smooth version.
+- **Scenes instead of widgets.** Permissions are keys on hooks and doors in a corridor. The workflow is a Git graph
+  drawn as a railway, with Rune in the cart. The bill is towers as tall as their owners cost. A schedule is a night
+  sky whose moon you pull. Privacy is a lit house and the dark outside. Tests are a string of lights.
+- **Words instead of switches** (`words.tsx`). A choice is a word in a sentence, inked and underlined. No pills, no
+  segmented controls, no cards inside cards, no gradient tiles, no charts from a library.
+- **Agents ask, you answer in their bubble.** The button sits right under the question.
+- **Few words.** A section gets a title. If it needs a paragraph, the scene is not finished.
+- The channel, the diff and the embedded app stay as Koda draws them: they are the product.
+
 ## Sections that show themselves
 
 Every interactive section is wrapped in `<Show>` (`src/components/day/show.tsx`). When it reaches the middle
 of the window an agent takes a pointer with its name on it and uses the section, like someone sharing a
 screen. The rules:
 
-- It plays once. The button above the panel names who is doing what, stops it, and plays it again.
+- It plays once. The agent stands on the edge of the scene, says what it is doing, and stops or plays it again.
 - A moving mouse holds it. A press or a key takes over for good, and `onTake` undoes what was only for show.
 - A script does what an agent may do. It never approves, hires or sends in the visitor's place: it goes to
   the button and says it is yours. What it does is not written to the day's memory (`did()`).

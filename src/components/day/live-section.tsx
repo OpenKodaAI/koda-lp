@@ -42,12 +42,6 @@ export function LiveSection() {
     <Section
       id="live"
       title="Go on, touch everything"
-      intro={
-        <p>
-          This is Koda itself, open in your browser with the sample team inside: 1 MB, no account, no
-          requests to anyone. Approve things, drag cards, break the launch.
-        </p>
-      }
     >
       <div className="live">
         <div className="live-bar">

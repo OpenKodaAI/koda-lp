@@ -48,7 +48,7 @@ export const team: TeamAgent[] = [
     id: "pixel",
     name: "Pixel",
     role: "Design",
-    line: "Four hero variations are ready",
+    line: "Four posters are ready",
     mood: "success",
     spec: { seed: "pixel", shape: "star", hue: "orchid", accessory: "earring" },
   },

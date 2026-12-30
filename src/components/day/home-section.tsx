@@ -99,30 +99,21 @@ export function HomeSection() {
     say("juno", { mood: "working", line: "Merging PR #412" });
     did({ merged: true });
     later(1900, () => say("juno", { mood: "success", line: "Merged PR #412" }));
-    focusLater(root.current, ".peek");
+    focusLater(root.current, ".desk-says");
   };
   const retry = () => {
     nod("bolt");
     say("bolt", { mood: "working", line: "Running e2e/cart.spec again" });
     did({ retried: true });
     later(3200, () => say("bolt", { mood: "success", line: "e2e/cart.spec passed. It was flaky" }));
-    focusLater(root.current, ".peek");
+    focusLater(root.current, ".desk-says");
   };
-  const reset = () => {
-    timers.current.forEach(clearTimeout);
-    timers.current = [];
-    setAnswered({});
-    setOpen("juno");
-    did({ merged: false, retried: false });
-    focusLater(root.current, '[data-agent="juno"]');
-  };
-
   /** Nova walks the floor, and leaves the decision to you. */
   const script = async (act: Act) => {
     await act.press('[data-agent="pixel"]');
     await act.wait(700);
-    await act.press('[data-hero="2"]');
-    act.say("Pixel likes this one");
+    await act.press('[data-hero="1"]');
+    act.say("This one");
     await act.wait(1800);
     await act.press('[data-agent="echo"]');
     await act.wait(600);
@@ -156,14 +147,8 @@ export function HomeSection() {
     <Section
       id="home"
       title="Ten seconds, and you know who needs you"
-      intro={
-        <p>
-          Home sorts the team by who is waiting. Read the faces first: a shake means a run failed, wide
-          eyes and a badge mean it is your turn. Then pick someone and see what is on their desk.
-        </p>
-      }
     >
-      <Show who="nova" doing="walking the floor" script={wide ? script : undefined} className="mt-14">
+      <Show who="nova" doing="walking the floor" script={wide ? script : undefined} className="mt-12">
         <div ref={root} className="floor">
           <div>
             <div className="floor-groups">
@@ -212,7 +197,7 @@ export function HomeSection() {
                           if (!on) nod(agent.id, "curious");
                         }}
                       >
-                        <Mascot spec={agent.spec} mood={row.mood} size={60} reaction={reactions[agent.id]} className="-my-1.5" />
+                        <Mascot spec={agent.spec} mood={row.mood} size={64} reaction={reactions[agent.id]} className="-my-1.5" />
                         <span className="min-w-0">
                           <span className="block truncate">
                             <strong className="font-semibold">{agent.name}</strong> <span className="text-fg-muted">{agent.role}</span>
@@ -241,11 +226,6 @@ export function HomeSection() {
           </div>
           {wide ? <div className="floor-desk">{peek}</div> : null}
         </div>
-        <p className="mt-5 min-h-[1.6em] text-[15px]">
-          <button type="button" data-reset onClick={reset} className={cn("link", !(deeds.merged || deeds.retried) && "invisible")}>
-            Start the morning again
-          </button>
-        </p>
       </Show>
     </Section>
   );

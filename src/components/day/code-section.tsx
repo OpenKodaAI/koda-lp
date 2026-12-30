@@ -47,12 +47,6 @@ export async function CodeSection() {
     <Section
       id="code"
       title="Nothing ships unread"
-      intro={
-        <p>
-          Agents work on their own branches and leave the changes for you. Read the diff, send a note back,
-          stage what you like, then walk the big button from commit to pull request.
-        </p>
-      }
     >
       <ReviewDesk
         branch={changes.branch}
@@ -61,12 +55,10 @@ export async function CodeSection() {
         note={{ path: changes.note.path, line: changes.note.line }}
         fix={{ line: 20, tokens: fix[0] ?? [] }}
       />
-      <p className="mt-5 flex flex-wrap justify-between gap-x-8 gap-y-2 text-[15px] text-fg-muted">
-        <span>Every project commits under its own Git profile, so client work never carries your personal email.</span>
-        <a className="link inline-flex items-center gap-1" href={liveHref("/code/acme-web/changes/wt-checkout", "light")} target="_blank" rel="noopener">
-          Open the real screen <ArrowUpRight className="size-4" aria-hidden />
-        </a>
-      </p>
+      <a className="workplace-app" href={liveHref("/code/acme-web/changes/wt-checkout", "light")} target="_blank" rel="noopener">
+        In the app
+        <ArrowUpRight className="size-3.5" aria-hidden />
+      </a>
     </Section>
   );
 }

@@ -2,22 +2,24 @@
 
 import { memo, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { AnimatePresence, motion, useInView } from "framer-motion";
-import { BookOpen, Check, Dices, Plus, UserPlus } from "lucide-react";
+import { Binoculars, BookOpen, Bug, CalendarDays, ListChecks, Rocket, ScrollText, type LucideIcon } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
-import { EffortPill, EffortRange, EffortSlider, effortNotes } from "@/components/effort/effort-slider";
+import { EffortPill, EffortRange, EffortSlider } from "@/components/effort/effort-slider";
 import type { Brand } from "@/koda/brands";
 import { mascotAccessories } from "@/koda/mascots/catalog";
-import { mascotHueColor, mascotHues, mascotPalette } from "@/koda/mascots/color";
+import { mascotHueColor, mascotHues } from "@/koda/mascots/color";
 import { Mascot, type MascotReaction } from "@/koda/mascots/Mascot";
 import { mascotShapes } from "@/koda/mascots/shapes";
-import type { MascotSpec } from "@/koda/mascots/types";
+import type { MascotHue, MascotSpec } from "@/koda/mascots/types";
+import { disc } from "@/koda/plush/objects";
+import { Plush } from "@/koda/plush/plush";
 import { models, nearestEffort, type Effort, type Model } from "@/koda/models";
-import { cn } from "@/lib/cn";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { useWide } from "@/lib/use-wide";
 import { focusLater } from "@/lib/focus-later";
 import { Section } from "./section";
 import { Show, type Act } from "./show";
+import { Words } from "./words";
 import { setTeammate, useTeammate, type Teammate } from "./store";
 
 const names = ["Pip", "Moss", "Otto", "Lumen", "Biscuit", "Tofu", "Wren", "Miso", "Clover", "Figo", "Zuca", "Bento"];
@@ -38,7 +40,17 @@ const paths: Record<Effort, string[]> = {
 };
 
 /** Skills of the sample workspace. */
-const skills = ["Release notes", "Code review checklist", "Bug triage", "Competitor brief", "Launch checklist", "Weekly summary"];
+const skills: { name: string; icon: LucideIcon; hue: MascotHue }[] = [
+  { name: "Release notes", icon: ScrollText, hue: "coral" },
+  { name: "Code review", icon: ListChecks, hue: "moss" },
+  { name: "Bug triage", icon: Bug, hue: "honey" },
+  { name: "Rival watch", icon: Binoculars, hue: "sky" },
+  { name: "Launch list", icon: Rocket, hue: "iris" },
+  { name: "Weekly recap", icon: CalendarDays, hue: "orchid" },
+];
+/** A tuft of every dye. */
+const dyes = Object.fromEntries(mascotHues.map((hue) => [hue, disc(hue)]));
+const patches = Object.fromEntries(skills.map((skill) => [skill.name, disc(skill.hue)]));
 
 const tools: { brand: Brand; name: string }[] = [
   { brand: "slack", name: "Slack" },
@@ -47,8 +59,12 @@ const tools: { brand: Brand; name: string }[] = [
   { brand: "google-drive", name: "Google Drive" },
   { brand: "figma", name: "Figma" },
 ];
-const levels = ["Off", "Read", "Read & write"] as const;
-type Access = (typeof levels)[number];
+const levels = [
+  ["Off", "nothing"],
+  ["Read", "read"],
+  ["Read & write", "read & write"],
+] as const;
+type Access = (typeof levels)[number][0];
 
 const tabs = ["Look", "Brain", "Abilities"] as const;
 type Tab = (typeof tabs)[number];
@@ -95,6 +111,7 @@ export function HireSection() {
   const [reaction, setReaction] = useState<MascotReaction>();
   const teammate = useTeammate();
   const wide = useWide();
+  const reduced = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
   const near = useInView(ref, { once: true, margin: "600px" });
 
@@ -115,7 +132,7 @@ export function HireSection() {
 
   const known = name.trim();
   const greeting = useTyped(
-    known ? `Hi, I'm ${known}. Tell me what you need and I'll take it from there.` : "Hi! Give me a name and tell me what you need.",
+    known ? `Hi, I'm ${known}!` : "Hi! What is my name?",
   );
   const connected = tools.filter((tool) => (access[tool.name] ?? "Off") !== "Off");
   const draft: Teammate = { name: known || "Pip", role: role.trim(), spec, model: model.id, effort, access, skills: learned };
@@ -192,9 +209,9 @@ export function HireSection() {
     await act.wait(500);
     await act.press("#maker-tab-Abilities");
     await act.wait(300);
-    await act.press('[data-skill="Launch checklist"]');
+    await act.press('[data-skill="Launch list"]');
     await act.wait(300);
-    await act.press('[data-skill="Weekly summary"]');
+    await act.press('[data-skill="Weekly recap"]');
     await act.wait(700);
     await act.point("[data-join]");
     act.say("The hiring is yours");
@@ -231,16 +248,9 @@ export function HireSection() {
   return (
     <Section
       id="hire"
-      head="stack"
       title="Make a teammate"
-      intro={
-        <p>
-          A look, a brain and a few abilities: about two minutes in the app. Make one here and it stays
-          with the team for the rest of the page.
-        </p>
-      }
     >
-      <Show who="pixel" doing="making someone" script={script}>
+      <Show who="pixel" doing="making someone" script={script} className="mt-6">
       <div ref={ref} className="maker">
         <div className="maker-stage" style={{ "--halo": mascotHueColor(spec.hue, { l: 0.8, c: 0.12, alpha: 0.5 }) } as CSSProperties}>
           <p className="maker-says">
@@ -320,15 +330,12 @@ export function HireSection() {
                 <fieldset>
                   <legend>Coat</legend>
                   <div className="maker-options">
-                    {mascotHues.map((hue) => {
-                      const palette = mascotPalette(hue);
-                      return (
-                        <label key={hue} className="maker-option maker-swatch" title={label(hue)}>
-                          <input type="radio" name="hue" checked={spec.hue === hue} onChange={() => change({ hue })} aria-label={label(hue)} />
-                          <span style={{ background: `radial-gradient(circle at 35% 28%, ${palette.light}, ${palette.base} 45%, ${palette.dark})` }} />
-                        </label>
-                      );
-                    })}
+                    {mascotHues.map((hue) => (
+                      <label key={hue} className="maker-option maker-swatch" title={label(hue)}>
+                        <input type="radio" name="hue" checked={spec.hue === hue} onChange={() => change({ hue })} aria-label={label(hue)} />
+                        <Plush parts={dyes[hue]!.parts} box={dyes[hue]!.box} width={34} seed={hue} />
+                      </label>
+                    ))}
                   </div>
                 </fieldset>
                 <fieldset>
@@ -348,12 +355,17 @@ export function HireSection() {
             {tab === "Brain" ? (
               <>
                 <fieldset>
-                  <legend>Model, from the providers you connect</legend>
+                  <legend className="sr-only">Model</legend>
                   <div className="maker-models">
                     {models.map((m) => (
                       <label key={m.id} className="maker-model" data-model={m.id}>
                         <input type="radio" name="model" checked={m.id === model.id} onChange={() => chooseModel(m)} />
-                        <BrandLogo brand={m.brand} size={22} />
+                        {m.id === model.id ? (
+                          <motion.span className="maker-there" layoutId={reduced ? undefined : "maker-there"} transition={{ type: "spring", stiffness: 260, damping: 22 }}>
+                            <Mascot spec={spec} size={48} animated={false} extras={false} />
+                          </motion.span>
+                        ) : null}
+                        <BrandLogo brand={m.brand} size={24} />
                         <span>
                           <b>{m.name}</b>
                           <small>{m.from}</small>
@@ -370,19 +382,18 @@ export function HireSection() {
                     </label>
                     <EffortSlider id="maker-effort" levels={model.efforts} value={effort} start={model.start} onChange={chooseEffort} />
                     <ol key={effort} className="think" aria-label="What happens before the answer" style={{ "--steps": paths[effort].length } as CSSProperties}>
-                      {paths[effort].map((step, i) => (
-                        <li key={step} style={{ "--i": i } as CSSProperties} data-answer={step === "Answer" || undefined}>
+                      <span className="think-walker" aria-hidden>
+                        <Mascot spec={spec} size={50} mood="working" extras={false} />
+                      </span>
+                      {paths[effort].map((step) => (
+                        <li key={step} data-answer={step === "Answer" || undefined}>
                           {step}
                         </li>
                       ))}
                     </ol>
-                    <p className="min-h-[3em] text-[15px] text-fg-secondary">{effortNotes[effort]}</p>
                   </div>
                 ) : (
-                  <p className="text-[15px] text-fg-secondary">
-                    This model has no effort control, so Koda does not show one. It runs on your own machine
-                    and sends nothing out.
-                  </p>
+                  <p className="text-[17px] text-fg-secondary">No effort to set. It runs on your own machine.</p>
                 )}
               </>
             ) : null}
@@ -390,46 +401,37 @@ export function HireSection() {
             {tab === "Abilities" ? (
               <>
               <fieldset>
-                <legend>Skills it already knows on day one</legend>
+                <legend>Knows from day one</legend>
                 <div className="maker-skills">
-                  {skills.map((skill) => {
-                    const on = learned.includes(skill);
-                    return (
-                      <button key={skill} type="button" className="skill" data-skill={skill} aria-pressed={on} onClick={() => teach(skill)}>
-                        {on ? <Check className="size-3.5" strokeWidth={2.5} aria-hidden /> : <Plus className="size-3.5" aria-hidden />}
-                        {skill}
-                      </button>
-                    );
-                  })}
+                  {skills.map(({ name: skill, icon: Icon }) => (
+                    <button key={skill} type="button" className="badge" data-skill={skill} aria-pressed={learned.includes(skill)} onClick={() => teach(skill)}>
+                      <span>
+                        <Plush parts={patches[skill]!.parts} box={patches[skill]!.box} width={66} seed={skill} />
+                        <Icon className="size-6" strokeWidth={2.2} aria-hidden />
+                      </span>
+                      {skill}
+                    </button>
+                  ))}
                 </div>
               </fieldset>
               <fieldset>
-                <legend>What it may touch in the services you connect</legend>
+                <legend>May touch</legend>
                 <ul className="maker-access">
                   {tools.map((tool) => {
                     const value = access[tool.name] ?? "Off";
                     return (
                       <li key={tool.name}>
-                        <BrandLogo brand={tool.brand} size={22} />
-                        <span id={`tool-${tool.brand}`} className="font-medium">
-                          {tool.name}
-                        </span>
-                        <span role="radiogroup" aria-labelledby={`tool-${tool.brand}`} className="segmented">
-                          {levels.map((level) => (
-                            <label key={level} className={cn(value === level && "on")}>
-                              <input
-                                type="radio"
-                                name={`access-${tool.brand}`}
-                                checked={value === level}
-                                onChange={() => {
-                                  setAccess((a) => ({ ...a, [tool.name]: level }));
-                                  react(level === "Off" ? "curious" : "happy");
-                                }}
-                              />
-                              {level}
-                            </label>
-                          ))}
-                        </span>
+                        <BrandLogo brand={tool.brand} size={24} />
+                        <span className="font-semibold">{tool.name}</span>
+                        <Words
+                          label={tool.name}
+                          options={levels}
+                          value={value}
+                          onChange={(level) => {
+                            setAccess((a) => ({ ...a, [tool.name]: level }));
+                            react(level === "Off" ? "curious" : "happy");
+                          }}
+                        />
                       </li>
                     );
                   })}
@@ -441,11 +443,9 @@ export function HireSection() {
 
           <div className="mt-7 flex flex-wrap items-center gap-3">
             <button type="button" className="btn btn-primary" data-join onClick={join} aria-disabled={joined}>
-              {joined ? <Check className="size-4" aria-hidden /> : <UserPlus className="size-4" aria-hidden />}
               {joined ? `${draft.name} is on the team` : teammate ? `Update ${teammate.name}` : "Add to the team"}
             </button>
             <button type="button" className="btn btn-quiet" onClick={surprise}>
-              <Dices className="size-4" aria-hidden />
               Surprise me
             </button>
             {teammate ? (
@@ -454,8 +454,8 @@ export function HireSection() {
               </button>
             ) : null}
           </div>
-          <p className="mt-4 text-sm text-fg-muted" role="status">
-            {teammate ? `Look down: ${teammate.name} is on the status bar, on Home's list and in the channel, and will be here next time too.` : "It joins the others on the status bar, on Home and in the channel."}
+          <p className="mt-3 min-h-[1.6em] text-[17px] font-semibold" role="status">
+            {teammate ? "Look down." : ""}
           </p>
         </div>
       </div>

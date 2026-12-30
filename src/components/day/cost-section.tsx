@@ -1,22 +1,25 @@
 "use client";
 
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { BrandLogo } from "@/components/brand-logo";
 import type { Brand } from "@/koda/brands";
-import { mascotHueColor } from "@/koda/mascots/color";
 import { Mascot } from "@/koda/mascots/Mascot";
+import type { MascotHue } from "@/koda/mascots/types";
+import { tower } from "@/koda/plush/objects";
+import { Plush } from "@/koda/plush/plush";
+import { Thing } from "@/koda/plush/thing";
 import { agent } from "@/koda/team";
-import { cn } from "@/lib/cn";
 import { chapters } from "./schedule";
 import { Section } from "./section";
 import { Show, type Act } from "./show";
+import { Words } from "./words";
 import { moodOf, useDeeds, useTeammate } from "./store";
 
 interface Bar {
   id: string;
   name: string;
   usd: number;
-  color: string;
+  hue: MascotHue;
   /** What stands on the bar: an agent, or a logo. */
   top: (stopped: boolean) => ReactNode;
 }
@@ -38,11 +41,11 @@ const evening = chapters.find((c) => c.id === "cost")!;
 function Perched({ id, stopped }: { id: string; stopped?: boolean }) {
   const deeds = useDeeds();
   const { spec, mood } = agent(id);
-  return <Mascot spec={spec} mood={stopped ? "waiting" : moodOf(id, evening.moods[id] ?? mood, deeds, evening, chapters)} size={96} className="perch-koda" />;
+  return <Mascot spec={spec} mood={stopped ? "waiting" : moodOf(id, evening.moods[id] ?? mood, deeds, evening, chapters)} size={104} className="perch-koda" />;
 }
 
-/** Each provider keeps one colour in every view, as in the app. */
-const vendor = { anthropic: "oklch(0.68 0.13 42)", openai: "oklch(0.66 0.13 248)", xai: "oklch(0.66 0.13 296)", ollama: "oklch(0.7 0.09 190)" };
+/** Each provider keeps one dye in every view. */
+const vendor = { anthropic: "tangerine", openai: "fog", xai: "iris", ollama: "lagoon" } as const satisfies Record<string, MascotHue>;
 
 const byModel: [name: string, usd: number, brand: Brand, from: keyof typeof vendor][] = [
   ["Claude Opus 5.5", 452.32, "claude", "anthropic"],
@@ -66,15 +69,15 @@ const branded = (rows: typeof byModel): Bar[] =>
     id: name,
     name,
     usd,
-    color: vendor[from],
+    hue: vendor[from],
     top: () => (
-      <span className="perch-logo">
-        <BrandLogo brand={brand} size={28} />
+      <span className="tower-badge">
+        <BrandLogo brand={brand} size={30} />
       </span>
     ),
   }));
 
-const views: { id: string; label: string; bars: Bar[]; finding: string }[] = [
+const views: { id: string; label: string; bars: Bar[]; }[] = [
   {
     id: "agent",
     label: "Agent",
@@ -84,23 +87,20 @@ const views: { id: string; label: string; bars: Bar[]; finding: string }[] = [
         id,
         name: who.name,
         usd,
-        color: mascotHueColor(who.spec.hue, { l: 0.66, c: 0.13 }),
+        hue: who.spec.hue,
         top: (stopped) => <Perched id={id} stopped={stopped} />,
       };
     }),
-    finding: "Rune writes most of the code and spends 40% of the money. That may be exactly right.",
   },
   {
     id: "model",
     label: "Model",
     bars: branded(byModel),
-    finding: "More than half went to one model. If you want to save, look there first.",
   },
   {
     id: "provider",
     label: "Provider",
     bars: branded(byProvider),
-    finding: "Ollama handled 20.4M tokens on this computer and billed nothing.",
   },
 ];
 
@@ -121,8 +121,8 @@ export function CostSection() {
             id: "yours",
             name: teammate.name,
             usd: 0,
-            color: mascotHueColor(teammate.spec.hue, { l: 0.66, c: 0.13 }),
-            top: () => <Mascot spec={teammate.spec} mood="idle" size={96} className="perch-koda" />,
+            hue: teammate.spec.hue,
+            top: () => <Mascot spec={teammate.spec} mood="idle" size={104} className="perch-koda" />,
           },
         ]
       : view.bars;
@@ -150,71 +150,70 @@ export function CostSection() {
     await act.wait(600);
   };
 
-  return (
-    <Section
-      id="cost"
-      title="Rune is expensive. Good to know"
-      intro={
-        <p>
-          Every model call is written down with its tokens and its price, so the bill always has names on
-          it. When Koda does not have a number, it says so.
-        </p>
-      }
-    >
-      <Show who="echo" doing="doing the sums" script={script} className="mt-14">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <p className="max-sm:min-h-[82px] text-[clamp(28px,3.2vw,44px)] font-semibold leading-none tracking-[-0.03em]">
-          <span className="tabular">{usd(stopped ? limit : TOTAL)}</span>{" "}
-          <span className="text-[17px] font-normal tracking-normal text-fg-muted">{stopped ? `spent by day ${lastDay}, then nothing more` : "in 30 days, sample workspace"}</span>
-        </p>
-        <span role="radiogroup" aria-label="Split the cost by" className="segmented segmented-lg">
-          {views.map((v) => (
-            <label key={v.id} data-view={v.id} className={cn(v === view && "on")}>
-              <input type="radio" name="cost-view" checked={v === view} onChange={() => setView(v)} />
-              {v.label}
-            </label>
-          ))}
-        </span>
-      </div>
+  // Towers are as wide as their column.
+  const row = useRef<HTMLOListElement>(null);
+  const [wide, setWide] = useState(120);
+  const [tall, setTall] = useState(300);
+  useEffect(() => {
+    const node = row.current;
+    if (!node) return;
+    const size = new ResizeObserver(() => {
+      setWide(Math.max(34, Math.min(132, Math.floor(node.clientWidth / Math.max(7, bars.length) - (window.innerWidth < 760 ? 7 : 28)))));
+      setTall(window.innerWidth < 760 ? 200 : 262);
+    });
+    size.observe(node);
+    return () => size.disconnect();
+  }, [view.id, bars.length]);
 
-      <figure className="mt-10">
-        <ol key={view.id} className="perches" data-stopped={stopped} style={{ "--count": bars.length, "--share": share } as CSSProperties} aria-label={`Cost by ${view.label.toLowerCase()}`}>
+  return (
+    <Section id="cost" title="Rune is expensive. Good to know">
+      <Show who="echo" doing="doing the sums" script={script} className="mt-6">
+        <p className="bill">
+          <strong className="tabular">{usd(stopped ? limit : TOTAL)}</strong>
+          <Words label="Split the cost by" data="view" options={views.map((v) => [v.id, `by ${v.label.toLowerCase()}`] as const)} value={view.id} onChange={(id) => setView(views.find((v) => v.id === id)!)} />
+        </p>
+
+        <ol ref={row} key={view.id} className="towers" style={{ "--count": bars.length } as CSSProperties} aria-label={`Cost of 30 days, by ${view.label.toLowerCase()}`}>
           {bars.map((bar, i) => (
-            <li key={bar.id} style={{ "--v": bar.usd / max, "--color": bar.color, "--i": i } as CSSProperties}>
-              {bar.top(stopped)}
-              <span className="perch" />
-              <span className="perch-label">
-              <b className={bar.id === "yours" ? "whitespace-nowrap" : undefined}>{bar.name}</b>
-              <span className="tabular text-fg-muted">
-                <span className="max-md:hidden">{usd(bar.usd * share)}</span>
-                <span className="md:hidden">{usd(bar.usd * share, 0)}</span>
-              </span>
-              <span className="tabular text-fg-muted max-sm:hidden">{bar.id === "yours" ? "First day" : `${Math.round((bar.usd / TOTAL) * 100)}%`}</span>
-              </span>
-            </li>
+            <Tower key={bar.id} bar={bar} full={Math.max(18, Math.round((bar.usd / max) * tall))} share={share} stopped={stopped} width={wide} index={i} />
           ))}
         </ol>
-        <figcaption className="mt-6 min-h-[3.2em] max-sm:min-h-[7.6em] text-[17px] text-fg-secondary" aria-live="polite">
-          {stopped ? `At this pace the money is gone on day ${lastDay}. Runs wait, nothing is lost, and ${usd(TOTAL - limit, 0)} stays in your account until you say otherwise.` : view.finding}
-        </figcaption>
-      </figure>
-      <div className="budget" style={{ "--at": (limit - 100) / (NO_LIMIT - 100) } as CSSProperties}>
-        <label htmlFor="budget">Budget for the month</label>
-        <input
-          id="budget"
-          type="range"
-          min={100}
-          max={NO_LIMIT}
-          step={10}
-          value={limit}
-          aria-valuetext={stopped ? `${usd(limit, 0)}` : "No limit"}
-          onChange={(event) => setLimit(Number(event.target.value))}
-        />
-        <output htmlFor="budget" className="tabular">
-          {limit >= NO_LIMIT ? "No limit" : usd(limit, 0)}
-        </output>
-      </div>
+
+        <div className="budget" style={{ "--at": (limit - 100) / (NO_LIMIT - 100) } as CSSProperties}>
+          <label htmlFor="budget">Budget</label>
+          <span className="budget-walk">
+            <Thing name="piggy" width={78} className="budget-pig" />
+            <input
+              id="budget"
+              type="range"
+              min={100}
+              max={NO_LIMIT}
+              step={10}
+              value={limit}
+              aria-valuetext={stopped ? `${usd(limit, 0)}, gone on day ${lastDay}` : "No limit"}
+              onChange={(event) => setLimit(Number(event.target.value))}
+            />
+          </span>
+          <output htmlFor="budget">{stopped ? `${usd(limit, 0)}. Work waits from day ${lastDay}` : "No limit"}</output>
+        </div>
       </Show>
     </Section>
+  );
+}
+
+/** As tall as they cost, in their own fur. A budget lets the tower sink into the floor. */
+function Tower({ bar, full, share, stopped, width, index }: { bar: Bar; full: number; share: number; stopped: boolean; width: number; index: number }) {
+  const { box, parts } = useMemo(() => tower(bar.hue, width, full), [bar.hue, width, full]);
+  return (
+    <li style={{ "--i": index } as CSSProperties}>
+      <span className="tower-top">{bar.top(stopped)}</span>
+      <span className="tower-body" style={{ height: full * share }}>
+        <Plush parts={parts} box={box} width={width} seed={bar.id} />
+      </span>
+      <span className="tower-name">
+        <b>{bar.name}</b>
+        <span className="tabular">{bar.id === "yours" ? "First day" : usd(bar.usd * share, width < 60 ? 0 : 2)}</span>
+      </span>
+    </li>
   );
 }

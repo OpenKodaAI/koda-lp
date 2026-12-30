@@ -1,0 +1,179 @@
+/* The night over the office. The moon is a range input that forgot to be a line. */
+.sky {
+  --h: 500px;
+  position: relative;
+  height: var(--h);
+  margin-inline: calc(-1 * clamp(0px, 4vw, 60px));
+  overflow: hidden;
+  border-radius: 30px 26px 32px 27px / 28px 31px 26px 30px;
+  background: linear-gradient(#0b1026 0%, #1c2350 58%, #3a3670 100%);
+}
+
+/* Morning, laid over the night. */
+.sky::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#7fb4e8 0%, #ffd9a6 62%, #ffb27a 100%);
+  opacity: var(--dawn);
+}
+
+.stars i {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff4d2;
+  opacity: calc(0.85 * (1 - var(--dawn) * 1.6));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stars i:nth-child(3n) {
+    animation: twinkle 3.4s calc(var(--i) * 170ms) var(--ease-in-out) infinite alternate;
+  }
+}
+
+@keyframes twinkle {
+  to {
+    scale: 0.5;
+  }
+}
+
+.night-clock {
+  position: absolute;
+  top: 26px;
+  left: 36px;
+  color: color-mix(in oklab, #fff4d2, #12204a clamp(0%, (var(--dawn) - 0.55) * 900%, 100%));
+  font-size: clamp(64px, 9vw, 132px);
+  font-weight: 600;
+  letter-spacing: -0.06em;
+  line-height: 0.9;
+}
+
+.moon {
+  position: absolute;
+  z-index: 1;
+  left: calc(7% + 86% * var(--at));
+  top: calc(var(--h) * (0.54 - 1.72 * var(--at) * (1 - var(--at))));
+  translate: -50% 0;
+  filter: drop-shadow(0 0 34px rgb(255 214 120 / 0.65));
+}
+
+.hills {
+  position: absolute;
+  inset: auto 0 0;
+  height: 150px;
+  background: color-mix(in oklab, #12142b, #3f7a4d calc(var(--dawn) * 70%));
+  clip-path: ellipse(74% 100% at 46% 100%);
+}
+
+.sleeper {
+  position: absolute;
+  z-index: 3;
+  bottom: 26px;
+  left: var(--x);
+  display: grid;
+  justify-items: center;
+  translate: -50% 0;
+  color: #cfd3ee;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.sleeper > span {
+  margin-top: -4px;
+}
+
+.sleeper > span[data-on="true"] {
+  color: #fff;
+  font-weight: 700;
+}
+
+.night-range {
+  position: absolute;
+  z-index: 2;
+  inset: 0 5% 130px;
+  width: 90%;
+  height: auto;
+  margin: 0;
+  opacity: 0;
+  cursor: grab;
+}
+
+.sky:has(.night-range:focus-visible) {
+  outline: 3px solid var(--ring);
+  outline-offset: 3px;
+}
+
+/* What the one who is awake has to say, next to them. */
+.night-says {
+  position: absolute;
+  z-index: 3;
+  right: 31%;
+  bottom: 160px;
+  max-width: 400px;
+  padding: 15px 20px;
+  border-radius: 24px 20px 26px 21px / 22px 25px 20px 24px;
+  background: #fbf3e2;
+  color: #241b12;
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+.night-says:empty {
+  display: none;
+}
+
+.night-says[data-who="bolt"],
+.night-says[data-who=""] {
+  right: auto;
+  left: 7%;
+}
+
+.night-says[data-who="echo"] {
+  right: 27%;
+}
+
+.night-says[data-who="nova"] {
+  right: 17%;
+}
+
+.night-says b {
+  font-weight: 700;
+}
+
+@media (max-width: 760px) {
+  .sky {
+    --h: 560px;
+    margin-inline: -8px;
+  }
+
+  .night-clock {
+    top: 20px;
+    left: 20px;
+  }
+
+  .moon {
+    left: calc(15% + 70% * var(--at));
+    top: calc(var(--h) * (0.5 - 1.1 * var(--at) * (1 - var(--at))));
+  }
+
+  .moon svg {
+    --km-size: 84px !important;
+  }
+
+  .sleeper svg {
+    --km-size: 66px !important;
+  }
+
+  .sleeper {
+    font-size: 13px;
+  }
+
+  .night-says,
+  .night-says[data-who] {
+    right: 14px;
+    bottom: 138px;
+    left: 14px;
+    max-width: none;
+    font-size: 16px;
+  }
+}

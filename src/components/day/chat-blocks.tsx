@@ -4,6 +4,7 @@ import { type CSSProperties, type ReactNode } from "react";
 import { Check, FileText, GitPullRequest } from "lucide-react";
 import { Mascot } from "@/koda/mascots/Mascot";
 import { agent } from "@/koda/team";
+import { Poster, posters } from "./posters";
 
 /**
  * Agents answer with more than text: whatever shows it best. These are small versions of the blocks
@@ -14,8 +15,6 @@ const plan = [
   ["Copy for the EU banner", "sage"],
   ["Check it on a real phone", "bolt"],
 ] as const;
-
-const covers = ["linear-gradient(120deg, #2a1f7a, #2288c3)", "linear-gradient(120deg, #1c212b, #4f3479)", "linear-gradient(120deg, #b85a1e, #bb2f4a)", "linear-gradient(120deg, #22504a, #20767c)"];
 
 const jobs = ["lint", "unit", "e2e", "deploy"];
 
@@ -31,9 +30,11 @@ export const blocks: Record<string, ReactNode> = {
     </ul>
   ),
   pixel: (
-    <span className="rich rich-covers" role="img" aria-label="Four directions for the hero">
-      {covers.map((background, i) => (
-        <i key={background} style={{ background, "--i": i } as CSSProperties} />
+    <span className="rich rich-covers">
+      {posters.map((p, i) => (
+        <span key={p.id} style={{ "--i": i } as CSSProperties}>
+          <Poster id={p.id} />
+        </span>
       ))}
     </span>
   ),

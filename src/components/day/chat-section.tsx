@@ -71,17 +71,21 @@ function withMentions(text: string, people: TeamAgent[]): ReactNode {
 
 /** What a mentioned agent answers here. The app's browser build uses canned replies too. */
 const replies: Record<string, string> = {
-  nova: "Split into three. Everyone knows what is theirs.",
-  rune: "Done, as a draft. Read it when you like.",
-  echo: "Nobody. Two shipped on Tuesday, and Friday morning is free.",
-  juno: "Read it twice. Good to merge once you answer one thing.",
-  pixel: "Four directions. I would take the second.",
-  bolt: "Green from end to end. I will shout if that changes.",
-  sage: "Mm? Awake. It is all written down here.",
+  nova: "Split in three.",
+  rune: "Done, as a draft.",
+  echo: "Nobody. Friday is free.",
+  juno: "Good to merge, after one question.",
+  pixel: "Four. Which one?",
+  bolt: "Green, end to end.",
+  sage: "Mm? It is all here.",
 };
 
 /** One press and it is sent: a way in for people who do not know what to say. */
-const prompts = ["@Echo who else launches on Friday?", "@Pixel make the hero feel like Friday", "@Bolt is main green?"];
+const prompts = [
+  { who: "echo", text: "Who else launches on Friday?" },
+  { who: "pixel", text: "Make us a poster" },
+  { who: "bolt", text: "Is main green?" },
+];
 
 type Extra = { key: number; from: string; text: string; rich?: boolean };
 
@@ -187,7 +191,7 @@ export function ChatSection() {
   const tour = async (act: Act) => {
     await act.wait(2600);
     for (const [name, rest] of [
-      ["Pixel", "make the hero feel like Friday"],
+      ["Pixel", "make us a poster"],
       ["Echo", "who else launches on Friday?"],
     ] as const) {
       ghost.current = true;
@@ -211,6 +215,11 @@ export function ChatSection() {
     ghost.current = false;
   };
 
+  // Who has the floor: the one thinking, else whoever wrote last.
+  const lastWord = [...extra].reverse().find((line) => line.from !== "you")?.from;
+  const talker = typing ?? lastWord ?? (shown > script.length ? "juno" : ([...script.slice(0, shown)].reverse().find((line) => line.from !== "you")?.from ?? "rune"));
+  const talkerIs = people.find((a) => a.id === talker) ?? people[0]!;
+
   const speaking = !reduced && shown < script.length + 1 ? script[shown - 1]?.from : undefined;
 
   return (
@@ -218,14 +227,10 @@ export function ChatSection() {
       id="chat"
       title="Say it once, in the channel"
       className="stop-split"
-      intro={
-        <>
-          <p>
-            Type @ and pick anyone; they join in and answer with whatever says it best: a plan, a few
-            images, a pipeline, their sources. What they did folds into one line you can open.
-          </p>
-          <p>Decisions wait for you above the composer. Nobody answers them in your place.</p>
-        </>
+      beside={
+        <span key={talkerIs.id} className="speaker" aria-hidden>
+          <Mascot spec={talkerIs.spec} mood={typing ? "thinking" : !lastWord && decision === "open" && talker === "juno" ? "waiting" : "speaking"} size={330} />
+        </span>
       }
     >
       <Show who="nova" doing="running the channel" script={tour} onTake={onTake}>
@@ -304,9 +309,10 @@ export function ChatSection() {
         </div>
 
         <div className="prompts" aria-label="Things to ask" role="group">
-          {prompts.map((prompt) => (
-            <button key={prompt} type="button" disabled={Boolean(typing)} onClick={() => post("you", prompt)}>
-              {prompt}
+          {prompts.map(({ who, text }) => (
+            <button key={who} type="button" disabled={Boolean(typing)} onClick={() => post("you", `@${agent(who).name} ${text}`)}>
+              <Mascot spec={agent(who).spec} size={34} animated={false} extras={false} />
+              {text}
             </button>
           ))}
         </div>
@@ -367,8 +373,7 @@ export function ChatSection() {
       </div>
       </Show>
       <p className="chat-note">
-        A sample conversation with written replies. No model is called and nothing you type leaves
-        this page.
+        A sample. Nothing you type leaves this page.
       </p>
     </Section>
   );
