@@ -3,6 +3,7 @@ import { CodeSection } from "@/components/day/code-section";
 import { CostSection } from "@/components/day/cost-section";
 import { DayBar } from "@/components/day/day-bar";
 import { DayTracker } from "@/components/day/day-tracker";
+import { Fresh } from "@/components/day/fresh";
 import { Hero } from "@/components/day/hero";
 import { HireSection } from "@/components/day/hire-section";
 import { HomeSection } from "@/components/day/home-section";
@@ -27,6 +28,7 @@ export default function HomePage() {
       </div>
       <main id="main" tabIndex={-1} className="outline-none">
         <div data-day data-theme="light" className="day">
+          <Fresh>
           <WindowLight />
           <Hero />
           <HomeSection />
@@ -35,15 +37,18 @@ export default function HomePage() {
           <LunchSection />
           <TasksSection />
           <CodeSection />
+          </Fresh>
           <div className="dusk" aria-hidden />
         </div>
         <div data-night data-theme="dark" className="night">
           <WindowLight moon />
+          <Fresh>
           <NightSection />
           <CostSection />
           <LiveSection />
           <StatusSection />
           <RunSection />
+          </Fresh>
         </div>
       </main>
       <div data-chrome data-theme="light">

@@ -157,10 +157,10 @@
   }
 
   .daybar-team {
-    --step: 23px;
+    --step: min(23px, 6vw);
   }
 
-  .daybar-now svg:last-child {
+  .daybar-now svg:first-child {
     display: none;
   }
 

@@ -65,7 +65,7 @@ const hourly: Job = {
   who: "bolt",
   trigger: "Every hour",
   prompt: "Check that main is green and the last deploy succeeded.",
-  result: "main is green again.",
+  // Its result depends on whether anyone retried the run this morning.
   to: { icon: Hash, label: "eng" },
 };
 
@@ -100,7 +100,8 @@ export function NightSection() {
   // A job holds the stage for the hour after it runs; on every hour in between, Bolt has a look.
   const job = jobs.find((j) => now >= j.at && now < j.at + 60) ?? (now >= LAST ? jobs.at(-1) : undefined);
   const checking = now % 60 < 15 && now >= 60;
-  const shown = job ?? (checking ? hourly : undefined);
+  const shown = job ?? (checking ? { ...hourly, result: deeds.retried ? "main is green again." : "e2e/cart.spec is still red. Nobody retried it." } : undefined);
+  const junoWaits = !deeds.merged || deeds.label === "open";
   const next = jobs.find((j) => j.at > now);
 
   useEffect(() => () => clockStore.set(null), []);
@@ -153,7 +154,8 @@ export function NightSection() {
             </>
           ) : (
             <p className="text-[clamp(18px,1.6vw,22px)] leading-snug text-fg-secondary">
-              Everyone is asleep, and Bolt opens an eye every hour. Next up is {agent(next!.who).name} at{" "}
+              {junoWaits ? "Everyone but Juno is asleep. Juno is still waiting for you." : "Everyone is asleep."} Bolt opens an eye
+              every hour. Next up is {agent(next!.who).name} at{" "}
               {formatClock(START + next!.at)}.
             </p>
           )}
@@ -166,7 +168,7 @@ export function NightSection() {
           </span>
           <button type="button" className="night-stop" style={{ "--at": pct(FIRST + 95) } as CSSProperties} onClick={() => travel((Math.floor(now / 60) + 1) * 60 > 11 * 60 ? 60 : (Math.floor(now / 60) + 1) * 60)} aria-label="Hourly health check, Bolt, every hour">
             <Mascot spec={agent("bolt").spec} mood={checking ? "working" : "sleeping"} size={76} />
-            <span className={cn("text-xs", shown === hourly ? "font-medium text-fg" : "text-fg-muted")}>every hour</span>
+            <span className={cn("text-xs", shown?.who === "bolt" ? "font-medium text-fg" : "text-fg-muted")}>every hour</span>
           </button>
           {jobs.map((j) => (
             <button

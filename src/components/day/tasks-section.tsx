@@ -9,6 +9,7 @@ import type { AgentMood } from "@/koda/mascots/types";
 import { agent } from "@/koda/team";
 import { cn } from "@/lib/cn";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
+import { focusLater } from "@/lib/focus-later";
 import { Section } from "./section";
 import { did, useDeeds } from "./store";
 import "./tasks.css";
@@ -63,6 +64,7 @@ export function TasksSection() {
   const [over, setOver] = useState<string>();
   const [mouse, setMouse] = useState(false);
   const columns = useRef(new Map<string, HTMLElement>());
+  const board = useRef<HTMLOListElement>(null);
   const reduced = useReducedMotion();
   // Dragging is for a mouse; on a touch screen it would fight with scrolling.
   useEffect(() => setMouse(window.matchMedia("(pointer: fine)").matches), []);
@@ -91,7 +93,9 @@ export function TasksSection() {
     if (!step || !event.altKey) return;
     event.preventDefault();
     const next = states[states.findIndex((s) => s.id === at) + step];
-    if (next) move(next.id, "moved by you", next.id === "done" ? "success" : "idle");
+    if (!next) return;
+    move(next.id, "moved by you", next.id === "done" ? "success" : "idle");
+    focusLater(board.current, ".card");
   };
 
   return (
@@ -107,7 +111,7 @@ export function TasksSection() {
       }
     >
       <LayoutGroup id="board">
-        <ol className="board">
+        <ol ref={board} className="board">
           {states.map((state) => (
             <li
               key={state.id}

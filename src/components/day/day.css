@@ -4,18 +4,11 @@
   background: var(--bg-canvas);
 }
 
-/* The hero fills the window; its lower part belongs to the team standing on the status bar. */
+/* The hero fills the window; its floor belongs to the team standing on the status bar. */
 .hero {
   min-height: 100svh;
-  padding-top: calc(var(--titlebar) + clamp(36px, 8vh, 88px));
-  padding-bottom: calc(var(--statusbar) + 230px);
-}
-
-@media (max-width: 640px) {
-  .hero {
-    padding-top: calc(var(--titlebar) + clamp(20px, 5vh, 56px));
-    padding-bottom: calc(var(--statusbar) + 190px);
-  }
+  padding-top: calc(var(--titlebar) + clamp(24px, 8vh, 88px));
+  padding-bottom: calc(var(--statusbar) + var(--stage) + 20px);
 }
 
 .night {
@@ -205,7 +198,7 @@
   display: flex;
   flex-direction: column;
   gap: 22px;
-  height: 440px;
+  height: clamp(280px, 100svh - 430px, 440px);
   overflow-y: auto;
   padding: 24px 20px;
   font-size: 15px;
@@ -410,6 +403,11 @@
   gap: clamp(32px, 6vw, 96px);
   align-items: start;
   margin-top: 56px;
+}
+
+/* Making someone takes scripts; without them there is only Pip. */
+html:not([data-js]) .maker > :last-child {
+  display: none;
 }
 
 .maker-stage {
@@ -860,6 +858,7 @@
 
 .perches li {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   font-size: 15px;
 }
@@ -907,7 +906,10 @@
 }
 
 .perch-label b {
+  max-width: 100%;
+  overflow: hidden;
   font-weight: 500;
+  text-overflow: ellipsis;
 }
 
 .perch-koda {

@@ -5,11 +5,11 @@ import { BrandLogo } from "@/components/brand-logo";
 import type { Brand } from "@/koda/brands";
 import { mascotHueColor } from "@/koda/mascots/color";
 import { Mascot } from "@/koda/mascots/Mascot";
-import type { AgentMood } from "@/koda/mascots/types";
 import { agent } from "@/koda/team";
 import { cn } from "@/lib/cn";
 import { Section } from "./section";
-import { useTeammate } from "./store";
+import { chapters } from "./schedule";
+import { moodOf, useDeeds, useTeammate } from "./store";
 
 interface Bar {
   id: string;
@@ -20,15 +20,24 @@ interface Bar {
 }
 
 /** A snapshot of the last 30 days in the app's sample report. The three views add up to the same total. */
-const byAgent: [id: string, usd: number, mood: AgentMood][] = [
-  ["nova", 165.58, "sleeping"],
-  ["rune", 344.14, "idle"],
-  ["echo", 83.94, "idle"],
-  ["juno", 143.32, "sleeping"],
-  ["pixel", 81.68, "sleeping"],
-  ["bolt", 44.49, "idle"],
-  ["sage", 4.84, "sleeping"],
+const byAgent: [id: string, usd: number][] = [
+  ["nova", 165.58],
+  ["rune", 344.14],
+  ["echo", 83.94],
+  ["juno", 143.32],
+  ["pixel", 81.68],
+  ["bolt", 44.49],
+  ["sage", 4.84],
 ];
+
+const evening = chapters.find((c) => c.id === "cost")!;
+
+/** Awake or asleep as on the status bar, whatever happened today. */
+function Perched({ id }: { id: string }) {
+  const deeds = useDeeds();
+  const { spec, mood } = agent(id);
+  return <Mascot spec={spec} mood={moodOf(id, evening.moods[id] ?? mood, deeds, evening, chapters)} size={96} className="perch-koda" />;
+}
 
 /** Each provider keeps one colour in every view, as in the app. */
 const vendor = { anthropic: "oklch(0.68 0.13 42)", openai: "oklch(0.66 0.13 248)", xai: "oklch(0.66 0.13 296)", ollama: "oklch(0.7 0.09 190)" };
@@ -67,14 +76,14 @@ const views: { id: string; label: string; bars: Bar[]; finding: string }[] = [
   {
     id: "agent",
     label: "Agent",
-    bars: byAgent.map(([id, usd, mood]) => {
+    bars: byAgent.map(([id, usd]) => {
       const who = agent(id);
       return {
         id,
         name: who.name,
         usd,
         color: mascotHueColor(who.spec.hue, { l: 0.66, c: 0.13 }),
-        top: <Mascot spec={who.spec} mood={mood} size={96} className="perch-koda" />,
+        top: <Perched id={id} />,
       };
     }),
     finding: "Rune writes most of the code and spends 40% of the money. That may be exactly right.",
@@ -148,7 +157,7 @@ export function CostSection() {
               {bar.top}
               <span className="perch" />
               <span className="perch-label">
-              <b>{bar.name}</b>
+              <b className={bar.id === "yours" ? "whitespace-nowrap" : undefined}>{bar.name}</b>
               <span className="tabular text-fg-muted">
                 <span className="max-md:hidden">{usd(bar.usd)}</span>
                 <span className="md:hidden">{usd(bar.usd, 0)}</span>

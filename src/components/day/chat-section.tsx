@@ -107,7 +107,7 @@ export function ChatSection() {
 
   useEffect(() => {
     if (!seen) return;
-    const waits = [900, 1800, 2600];
+    const waits = [500, 1100, 1700];
     const running = waits.map((wait, i) => setTimeout(() => setShown((n) => Math.max(n, i + 3)), wait));
     return () => running.forEach(clearTimeout);
   }, [seen]);
@@ -115,10 +115,10 @@ export function ChatSection() {
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
   useEffect(() => {
-    if (extra.length || typing || (shown > 0 && shown <= script.length)) {
+    if (extra.length || typing || decision !== "open" || (shown > 0 && shown <= script.length)) {
       scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: reduced ? "auto" : "smooth" });
     }
-  }, [extra, typing, shown, reduced]);
+  }, [extra, typing, shown, decision, reduced]);
 
   // The team, and whoever the visitor made.
   const people = useMemo<TeamAgent[]>(
@@ -214,6 +214,11 @@ export function ChatSection() {
               {line.text}
             </Message>
           ))}
+          {decision === "open" ? null : (
+            <Message from="rune" mood="idle" fresh>
+              {decision === "approve" ? "Merged. It fits on your phone now." : "Changing it. Back in a minute."}
+            </Message>
+          )}
           {extra.map((line) => (
             <Message key={`x${line.key}`} from={line.from} who={people.find((a) => a.id === line.from)} mood="idle" fresh>
               {withMentions(line.text, people)}

@@ -9,7 +9,7 @@ import { REPO_URL } from "@/koda/site";
 import { cn } from "@/lib/cn";
 import { chapters } from "./schedule";
 import { Section } from "./section";
-import { useChapter } from "./store";
+import { askForNewDay, useChapter } from "./store";
 
 const ways = [
   { id: "web", label: "In the browser", command: "pnpm dev:web", note: "Opens on sample data. The fastest way to look around and to work on the interface." },
@@ -33,6 +33,7 @@ export function RunSection() {
 
   const restart = () => {
     setLit(true);
+    askForNewDay();
     window.scrollTo({ top: 0, behavior: "smooth" });
     document.querySelector<HTMLElement>("#top h1")?.focus({ preventScroll: true });
   };

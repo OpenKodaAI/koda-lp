@@ -60,6 +60,9 @@ screens of the live app and the docs.
 - `src/components/day/store.ts` remembers what the visitor does. Moods, counts, lists and the digest read from it;
   a section that asks for a decision should write there with `did()`.
 - When a button disappears after being pressed, move focus with `focusLater()`.
+- `--stage` in `ledge.css` is the height the team needs in the hero, and `.hero` keeps that much floor free. If words
+  and team do not fit in one window the hero grows; never let one cover the other.
+- Sections sit inside `<Fresh>`, so "Start the day again" resets everything but the visitor's teammate.
 - `src/koda/sample-changes.json` and `src/koda/brands.ts` are generated from Koda's fixtures and artwork.
 - The live app is about 1 MB and loads only when someone presses *Start Koda*.
 - Docs are MDX compiled at build time. Nothing about them runs in the browser except search, the table of

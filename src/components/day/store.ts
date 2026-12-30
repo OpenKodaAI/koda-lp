@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { focusLater } from "@/lib/focus-later";
 import type { Effort } from "@/components/effort/effort-slider";
 import type { AgentMood, MascotSpec } from "@/koda/mascots/types";
 import type { Chapter } from "./schedule";
@@ -62,6 +63,28 @@ export function useDeeds(): Deeds {
 
 export function did(part: Partial<Deeds>): void {
   deedStore.set({ ...deedStore.get(), ...part });
+}
+
+/** Which morning this is. It moves on when someone starts the day again. */
+const dayStore = createStore(0);
+let restarting = false;
+
+export function useDay(): number {
+  return useSyncExternalStore(dayStore.subscribe, dayStore.get, () => 0);
+}
+
+/** Asks for a new day. It begins once the page is back at the top, where nobody sees the change. */
+export function askForNewDay(): void {
+  restarting = true;
+}
+
+export function beginNewDay(): void {
+  if (!restarting) return;
+  restarting = false;
+  deedStore.set(morning);
+  dayStore.set(dayStore.get() + 1);
+  // The page above was drawn anew, title included; a keyboard carries on from there.
+  focusLater(document.body, "#top h1");
 }
 
 const after = (chapter: Chapter, id: string, order: Chapter[]) => order.indexOf(chapter) >= order.findIndex((c) => c.id === id);

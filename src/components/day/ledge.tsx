@@ -6,7 +6,7 @@ import { team, type TeamAgent } from "@/koda/team";
 import { cn } from "@/lib/cn";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { chapters } from "./schedule";
-import { moodOf, useChapter, useDeeds, useTeammate } from "./store";
+import { moodOf, useChapter, useDay, useDeeds, useTeammate } from "./store";
 import "./ledge.css";
 
 /**
@@ -62,8 +62,10 @@ export function Ledge() {
  */
 function useMorning(): number {
   const reduced = useReducedMotion();
+  const day = useDay();
   const [awake, setAwake] = useState(0);
   useEffect(() => {
+    setAwake(0);
     if (reduced || window.scrollY > 40) {
       setAwake(Infinity);
       return;
@@ -71,7 +73,7 @@ function useMorning(): number {
     const timers = team.map((_, i) => setTimeout(() => setAwake((n) => Math.max(n, i + 1)), 650 + i * 210));
     timers.push(setTimeout(() => setAwake(Infinity), 2300));
     return () => timers.forEach(clearTimeout);
-  }, [reduced]);
+  }, [reduced, day]);
   return awake;
 }
 

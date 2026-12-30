@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { chapters, DAY_END, formatClock, NIGHT_FROM } from "./schedule";
-import { chapterStore, clockStore } from "./store";
+import { beginNewDay, chapterStore, clockStore } from "./store";
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
@@ -24,14 +24,21 @@ export function DayTracker() {
     const night = document.querySelector<HTMLElement>("[data-night]");
     // Live: a teammate made on this page joins later.
     const walkers = document.getElementsByClassName("walker") as HTMLCollectionOf<HTMLElement>;
-    const sections = chapters.map((c) => document.getElementById(c.id));
+
+    const ledge = document.querySelector<HTMLElement>(".ledge");
 
     let tops: number[] = [];
     let end = 0;
+    let extra = 0;
     let frame = 0;
 
     const measure = () => {
-      tops = sections.map((s) => (s ? s.getBoundingClientRect().top + window.scrollY : 0));
+      tops = chapters.map((c) => {
+        const section = document.getElementById(c.id);
+        return section ? section.getBoundingClientRect().top + window.scrollY : 0;
+      });
+      // When words and team do not fit in one window, the hero is taller than it.
+      extra = Math.max(0, (tops[1] ?? 0) - window.innerHeight);
       end = root.scrollHeight - window.innerHeight;
       // The team's place inside the status bar.
       if (slot) root.style.setProperty("--slot", `${slot.getBoundingClientRect().left}px`);
@@ -41,6 +48,7 @@ export function DayTracker() {
     const update = () => {
       frame = 0;
       const y = window.scrollY;
+      if (y < 4) beginNewDay();
       // A chapter starts when its top passes the upper third of the window.
       const reading = y + window.innerHeight * 0.38;
       let index = 0;
@@ -76,10 +84,15 @@ export function DayTracker() {
         root.style.setProperty("--day", clamp(y / Math.max(1, tops[NIGHT_FROM]!)).toFixed(4));
       }
 
-      // The team hops down to the status bar one by one while the hero leaves.
+      // Until the hero's floor reaches the status bar the team moves with the page.
+      const sink = Math.max(0, extra - y);
+      root.style.setProperty("--sink", `${sink}px`);
+      ledge?.toggleAttribute("data-sunk", sink > 0);
+
+      // Then it hops down to the status bar one by one while the hero leaves.
       const distance = window.innerHeight * 0.42;
       Array.from(walkers).forEach((walker, i) => {
-        const p = clamp((y - 40 - i * distance * 0.09) / distance);
+        const p = clamp((y - extra - 40 - i * distance * 0.09) / distance);
         const eased = p * p * (3 - 2 * p);
         walker.style.setProperty("--walk", eased.toFixed(4));
         walker.style.setProperty("--hop", `${(-Math.sin(Math.PI * p) * 70).toFixed(1)}px`);
