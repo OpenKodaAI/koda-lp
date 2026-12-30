@@ -1,0 +1,75 @@
+---
+title: Tasks and workflow
+summary: A task is a unit of work with an owner, a state and a history. You define the states, and rules move tasks between them when agents and Git do something.
+today:
+  browser: Board, list, detail and workflow, on sample data
+  desktop: Milestone 7
+live: /tasks
+source: docs/spec/06-tasks.md
+---
+
+## The board
+
+One column per state, in your order. **Needs you** appears only when something is in it. Drag cards
+between columns, or focus one and press <Keys of="alt" /> with an arrow.
+
+<Shot name="tasks" alt="The task board with columns from Backlog to Done" />
+
+A card shows its key, priority, labels, the agent on it, subtask progress, the pull request's state and
+the due date. If a task is waiting for you, the card says why.
+
+The **List** view shows the same tasks grouped by state, assignee or priority.
+
+## Inside a task
+
+- **Properties**: state, assignee, priority, labels and due date. Assign to an agent, or let your lead
+  decide.
+- **Waiting on you**: the reason, with a button to deal with it.
+- **Development**: branch, pull request, checks and the agent's run, plus what the workflow will do
+  next, such as *When the pull request is merged → Staging*.
+- **Activity**: every move and who or what made it. Write a comment to tell the agent what to change.
+
+**Create and start** in the new task dialog puts the agent to work immediately.
+
+## Your workflow
+
+Open **Workflow** from the board's header. It has three tabs.
+
+### Statuses
+
+Every state belongs to a kind, and the glyph fills up as work advances:
+
+| Kind                                              | Meaning                                   |
+| ------------------------------------------------- | ----------------------------------------- |
+| <State kind="backlog">Backlog</State>             | Not planned yet                           |
+| <State kind="planned">Planned</State>             | Will be done                              |
+| <State kind="in-progress" hue={85}>In progress</State> | Someone is on it                     |
+| <State kind="in-review" hue={245}>In review</State> | Waiting for a check                     |
+| <State kind="done" hue={155}>Done</State>         | Finished                                  |
+| <State kind="cancelled">Cancelled</State>         | Will not be done                          |
+
+Add as many states as you need to a kind. The sample team added *Staging*, a review state for work
+that is merged and not yet checked. <State kind="needs-you" hue={75}>Needs you</State> is special: agents
+put tasks there when they are blocked on you, and it cannot be removed.
+
+### Labels
+
+Names with a colour, optionally grouped (`area / checkout`). Renaming a label renames it on every task.
+
+### Automations
+
+One row per event: *when this happens, move the task to…*
+
+| The agent                  | Git                                                             |
+| -------------------------- | --------------------------------------------------------------- |
+| starts working             | branch created, draft opened, pull request opened               |
+| needs your answer          | review requested, changes requested, approved                   |
+| finishes the work          | checks fail                                                     |
+| fails                      | merged, closed without merging                                  |
+
+Choose a state for each, or **Do nothing**. Every automatic move says which event caused it and can be
+undone.
+
+<Shot name="workflow-automations" alt="Workflow automations: a chain of states with their triggers, then one select per event">
+The chain at the top shows which events lead to each state.
+</Shot>

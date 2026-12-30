@@ -1,0 +1,56 @@
+---
+title: Faces and moods
+summary: Every agent is a small plush character, and its face tells you what it is doing. Two eyes and a posture are enough to read a room of seven from across the screen.
+today:
+  browser: Follows a simulated workday
+  desktop: Follows what the agent is really doing
+live: /_ds
+source: docs/design-system.md
+---
+
+Pick a mood and the team acts it out.
+
+<MoodBoard />
+
+## What the moods mean
+
+| Mood          | When                                                | What you should do          |
+| ------------- | --------------------------------------------------- | --------------------------- |
+| **Idle**      | Nothing to do                                        | Nothing, or give it a task  |
+| **Thinking**  | The model is reasoning                               | Nothing                     |
+| **Working**   | A tool is running: reading, editing, testing         | Nothing                     |
+| **Replying**  | The answer is streaming in                           | Read                        |
+| **Needs you** | A decision, a form or a sign-in is waiting           | Answer. The agent is blocked |
+| **Done**      | The work just finished                               | Review it                   |
+| **Failed**    | A run stopped with an error                          | Open it and read why        |
+| **Asleep**    | Quiet for a long time                                | Nothing. It wakes on its own |
+
+You never set a mood. It follows the agent's real state, everywhere the agent appears: sidebar, chat,
+board, automations, status bar.
+
+At small sizes the mood is also a mark in the corner. Three moving dots in the agent's colour mean
+busy, an amber dot means it needs you, red means it failed. Colour is never the only sign: every list
+writes the state in words as well.
+
+## How a Koda is made
+
+The characters are called Kodas. Each is drawn in code from four values:
+
+```json
+{ "seed": "rune", "shape": "square", "hue": "moss", "accessory": "beanie" }
+```
+
+- **Shape**: circle, square, diamond, cloud, drop, capsule, star or bean.
+- **Hue**: coral, tangerine, honey, moss, mint, lagoon, sky, iris, orchid, cocoa or fog.
+- **Accessory**: one of fourteen, or none.
+- **Seed**: decides the fur pattern and the blinking rhythm, so two agents with the same look are
+  still two characters.
+
+The same four values always draw the same character, on any machine. There are no image files
+involved, and all the art is original to the project.
+
+## If you prefer stillness
+
+**Settings → Appearance** has two switches. **Animate agents** freezes the characters and keeps the
+moods. **Reduce motion** calms the whole interface. If your system already asks for less motion, Koda
+follows it without being told.

@@ -1,0 +1,63 @@
+---
+title: Recipes
+summary: The steps for the changes people make most often. Each one lists the files to touch, in order.
+source: CONTRIBUTING.md
+---
+
+## Add a component
+
+1. Create `design-system/primitives/<Name>.tsx` with a named export and its props interface above it.
+2. Export it from `primitives/index.ts`.
+3. Add it to the gallery in `features/gallery/sections/`.
+4. Check it in both themes at `#/_ds`, with the keyboard.
+
+Add it there only if it is generic. If one feature needs it, keep it in that feature.
+
+## Add a feature
+
+1. Create `features/<name>/` with `components/`, `i18n/en.json`, `i18n/pt-BR.json`, `routes.tsx` and
+   `index.ts`.
+2. Export a `FeatureManifest` from `index.ts`.
+3. Add it to `app/registry.ts`.
+4. On each page, call `usePageTab({ title, icon })`.
+5. Add its routes to `e2e/routes.ts`, so every test covers them.
+
+## Add a string
+
+1. Put it in the feature's `i18n/en.json` and in `i18n/pt-BR.json`, with the same key.
+2. Read it with `useTranslation('<feature id>')`.
+3. Words used everywhere, such as *Save*, already exist in `common`.
+
+## Add a model provider
+
+1. Add the brand to `src/contracts/providers/brands.ts` (name, base address, how the key travels, how to
+   list models) and to the brand type in `src/contracts/views/platform.ts`.
+2. Write its adapter in `src/core/provider-net`.
+3. Teach `test/fake-provider-http` its responses, including its errors.
+4. Add the logo in `design-system/brands`.
+
+Changes to `src/contracts` are coordinated, so open an issue first. A provider that speaks the OpenAI protocol
+needs none of this: connect it as a custom endpoint.
+
+## Add a tool
+
+1. Define it in `src/core/tools`: a name, a description for the model, a Zod schema, and its risk
+   classes, such as `read`, `write` or `network`.
+2. Let the guardrails decide whether it runs. A tool never checks permissions itself.
+3. Test that it works, and test that it is refused when it should be.
+
+## Change the database
+
+1. Write a new migration with a timestamp name. Never edit one that has been merged.
+2. Register it in `src/core/db/migrations/index.ts`.
+3. Only the module that owns a table may change it.
+4. Test the upgrade from the previous version with data in it.
+
+## Add a mascot accessory
+
+1. Draw it in `design-system/mascots/accessories/<Name>.tsx`, using the anchors it receives instead of
+   fixed positions, so it fits all eight bodies.
+2. Register it in `catalog.ts` and `MascotAccessory.tsx`, and add its name in both languages.
+3. Add it to the contract, in `src/contracts/views/agent.ts` and `src/contracts/entities/agent-parts.ts`,
+   and write a migration, because the database checks the list too.
+4. Look at it in the gallery on every shape, at 24 and at 184 pixels.

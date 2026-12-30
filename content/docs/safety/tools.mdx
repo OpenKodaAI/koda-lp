@@ -1,0 +1,63 @@
+---
+title: Tools and the sandbox
+summary: Tools are how an agent acts, from reading a file to running a command. Each call is checked before it happens, and shell commands run inside a sandbox where the system supports one.
+today:
+  browser: Shown in chat, on sample data
+  desktop: Running on the engine, being hardened in M3
+source: docs/spec/logic/L08-tools.md
+---
+
+## What agents can use
+
+| Group         | Tools                                                                                   |
+| ------------- | --------------------------------------------------------------------------------------- |
+| **Files**     | `read_file`, `list_dir`, `search_files`, `write_file`, `edit_file`, `move_path`, `delete_path` |
+| **Shell**     | `shell`, and `job_list`, `job_output`, `job_kill` for commands left running               |
+| **Web**       | `web_fetch`                                                                              |
+| **Answers**   | `render_block` for charts, tables and cards, `update_plan`, `react`                      |
+| **Questions** | `ask_user`, `request_decision`, `request_secret`                                         |
+
+More arrive with their milestones: web search, memory and knowledge in M4, integrations and MCP in M5,
+Git in M6, tasks in M7, and the browser in M9.
+
+## The life of a call
+
+1. The model asks for a tool with some arguments.
+2. Koda checks the arguments against the tool's schema.
+3. The [guardrails](/docs/safety/permissions) answer allow, ask or deny.
+4. The tool runs, with a time limit.
+5. The result goes back to the model, shortened if it is long and marked as untrusted if it came from
+   outside.
+
+Every call is recorded. You can open any of them in the conversation and see what went in and what came
+out.
+
+## The sandbox
+
+A shell command can do anything you can do, so Koda confines it:
+
+- It can write only in the agent's folders and a temporary one.
+- It can read those, plus your programming tools and package caches. The rest of your home folder is
+  invisible to it.
+- It has no direct network. Connections go through a small proxy that allows the common package and Git
+  hosts. Any other address waits for your approval.
+- It gets a clean environment. Tokens in your shell are not passed on.
+
+| System  | Sandbox                                                                                |
+| ------- | -------------------------------------------------------------------------------------- |
+| macOS   | Seatbelt, part of the system                                                           |
+| Linux   | bubblewrap, which you install (`bwrap` and `socat`). Recent Ubuntu versions also block it by default until you allow user namespaces |
+| Windows | None by default. Commands still go through permissions and approvals                   |
+
+If the sandbox cannot start on macOS or Linux, Koda refuses to run commands. A way to accept the risk and
+run them anyway exists in the Core and has no screen yet.
+
+## Deleted files
+
+Files an agent removes with `delete_path` go to a trash folder inside Koda's data, where they stay for
+seven days. Files removed by a shell command do not.
+
+## When Koda does not know what happened
+
+If the app stops in the middle of an action with an outside effect, such as sending an email, there is
+no safe guess. Koda does not repeat it. It shows a decision, *Did this happen?*, and you answer.

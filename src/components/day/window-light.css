@@ -1,0 +1,72 @@
+.light {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.light-window {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  width: 100%;
+}
+
+/* Six panes, skewed as light falls across a wall. The day moves them right and stretches them. */
+.light-window i {
+  position: absolute;
+  top: -4vh;
+  left: 60vw;
+  width: 14vw;
+  height: 27vh;
+  background: linear-gradient(160deg, var(--window-light), color-mix(in oklab, var(--window-light) 35%, transparent));
+  transform-origin: 0 0;
+  transform: translateX(calc(var(--sun, 0) * 26vw)) skew(-24deg, 9deg) translate(calc(var(--x) * 104%), calc(var(--y) * 106%))
+    scaleX(calc(1 + var(--sun, 0) * 0.5));
+  filter: blur(1.5px);
+}
+
+.light:not([data-moon="true"]) .light-window i {
+  --sun: var(--day, 0);
+  background: linear-gradient(
+    160deg,
+    color-mix(in oklab, var(--window-light), #ffd9a0 calc(var(--day, 0) * 55%)),
+    color-mix(in oklab, var(--window-light) 30%, transparent)
+  );
+}
+
+/* Morning: the light comes in as the page opens. */
+@media (prefers-reduced-motion: no-preference) {
+  .light:not([data-moon="true"]) .light-window {
+    animation: morning 1900ms var(--ease-out) both;
+  }
+}
+
+@keyframes morning {
+  from {
+    opacity: 0;
+    translate: -40px 0;
+  }
+}
+
+/* Moonlight: only there once the lamp is off. */
+.light[data-moon="true"] {
+  opacity: 0;
+  transition: opacity 1400ms var(--ease-in-out);
+}
+
+.light[data-moon="true"] .light-window i {
+  background: linear-gradient(160deg, rgb(150 165 215 / 0.2), rgb(150 165 215 / 0.04));
+}
+
+[data-lamp="off"] .light[data-moon="true"] {
+  opacity: 1;
+}
+
+@media (max-width: 960px) {
+  .light-window i {
+    left: 46vw;
+    width: 27vw;
+    height: 25vh;
+  }
+}

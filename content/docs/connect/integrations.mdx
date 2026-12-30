@@ -1,0 +1,64 @@
+---
+title: Integrations and MCP
+summary: Integrations let agents use the services you work in. Each one can hold several accounts, and you decide which agent may read, which may write and when to ask you first.
+today:
+  browser: Catalogue and connect flows, on sample data
+  desktop: Milestone 5
+live: /integrations
+source: docs/spec/09-integrations.md
+---
+
+<Shot name="integrations" alt="The integrations catalogue with search, category filters and rows for each service" />
+
+The catalogue covers code (GitHub, GitLab), communication (Slack, Discord, Gmail, Telegram), planning
+(Linear, Jira, Google Calendar), documents (Google Drive, Notion), design (Figma), data and operations
+(Postgres, Sentry, Vercel, Stripe), and plain webhooks.
+
+## Connect a service
+
+1. Find it and choose **Connect**.
+2. Read what Koda will be able to do, then sign in with the service or paste a key.
+3. Choose which agents may use it.
+
+Nobody gets access by default. A new connection does nothing until you give it to an agent.
+
+## Several accounts
+
+Work and personal email can both be connected. One account is the default, and each can be given to
+different agents. When a sign-in expires, only that account stops, and the row offers **Reconnect**.
+
+## What an agent may do with it
+
+For each agent and each integration you set two things:
+
+- **Access**: Off, Read, or Read and write.
+- **Ask before acting**: every change waits for your approval.
+
+A sensible start is *Read* for most agents, and *Read and write* with *Ask before acting* for the one
+that needs it. The integration's **Activity** list shows the last calls: which agent, what, when and
+whether it worked.
+
+## MCP servers
+
+The Model Context Protocol is an open standard for giving tools to models. If a service has an MCP
+server, Koda can use it even when it is not in the catalogue.
+
+Choose **Add MCP server** and give it a name, then:
+
+- **On this computer**: a command and its arguments, such as `npx -y @example/server`.
+- **Remote**: a web address.
+
+**Test connection** starts the server and lists the tools it offers. Variables you add, such as a token,
+are stored in the vault.
+
+<Note title="An MCP server is a program you run">
+Its tools can do whatever that program can do, and its descriptions are read by a model. Install the
+ones you trust. The specification adds two safeguards for milestone 5: you approve a server before it
+starts for the first time, and you are asked again if its tools change afterwards.
+</Note>
+
+## Tools and the context
+
+Every tool takes some room in the model's context, and a service with sixty tools takes a lot. Koda
+loads tool definitions when they are needed instead of all at once. You can see their share by clicking
+the ring in the [composer](/docs/work/chat#context-made-visible).

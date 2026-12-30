@@ -1,0 +1,150 @@
+/* Twelve stones across the night. Rune walks to the one you pick. */
+.path {
+  --cell: calc(100% / var(--count));
+  position: relative;
+  margin-top: 40px;
+  padding-top: 92px;
+}
+
+.path ol {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+}
+
+.path ol::before,
+.path ol::after {
+  content: "";
+  position: absolute;
+  top: 15px;
+  left: calc(var(--cell) / 2);
+  height: 2px;
+}
+
+.path ol::before {
+  right: calc(var(--cell) / 2);
+  background: var(--line-strong);
+}
+
+.path ol::after {
+  width: calc(var(--cell) * var(--now));
+  background: var(--success);
+}
+
+.path-koda {
+  position: absolute;
+  z-index: 1;
+  top: 8px;
+  left: calc(var(--cell) * (var(--at) + 0.5));
+  translate: -50% 0;
+  transition: left 700ms var(--ease-in-out);
+}
+
+.stone {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 9px;
+  width: 100%;
+  border-radius: 12px;
+}
+
+.stone-dot {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--bg-canvas);
+  color: var(--fg-muted);
+  font-size: 13px;
+  font-weight: 600;
+  transition: border-color 160ms var(--ease-out);
+}
+
+.stone:hover .stone-dot {
+  border-color: var(--fg-muted);
+}
+
+.stone[data-state="done"] .stone-dot {
+  border-color: var(--success);
+  background: var(--success);
+  color: var(--bg-canvas);
+}
+
+.stone[data-state="now"] .stone-dot {
+  border-color: var(--warning);
+  color: var(--warning);
+}
+
+.stone[aria-pressed="true"] .stone-dot {
+  box-shadow: 0 0 0 3px var(--bg-canvas), 0 0 0 5px var(--fg);
+}
+
+.stone-name {
+  color: var(--fg-muted);
+  font-size: 14px;
+}
+
+.stone[aria-pressed="true"] .stone-name,
+.stone:hover .stone-name {
+  color: var(--fg);
+}
+
+.path-what {
+  min-height: 2.6em;
+  max-width: 34em;
+  margin-top: 34px;
+  font-size: clamp(19px, 1.9vw, 26px);
+  line-height: 1.35;
+}
+
+.today {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(24px, 4vw, 64px);
+  margin-top: 56px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line-strong);
+}
+
+.today h3 {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.today p {
+  margin-top: 6px;
+  color: var(--fg-secondary);
+}
+
+@media (max-width: 860px) {
+  .path {
+    padding: 0 0 0 76px;
+  }
+
+  .path ol {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    row-gap: 18px;
+  }
+
+  .path ol::before,
+  .path ol::after {
+    display: none;
+  }
+
+  .path-koda {
+    left: 30px;
+    transition: none;
+  }
+
+  .path-koda svg {
+    --km-size: 76px !important;
+  }
+
+  .today {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,63 @@
+---
+title: Code and pull requests
+summary: Read what agents changed, comment on it, commit under the right name and follow it through review and CI, in the same window as the conversation.
+today:
+  browser: Every tab, on sample repositories
+  desktop: Milestone 6
+live: /code/acme-web/changes/wt-checkout
+source: docs/spec/11-code.md
+---
+
+A **project** is a Git repository. Each one can have several **worktrees**, which are branches checked
+out side by side, so agents work in parallel without touching each other's files or yours. The header
+switches between worktrees and shows the project's [Git profile](/docs/work/settings#git-profiles).
+
+## Changes
+
+Files on the left, the diff in the middle, the commit box below the files.
+
+<Shot name="changes" alt="The Changes tab: staged and unstaged files, a diff with a comment from an agent, and a commit panel" />
+
+- Stage or unstage files one by one or all at once.
+- Read the diff **unified** or **split**. Changed words inside a line are highlighted.
+- Hover a line and press `+` to leave a note. **Send to agent** turns it into work.
+- The main button follows the situation: **Stage files**, **Commit**, **Push**, **Create pull request**.
+
+You write commit messages yourself. Koda does not generate them.
+
+## Pull requests
+
+The list filters by open, draft, merged and closed, and shows checks and review state on each row.
+Inside one there are three tabs:
+
+- **Conversation**: description, comments and reviews, with the code each comment is about.
+- **Files changed**: the same diff viewer, with comments in place.
+- **Checks**: failures first, with the end of the log. **Re-run** it, or hand it to an agent.
+
+The merge box always says where things stand: checks running, a check failing, changes requested, ready
+to merge, or merged.
+
+<Shot name="pull" alt="Pull request #412 with a change request and a blocked merge box" />
+
+## Issues
+
+Issues from GitHub, GitLab, Linear and Jira in one list. **Assign to agent** creates a task and a
+worktree for it.
+
+## Pipelines
+
+Stages run left to right. Select a job to read its log, with error lines marked. **Re-run failed** does
+what it says, and *Ask Bolt to explain* gives you the short version.
+
+<Shot name="pipelines" alt="The list of pipelines with their status, commit, branch and duration" />
+
+## Terminal
+
+Terminal tabs in the project's folder, next to everything else.
+
+## Reviewing an agent
+
+- Read the tests first. They tell you what the agent thinks it was asked to do.
+- Ask a second agent to review before you do. Give it a different model and no write access.
+- When the direction is wrong, say so in the conversation rather than fixing twenty lines by hand. The
+  agent keeps the lesson, and your next review is shorter.

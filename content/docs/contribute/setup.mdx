@@ -1,0 +1,56 @@
+---
+title: Set up and commands
+summary: Clone, install, run. If you can open the design system gallery in your browser, you are ready to change something.
+source: CONTRIBUTING.md
+---
+
+## Set up
+
+You need Node 22 or newer, pnpm 10 or newer, and Git.
+
+```bash
+git clone https://github.com/ryan-mf-eloy/koda && cd koda
+```
+
+```bash
+pnpm install
+```
+
+```bash
+pnpm dev:web
+```
+
+Open `http://localhost:5173/#/_ds`. That gallery shows every component, every mascot and every mood, and
+it is the best introduction to how Koda is put together.
+
+## Commands
+
+| Command             | What it does                                                    |
+| ------------------- | --------------------------------------------------------------- |
+| `pnpm dev:web`      | The interface in a browser, on sample data. The fastest loop    |
+| `pnpm dev`          | The desktop app, with the real Core                             |
+| `pnpm dev:core`     | The Core alone, for the browser interface to attach to          |
+| `pnpm check`        | Types, lint and unit tests                                      |
+| `pnpm e2e`          | Browser tests                                                   |
+| `pnpm screenshots`  | A picture of every screen, in `e2e/__screenshots__/`            |
+| `pnpm format`       | Prettier                                                        |
+| `pnpm build`        | Everything, for production                                      |
+
+The full list of tests is in [Testing](/docs/inside/testing).
+
+## Where to start
+
+- **Interface.** Open a screen, narrow the window, switch to Portuguese, try it with the keyboard only.
+  Something will be slightly off. Fix that.
+- **Core.** Read the [overview](https://github.com/ryan-mf-eloy/koda/blob/main/docs/spec/logic/L00-overview.md),
+  then the specification of one module, then its tests.
+- **Words.** A clearer sentence in either language is a real contribution.
+
+## Send it
+
+1. One concern per pull request.
+2. Run `pnpm check`, and `pnpm e2e` if you touched the interface.
+3. Write commits in the imperative with the area first: `core/db: add migration runner`.
+4. Say what changed and why. Add a screenshot if it can be seen.
+
+CI runs on Linux, macOS and Windows.

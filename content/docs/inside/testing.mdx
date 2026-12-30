@@ -1,0 +1,44 @@
+---
+title: Testing
+summary: Tests are fast, never touch a vendor and never call a real model. They cover the logic, the contract between the two sides, every screen and accessibility.
+source: docs/spec/logic/L28-testing-quality.md
+---
+
+## The one command
+
+```bash
+pnpm check
+```
+
+Types, lint and unit tests. It must pass before anyone, human or not, calls work done.
+
+## The levels
+
+| Level           | Command                   | What it proves                                                              |
+| --------------- | ------------------------- | --------------------------------------------------------------------------- |
+| Unit            | `pnpm test`               | Logic in the Core, components in the interface                              |
+| Contract        | `pnpm test:contract`      | The mock Core behaves as the contract says                                  |
+| Contract, real  | `pnpm test:contract:real` | A real Core, started without a window, behaves the same as the mock         |
+| Browser         | `pnpm e2e`                | Every route renders, main flows work, axe finds no accessibility problems, in both themes and in Portuguese |
+| Electron        | `pnpm e2e:electron`       | The packaged pieces talk: ports, reload in mid-run, Core restart            |
+| Screenshots     | `pnpm screenshots`        | Nothing. It takes a picture of every screen for you to look at              |
+| Real vendors    | `pnpm test:smoke`         | Real keys work. Run by hand, never on a push or a pull request              |
+
+On Linux, run the Electron tests under a virtual display:
+
+```bash
+xvfb-run -a pnpm e2e:electron
+```
+
+## The rules that keep them fast and honest
+
+- **No network.** An egress guard fails any Core or contract test that opens a connection outside the
+  machine.
+- **No real models.** `test/fake-model` is deterministic, and `test/fake-provider-http` pretends to be a
+  vendor, including the errors.
+- **No real clock.** Tests move time by hand, so "after 24 hours" takes a millisecond.
+- **A real database.** Core tests use a temporary SQLite file, not a fake one.
+- **A bug starts with a failing test.** Then the fix.
+
+Test what can break: state machines, formatting, edge cases, recovery. Tests that only repeat the markup
+are not wanted.

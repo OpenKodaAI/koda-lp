@@ -1,0 +1,47 @@
+---
+title: House rules
+summary: A short list of rules keeps a fast-moving codebase calm. Most are checked by tools, so you will find out early.
+source: AGENTS.md
+---
+
+## For everything
+
+1. **The specification comes first.** Behaviour is described in `docs/spec`. If the code needs to be
+   different, change the document in the same commit and say why.
+2. **TypeScript, strict.** No `any`, named exports only.
+3. **Tests come with the code,** next to it.
+4. **Honest numbers.** Never invent, hard-code or mock a value the desktop app shows. *Unknown* is a
+   valid value.
+5. **No silent exceptions.** A lint rule turned off needs a comment with the reason.
+
+## For the interface
+
+- **Tokens only.** No hex colours and no pixel font sizes. Tailwind's own palette does not exist here, so
+  `bg-zinc-900` does nothing. Use `bg-surface`, `text-fg-muted`, `border-line`.
+- **Two languages, always.** Every string goes in `en.json` and `pt-BR.json`. A test compares the keys.
+- **Data comes from `services`.** A feature never imports `mocks`.
+- **Look before you build.** The button, menu, dialog or badge you need is probably in
+  `design-system/primitives`.
+- **Keyboard and contrast.** Real buttons, visible focus, labels on icons, AA contrast in both themes.
+- **Quiet motion.** Presets from `design-system/motion`, nothing over 300 ms except ambient loops, and
+  nothing at all under reduced motion.
+
+## For the Core
+
+- **Stay inside your module.** Export through `index.ts`, ask for things through `ports.ts`.
+- **Be deterministic.** Time from `kernel/clock`, ids from `kernel/ids`, randomness passed in.
+- **Validate every boundary.** Anything from a file, a model, a webhook or another process goes through
+  Zod before use.
+- **Secrets never leave.** Not in logs, not in events, not in errors.
+- **No sentences.** Send a message key and values.
+
+## Working with coding agents
+
+Koda is largely written with coding agents, and the repository is ready for yours.
+
+- `AGENTS.md` at the root has the commands, the map and these rules. `CLAUDE.md` points to it.
+- `.claude/skills` has step-by-step skills for the common jobs, such as adding a tool, a provider, an
+  endpoint or a migration.
+- `.claude/agents` defines an implementer, a reviewer and a specification auditor.
+
+You are responsible for what you send, however it was written. Read the diff before anyone else has to.

@@ -1,0 +1,65 @@
+---
+title: Model providers
+summary: Koda brings no models of its own. You connect the providers you already pay for, or run models on your computer, and then choose which model does what.
+today:
+  browser: Every state, on sample data
+  desktop: Real, with your own keys or a local model
+live: /providers
+source: docs/spec/10-providers.md
+---
+
+## Supported providers
+
+| Provider                          | How you connect                                 |
+| --------------------------------- | ----------------------------------------------- |
+| Anthropic                         | API key                                         |
+| OpenAI                            | API key                                         |
+| Google                            | API key                                         |
+| xAI                               | API key                                         |
+| OpenRouter                        | API key, for hundreds of models behind one      |
+| Mistral                           | API key                                         |
+| DeepSeek                          | API key                                         |
+| Ollama and LM Studio              | The address of the local server, no key         |
+| Anything OpenAI-compatible        | Base URL, and a key if it needs one             |
+
+Signing in with a subscription you already have, through the vendor's own command-line tool, is planned
+for milestone 6. Until then that option reads *Coming soon*.
+
+## Connect one
+
+1. Open **Models** and choose **Connect** next to the provider.
+2. Paste the key. It goes straight to the [vault](/docs/safety/data#the-vault). You can reveal it later for
+   thirty seconds, after confirming in a system dialog.
+3. **Test connection** tells you how long the round trip took, or what is wrong.
+
+When a provider connects for the first time, Koda switches on up to six of its current models. OpenRouter
+starts with none, because its list is so long, and a local server starts with all of them. Switch
+others on or off in its list. Only models that are on appear in pickers.
+
+<Shot name="providers" alt="The Providers tab: connected providers with status, and one with an invalid key" />
+
+If a key stops working, the row says so and the button becomes **Fix**.
+
+## Run models on your computer
+
+With Ollama running, Koda finds it at `localhost:11434` and lists the models you have. You can pull
+another from the same page. Local models cost nothing per token and nothing leaves your machine. They
+also need a good graphics card and patience, so try them first on small, frequent jobs.
+
+## Which model does what
+
+The **Defaults** tab sets a model for each role:
+
+- **Chat**: everyday conversation.
+- **Coding**: writing and reviewing code.
+- **Fast tasks**: small, frequent work.
+- **Titles & summaries**: naming conversations and compacting them. Choose something cheap.
+
+An agent with its own model ignores these. You can also set a default effort and a fallback model. The
+fallback is saved today, and switching to it automatically is still to come.
+
+## Prices
+
+Each model shows its context window and price per million tokens. Koda ships a dated copy of the public
+[models.dev](https://models.dev) catalogue and works out costs from it. You can correct a price, for
+example when you have a discount. A model without a known price shows its cost as *unknown*.

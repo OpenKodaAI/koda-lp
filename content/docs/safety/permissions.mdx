@@ -1,0 +1,77 @@
+---
+title: Permissions and approvals
+summary: Four modes decide how much an agent may do on its own, and a set of guardrails applies in all of them. When something needs your say, the agent stops and waits.
+today:
+  browser: Modes and approvals, on sample data
+  desktop: Enforced by the engine, being hardened in M3
+live: /agents/nova/permissions
+source: docs/spec/logic/L09-guardrails.md
+---
+
+## The four modes
+
+| Mode            | In short                                                              |
+| --------------- | --------------------------------------------------------------------- |
+| **Plan only**   | Reads and proposes. Never changes anything                            |
+| **Ask first**   | Reads freely, asks before every change. The default                   |
+| **Auto-edit**   | Edits files in its own folders. Asks before anything else             |
+| **Full access** | Acts without asking in most cases, inside the limits below            |
+
+Each agent has a mode, and you can change it for a single conversation from the composer. When two
+settings disagree, the stricter one wins.
+
+### In detail
+
+| Action                                    | Plan only | Ask first | Auto-edit | Full access |
+| ----------------------------------------- | --------- | --------- | --------- | ----------- |
+| Read in its own folders, fetch web pages  | Yes       | Yes       | Yes       | Yes         |
+| Read elsewhere on your computer           | Asks      | Asks      | Asks      | Yes         |
+| Edit files in its own folders             | No        | Asks      | Yes       | Yes         |
+| Change something in a connected service   | No        | Asks      | Asks      | Yes         |
+| Run a shell command                       | No        | Asks      | Asks      | Yes         |
+| Send a message, publish, delete           | No        | Asks      | Asks      | Yes         |
+| Spend money                               | No        | Asks      | Asks      | Asks        |
+
+Simple commands that only read, such as `ls` or `cat`, count as reading while the
+[sandbox](/docs/safety/tools#the-sandbox) is active. `git` does not.
+
+Three more rules sit on top of the table:
+
+- **Sending, spending, deleting and publishing start switched off** for every agent. With a switch off,
+  the action is refused in every mode. With it on, Koda still asks the first time, and again when something
+  looks unusual, such as a new recipient or a large delete.
+- **Writing outside the agent's folders** is refused until you allow it for that agent.
+- **Automations** never run above Auto-edit.
+
+## Approvals
+
+When an agent needs your permission, its run stops and a decision appears in the chat, on the status
+bar and in the Inbox. You see the exact action: the command, the file, the recipient.
+
+- **Allow once** permits this one.
+- **Always allow** creates a rule, so the same thing will not ask again. It is offered only where a
+  rule makes sense.
+- **Deny** tells the agent no, and it carries on without it.
+
+A request waits for a day. In an automation, where nobody is watching, it waits for thirty minutes.
+Silence never counts as yes.
+
+## Untrusted content
+
+Web pages, issues, emails and files written by others may contain instructions aimed at your agent. Koda
+treats them as information, never as orders. After an agent has read something like that, its
+conversation is marked, and from then on it asks before running commands, sending, deleting or
+publishing, whatever its mode.
+
+## Places no agent can go
+
+Some folders are closed in every mode, and you cannot open them: Koda's own data, `~/.ssh`, `~/.aws`,
+the system keychain, and the credential files of common tools.
+
+## Stop everything
+
+Use the kill switch in the status bar. A shortcut that works from any app is planned. Every run pauses, running commands are
+killed and nothing new starts. Releasing the switch resumes nothing by itself. You choose what
+continues.
+
+<Shot name="agent-permissions" alt="An agent's Permissions section with four modes and switches for sensitive actions" />

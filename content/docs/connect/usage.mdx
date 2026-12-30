@@ -1,0 +1,60 @@
+---
+title: Usage and cost
+summary: Every model call is recorded with its tokens and cost. Reports add them up by model, agent and project, and keep money you were charged apart from work a plan covered.
+today:
+  browser: Every report, on sample data
+  desktop: Calls are recorded today. The reports arrive in milestone 8
+live: /reports
+source: docs/spec/12-reports.md
+---
+
+<Shot name="reports" alt="Reports: plans and API spend by provider, total cost and a daily cost chart" />
+
+## Read the report
+
+Pick a range (24 hours, 7, 30 or 90 days) and filter by agent, model or project.
+
+| Tab          | Answers                                                             |
+| ------------ | ------------------------------------------------------------------- |
+| **Overview** | What did this cost, and is it going up?                             |
+| **Models**   | Which model is worth its price?                                     |
+| **Agents**   | Who spends the most, and on how many requests?                      |
+| **Sessions** | Which single piece of work was expensive?                           |
+| **Limits**   | How close am I to a provider's limit, and when does it reset?       |
+
+You will be able to export as CSV for your own analysis, or as an image.
+
+## Two kinds of money
+
+- **Billed** is money charged to an API key.
+- **API-equivalent** is what work done on a subscription would have cost at API prices. Nobody charged
+  you that.
+
+The specification keeps them apart and never adds them together, because a total that mixes them would
+mean nothing. The sample reports in the browser build do not separate them everywhere yet.
+
+## Where the numbers come from
+
+Every model call writes one row to a ledger that is only ever added to: model, tokens in, out and
+cached, cost, and what the call was for. Chat, titles, summaries and automations all count. When a
+provider does not report usage, Koda estimates it and marks the row as estimated. When there is no
+price, the cost is *unknown*, not zero.
+
+## Budgets
+
+Budgets stop work before it gets expensive. The engine enforces these defaults. There is no screen to
+change them on the desktop yet.
+
+| Budget            | Default                  | When it is reached                          |
+| ----------------- | ------------------------ | ------------------------------------------- |
+| One run           | $5, or 2 million tokens  | The agent asks whether to continue          |
+| One agent, one day | $25                     | Its work waits until tomorrow, or until you raise it |
+| The whole month   | Off until you set it     | Everything waits                            |
+
+## Spend less
+
+- Lower the **effort** before you change the model. It is often the bigger saving.
+- Use a small model for **titles and summaries**.
+- **Start new conversations.** A long one sends its whole history with every message.
+- Look at **cache hit rate**. Cached text is much cheaper, and it drops when instructions change often.
+- Look at **Sessions** once a week. One runaway task usually explains the month.

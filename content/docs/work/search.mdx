@@ -1,0 +1,70 @@
+---
+title: Search and shortcuts
+summary: Quick search finds agents, conversations, tasks, settings and commands from one box. The most common actions also have a key.
+today:
+  browser: Searches everything, on sample data
+  desktop: Real, over what the Core holds today
+live: /home
+source: docs/spec/08-search.md
+---
+
+## Quick search
+
+Press <Keys of="mod K" />. Before you type, it offers what needs you, where you were recently and a few
+actions. Then type a few letters of anything.
+
+Start with a symbol to narrow it down:
+
+| Start with | To find   |
+| ---------- | --------- |
+| `@`        | Agents    |
+| `#`        | Channels  |
+| `>`        | Commands  |
+| `/`        | Settings  |
+
+<Keys of="enter" /> opens the result, and <Keys of="mod enter" /> opens it in a new tab.
+
+## Shortcuts
+
+These work today, in both builds. Where two keys are shown together, the first is for macOS and the second
+for Windows.
+
+| Keys                                          | Action                               |
+| --------------------------------------------- | ------------------------------------ |
+| <Keys of="mod K" />                           | Quick search                         |
+| <Keys of="mod N" />                           | New chat                             |
+| <Keys of="mod T" /> <Keys of="mod W" />       | New tab, close tab                   |
+| <Keys of="mod 1" /> to <Keys of="mod 9" />    | Go to a tab. 9 is always the last    |
+| <Keys of="mod [" /> <Keys of="mod ]" />       | Back, forward                        |
+| <Keys of="mod B" />                           | Show or hide the sidebar             |
+| <Keys of="mod ." />                           | Show or hide the right panel         |
+| <Keys of="mod ," />                           | Settings                             |
+| <Keys of="mod /" />                           | List of shortcuts                    |
+| <Keys of="enter" /> <Keys of="shift enter" /> | Send, new line                       |
+| <Keys of="@" /> <Keys of="/" />               | Mention, command, in the composer    |
+| <Keys of="esc" />                             | Stop the agent                       |
+
+## Listed, not connected yet
+
+The shortcut catalogue already reserves these. They appear in Settings and do nothing for now.
+
+| Keys                                          | Action                               |
+| --------------------------------------------- | ------------------------------------ |
+| <Keys of="ctrl alt shift K" />                | Stop every agent, from any app       |
+| <Keys of="mod shift L" />                     | Switch theme                         |
+| <Keys of="mod shift T" />                     | Reopen the last closed tab           |
+| <Keys of="mod shift I" />                     | Inbox                                |
+| <Keys of="mod shift K" />                     | Tasks                                |
+| <Keys of="mod shift A" />                     | Agents                               |
+| <Keys of="mod U" />                           | Attach a file                        |
+| <Keys of="mod shift C" />                     | Copy the last answer                 |
+| <Keys of="alt down" /> <Keys of="alt up" />   | Next, previous change in a diff      |
+| <Keys of="mod shift S" />                     | Stage the file                       |
+| <Keys of="mod enter" />                       | Commit                               |
+| <Keys of="mod shift P" />                     | Open a pull request                  |
+| <Keys of="ctrl `" />                          | Terminal                             |
+
+## Change a shortcut
+
+In **Settings → Shortcuts**, click the keys and press the new ones. Koda warns you when they are already
+taken. Your choice is saved, but the app does not follow it yet: the keys above stay as they are for now.

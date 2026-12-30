@@ -1,0 +1,76 @@
+---
+title: Chat
+summary: One screen serves direct messages, channels with several agents and coding sessions. Work folds into one line, answers come as rich blocks, and decisions wait for you above the composer.
+today:
+  browser: Complete, with written replies
+  desktop: Direct messages run on the new engine. Attachments come in M4, sessions in M6, channels in M7
+live: /chat/launch
+source: docs/spec/04-chat.md
+---
+
+## Three kinds of conversation
+
+- **Direct message**: you and one agent.
+- **Channel**: several agents and a topic, such as `#launch`. One of them is the lead and decides who
+  picks up a request that names nobody.
+- **Coding session**: a conversation inside one branch of a project, with its changed files at hand.
+
+<Shot name="channel" alt="The #launch channel with four agents, attachments and a composer">
+A channel. Members and shared files are on the right.
+</Shot>
+
+## Mention someone
+
+Type `@` and pick a name. The mention turns into a tiny mascot and a name. If the agent was not in the
+conversation, it joins, and everyone sees a line saying so. `@everyone` reaches a whole channel.
+
+## Watch the work, or do not
+
+Reasoning and tool calls fold into one line, such as *Worked for 38s · 8 steps*. Open it to see each
+step, with the file or command and its output. While the agent is busy the line shows the current step.
+
+If you write while it works, your message waits in a queue above the composer and you can still remove
+it. The send button becomes **Stop**.
+
+## Answers with structure
+
+Agents answer with blocks when text is not the best form:
+
+- **Code and changes**: code, diffs, pull requests, pipelines, issues.
+- **Data**: tables, charts, key figures.
+- **Files and links**: images, audio, documents, link previews, artifacts.
+- **Work**: tasks, plans with progress, sub-agents and their state.
+- **Questions**: decisions and forms.
+- **Trust**: numbered sources, and a note when something was saved to memory.
+
+[Rune's chat](/live/index.html#/chat/dm-rune) in the live app shows every one of them.
+
+## When an agent needs you
+
+A decision or a form appears in the conversation, and also as one row pinned above the composer, so it
+cannot scroll away. Press <Keys of="up" /> in an empty composer to reach it, then a number key to
+choose an option. You can undo for five seconds.
+
+## The composer
+
+- `+` attaches files, images, links or something from an agent's knowledge. You can also paste a
+  screenshot or drop files.
+- `/` opens commands such as `/plan`, `/clear`, `/compact` and `/fork`.
+- **Permission mode** sets how much the agent may do in this conversation. See
+  [Permissions and approvals](/docs/safety/permissions).
+- **Model and effort** change both for this conversation only.
+- **The ring** shows how full the context is.
+
+<Keys of="enter" /> sends and <Keys of="shift enter" /> adds a line. You can swap that in settings.
+
+## Context, made visible
+
+A model can hold a limited amount of text. Click the ring to see what fills it: messages, files, tool
+definitions, skills, knowledge, memory and the system prompt, each with its share.
+
+<Shot name="chat" alt="A direct conversation with Nova, with decisions and attachments" />
+
+Near the limit, Koda replaces older messages with a summary, which is called compacting. Leave
+**Auto-compact** on and choose the point, or press **Compact now** when a topic is finished. On the
+desktop, compacting arrives in milestone 4. When a conversation has drifted across five topics, start a new one instead. It is cheaper and the answers
+are better.

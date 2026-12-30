@@ -1,3 +1,4 @@
-export function cn(...classes: Array<string | undefined | null | false>): string {
-  return classes.filter(Boolean).join(" ");
+/** Joins class names, skipping the falsy ones. */
+export function cn(...names: Array<string | false | null | undefined>): string {
+  return names.filter(Boolean).join(" ");
 }

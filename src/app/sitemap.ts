@@ -1,46 +1,12 @@
 import type { MetadataRoute } from "next";
-import { flattenNav } from "@/lib/docs/nav";
-
-const SITE_URL = "https://koda.dev";
+import { kodaSource, SITE_URL } from "@/koda/site";
+import { allPages } from "@/lib/docs/nav";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const lastModified = new Date();
-
-  const landing: MetadataRoute.Sitemap = [
-    {
-      url: SITE_URL,
-      lastModified,
-      changeFrequency: "weekly",
-      priority: 1.0,
-    },
-    {
-      url: `${SITE_URL}/#features`,
-      lastModified,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${SITE_URL}/#foundations`,
-      lastModified,
-      changeFrequency: "monthly",
-      priority: 0.7,
-    },
+  const lastModified = kodaSource.date;
+  return [
+    { url: SITE_URL, lastModified, priority: 1 },
+    { url: `${SITE_URL}/docs`, lastModified, priority: 0.9 },
+    ...allPages.map((page) => ({ url: `${SITE_URL}/docs/${page.slug}`, lastModified, priority: 0.7 })),
   ];
-
-  const docs: MetadataRoute.Sitemap = [
-    {
-      url: `${SITE_URL}/docs`,
-      lastModified,
-      changeFrequency: "weekly",
-      priority: 0.9,
-    },
-    ...flattenNav().map((item) => ({
-      url: `${SITE_URL}/docs/${item.slug}`,
-      lastModified,
-      changeFrequency: "monthly" as const,
-      priority: 0.7,
-    })),
-  ];
-
-  return [...landing, ...docs];
 }

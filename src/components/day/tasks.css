@@ -1,0 +1,224 @@
+.board {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin-top: 48px;
+  border-block: 1px solid var(--line-strong);
+}
+
+.board-column {
+  position: relative;
+  padding: 14px 10px 18px;
+  border-left: 1px solid var(--line);
+  transition: background-color 160ms var(--ease-out);
+}
+
+.board-column:first-child {
+  border-left: 0;
+}
+
+.board-column[data-over="true"] {
+  background: var(--bg-active);
+}
+
+.board-state {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 4px;
+  color: var(--fg-muted);
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.board-column[data-on="true"] .board-state {
+  color: var(--fg);
+  font-weight: 500;
+}
+
+/* The events that lead here. */
+.board-triggers {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 5px;
+  min-height: 74px;
+  margin-top: 12px;
+}
+
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  height: 32px;
+  padding-inline: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--bg-surface);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.trigger svg {
+  color: var(--fg-muted);
+}
+
+.trigger:hover {
+  border-color: var(--fg-muted);
+}
+
+.trigger:active {
+  background: var(--bg-active);
+}
+
+.board-hint {
+  padding: 6px 4px;
+  color: var(--fg-muted);
+  font-size: 14px;
+}
+
+.board-slot {
+  height: 162px;
+  margin-top: 12px;
+}
+
+.card {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 13px;
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-float);
+  font-size: 14px;
+}
+
+.card-drag {
+  cursor: grab;
+  user-select: none;
+}
+
+.card-drag:active {
+  cursor: grabbing;
+}
+
+/* How to move it: keys while it has focus, words on a touch screen. */
+.card-hint {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 4px;
+  color: var(--fg-muted);
+  font-size: 13px;
+  white-space: nowrap;
+  opacity: 0;
+}
+
+.card:focus-visible .card-hint {
+  opacity: 1;
+}
+
+.card[data-held="true"] {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+
+@media (pointer: coarse) {
+  .card-hint {
+    position: static;
+    opacity: 1;
+  }
+}
+
+.board-here {
+  position: absolute;
+  z-index: 1;
+  inset: 3px;
+  border: 2px dashed var(--fg-muted);
+  border-radius: 12px;
+}
+
+.board-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 32px;
+  margin-top: 22px;
+}
+
+/* A rule reads as a sentence. */
+.rule {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 17px;
+}
+
+.choice {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.choice select {
+  height: 40px;
+  padding: 0 36px 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 11px;
+  appearance: none;
+  background: var(--bg-surface);
+  color: var(--fg);
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.choice select:hover {
+  border-color: var(--fg-muted);
+}
+
+.choice svg {
+  position: absolute;
+  right: 12px;
+  pointer-events: none;
+}
+
+@media (max-width: 980px) {
+  .board {
+    grid-template-columns: minmax(0, 1fr);
+    border-bottom: 0;
+  }
+
+  .board-column {
+    display: grid;
+    grid-template-columns: 8.5em minmax(0, 1fr);
+    align-items: center;
+    gap: 0 12px;
+    padding: 9px 0;
+    border-left: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .board-triggers {
+    display: flex;
+    flex-wrap: wrap;
+    min-height: 34px;
+    margin: 0;
+  }
+
+  .board-slot {
+    grid-column: 2;
+    height: auto;
+    margin: 0;
+  }
+
+  .board-slot:not(:empty) {
+    padding-block: 10px 6px;
+  }
+
+  .choice,
+  .choice select {
+    max-width: 100%;
+  }
+}
