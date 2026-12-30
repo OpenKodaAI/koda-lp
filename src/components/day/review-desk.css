@@ -267,10 +267,16 @@
   opacity: 1;
 }
 
+/* Without a pointer there is nothing to hover: tap the line itself. */
 @media (hover: none) {
   .desk-add {
-    opacity: 0.35;
+    pointer-events: none;
   }
+}
+
+.desk-hint {
+  margin-left: auto;
+  font-size: 13px;
 }
 
 .desk-note {

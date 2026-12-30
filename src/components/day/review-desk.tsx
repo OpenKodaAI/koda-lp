@@ -206,6 +206,7 @@ export function ReviewDesk({
             {file.path.slice(0, file.path.lastIndexOf("/") + 1)}
             <b>{file.path.slice(file.path.lastIndexOf("/") + 1)}</b>
           </code>
+          <span className="desk-hint max-sm:hidden">Pick a line to leave a note</span>
         </p>
         <div className="desk-code" tabIndex={0} role="group" aria-label={`Diff of ${file.path}`}>
           {file.hunks.map((hunk) => (
@@ -217,7 +218,11 @@ export function ReviewDesk({
                 const here = line.new === null ? [] : notes.filter((n) => n.path === file.path && n.line === line.new);
                 return (
                   <Fragment key={i}>
-                    <div className={cn("desk-line", swapped && "desk-line-new")} data-kind={line.kind}>
+                    <div
+                      className={cn("desk-line", swapped && "desk-line-new")}
+                      data-kind={line.kind}
+                      onClick={() => line.new !== null && window.matchMedia("(hover: none)").matches && setWriting(line.new)}
+                    >
                       <span className="desk-number">{line.old}</span>
                       <span className="desk-number">{line.new}</span>
                       {line.new !== null ? (
