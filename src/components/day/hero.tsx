@@ -1,0 +1,33 @@
+import { ArrowRight, Terminal } from "lucide-react";
+import { LIVE_URL } from "@/koda/site";
+
+export function Hero() {
+  return (
+    <section id="top" className="hero relative px-[clamp(20px,6vw,88px)]">
+      <h1 className="max-w-[13.5em] text-[clamp(40px,6.3vw,92px)] font-semibold leading-[0.98] tracking-[-0.045em]">
+        One calm window for a whole team of agents
+      </h1>
+      <p className="mt-6 max-w-[34em] text-[clamp(17px,1.4vw,20px)] leading-normal text-fg-secondary">
+        Koda is an open source desktop app where every AI agent has a name, a face, a job and a cost
+        you can see. Talk to them, hand them work and review what they did.
+      </p>
+      <div className="mt-8 flex flex-wrap items-center gap-3">
+        <a href={LIVE_URL} target="_blank" rel="noopener" className="btn btn-primary">
+          Try it in your browser
+          <ArrowRight className="size-4" aria-hidden />
+        </a>
+        <a href="#run" className="btn btn-quiet">
+          <Terminal className="size-4" aria-hidden />
+          Run it from source
+        </a>
+      </div>
+      <p className="mt-5 max-w-[36em] text-sm text-fg-muted">
+        Early days: every screen works on sample data, and the engine behind real agents is being
+        built.{" "}
+        <a href="#status" className="link">
+          See what works today
+        </a>
+      </p>
+    </section>
+  );
+}

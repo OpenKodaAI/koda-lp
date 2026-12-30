@@ -1,28 +1,52 @@
 import type { NextConfig } from "next";
 
+/** Pages of the previous documentation that have a counterpart; everything else goes to /docs. */
+const moved: Record<string, string> = {
+  "getting-started/introduction": "start/what-is-koda",
+  "getting-started/install": "start/run",
+  "getting-started/quickstart": "start/tour",
+  "concepts/architecture": "inside/architecture",
+  "concepts/platform-capabilities": "start/status",
+  "concepts/runtime": "inside/runs",
+  "concepts/memory": "team/memory-knowledge",
+  "skills/:page": "team/skills",
+  "deployment/local": "start/run",
+  "integrations/providers": "connect/providers",
+  "operations/security": "safety/permissions",
+  "operations/troubleshooting": "start/run",
+  "contributing/development-setup": "contribute/setup",
+  "contributing/submitting-changes": "contribute/setup",
+};
+
+const oldSections = "concepts|deployment|integrations|api-reference|operations|governance";
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-
-  // Production hardening
   poweredByHeader: false,
-  compress: true,
-  productionBrowserSourceMaps: false,
 
-  // Image optimization — modern formats only, long cache
-  images: {
-    formats: ["image/avif", "image/webp"],
-    minimumCacheTTL: 60 * 60 * 24 * 365, // 1 year
+  async redirects() {
+    return [
+      ...Object.entries(moved).map(([from, to]) => ({
+        source: `/docs/${from}`,
+        destination: `/docs/${to}`,
+        permanent: true,
+      })),
+      { source: `/docs/:section(${oldSections})/:page*`, destination: "/docs", permanent: true },
+    ];
   },
 
-  // Response headers — security + aggressive caching for static assets
   async headers() {
     return [
+      // The embedded app's assets carry a hash in their name. Screenshots do not, so they revalidate.
       {
-        source: "/:all*(svg|jpg|jpeg|png|webp|avif|ico|woff|woff2)",
-        headers: [
-          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
-        ],
+        source: "/live/assets/:file*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
+      {
+        source: "/screens/:file*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
+      },
+      { source: "/live/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex" }] },
       {
         source: "/(.*)",
         headers: [

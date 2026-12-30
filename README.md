@@ -1,43 +1,61 @@
-# Koda
+# koda-lp
 
-> Run AI agents like production software.
-
-Koda is the open-source harness for multi-agent, multi-provider systems.
-A control plane you actually use, durable state by default, and every
-runtime action inspectable from day one.
-
-## Install
-
-```bash
-npx @openkodaai/koda@latest install
-```
-
-Providers, agents, secrets, and access live in the dashboard — no
-hand-maintained per-agent env files. The current app verifies managed
-providers including Anthropic, OpenAI, Google, Ollama, ElevenLabs,
-Perplexity, Mistral, Qwen, Kimi, Groq, DeepSeek, and xAI.
-
-## What's inside
-
-- Multi-agent orchestration with isolated runtime state
-- Retrieval, episodic memory, and evidence sourcing
-- Skills — stored expert prompts exposed as agent abilities
-- Durable artifacts on Postgres + S3-compatible storage
-- Maintained control-plane OpenAPI and operator dashboards
-
-## About this repository
-
-`koda-lp` is the public landing page and documentation surface for
-Koda. Built with Next.js, React, and Tailwind CSS.
+The website and documentation of [Koda](https://github.com/ryan-mf-eloy/koda), an open source desktop
+app where AI agents are teammates.
 
 ```bash
 pnpm install
+```
+
+```bash
 pnpm dev
 ```
 
-The Koda runtime itself lives at
-[`OpenKodaAI/koda`](https://github.com/OpenKodaAI/koda).
+## What is here
 
----
+| Path                      | Holds                                                                        |
+| ------------------------- | ---------------------------------------------------------------------------- |
+| `content/docs/`           | The documentation, one MDX file per page                                     |
+| `src/lib/docs/nav.ts`     | The order of the docs and which agent hosts each section                     |
+| `src/components/day/`     | The landing page: one working day, section by section                         |
+| `src/components/docs/`    | The docs shell and the components available in MDX                           |
+| `src/koda/mascots/`       | Koda's mascot engine, copied from the app                                    |
+| `public/live/`            | Koda's browser build, embedded as the live app. Generated, do not edit       |
+| `public/screens/`         | Screenshots taken from that build, in both themes. Generated                 |
+| `DESIGN.md`               | The idea behind the site and the rules that keep it coherent                 |
 
-Maintained by [OpenKodaAI](https://github.com/OpenKodaAI).
+## When Koda changes
+
+Point the scripts at a Koda checkout with its dependencies installed:
+
+```bash
+node scripts/sync-koda.mjs ../koda
+```
+
+This rebuilds the live app and records the commit the docs name in their status bar. Then retake the
+screenshots (needs Playwright):
+
+```bash
+node scripts/capture-screens.mjs
+```
+
+Finally, update the pages in `content/docs` that the change touches. Each page names its source document
+in the Koda repository, and its `today:` block says where the feature stands in each build. Keep both
+true.
+
+## Write a page
+
+1. Create `content/docs/<section>/<page>.mdx` with `title` and `summary`. The summary is what the
+   section's host says at the top, so write it to be spoken: two sentences, no jargon.
+2. Add it to `src/lib/docs/nav.ts`. The sidebar, search, sitemap and previous/next links follow.
+3. Available in MDX: `<Shot name alt>`, `<Keys of="mod K" />`, `<Note title>`, `<State kind hue>`,
+   `<MoodBoard />`, `<ProcessMap />`.
+
+```bash
+pnpm lint && pnpm build
+```
+
+## Licence of what is copied
+
+The mascot engine, the design tokens, the screenshots and the live app come from Koda, which is MIT
+licensed.

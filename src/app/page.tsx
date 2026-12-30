@@ -1,23 +1,50 @@
-import { Hero } from "@/components/hero";
-import { FeatureGrid } from "@/components/feature-grid";
-import { SectionDivider } from "@/components/section-divider";
-import { OpenFoundations } from "@/components/open-foundations";
-import { WhyKoda } from "@/components/why-koda";
-import { CtaFinal } from "@/components/cta-final";
-import { Footer } from "@/components/footer";
+import { ChatSection } from "@/components/day/chat-section";
+import { CodeSection } from "@/components/day/code-section";
+import { CostSection } from "@/components/day/cost-section";
+import { DayBar } from "@/components/day/day-bar";
+import { DayTracker } from "@/components/day/day-tracker";
+import { Hero } from "@/components/day/hero";
+import { HireSection } from "@/components/day/hire-section";
+import { HomeSection } from "@/components/day/home-section";
+import { Ledge } from "@/components/day/ledge";
+import { LiveSection } from "@/components/day/live-section";
+import { NightSection } from "@/components/day/night-section";
+import { RunSection } from "@/components/day/run-section";
+import { StatusSection } from "@/components/day/status-section";
+import { TasksSection } from "@/components/day/tasks-section";
+import { WindowLight } from "@/components/day/window-light";
+import { TitleBar } from "@/components/window/title-bar";
+import "@/components/day/day.css";
 
 export default function HomePage() {
   return (
     <>
+      <div data-chrome data-theme="light">
+        <TitleBar current="home" />
+        <div className="window-frame" />
+        <Ledge />
+        <DayBar />
+      </div>
       <main>
-        <Hero />
-        <FeatureGrid />
-        <OpenFoundations />
-        <SectionDivider />
-        <WhyKoda />
-        <CtaFinal />
+        <div data-day data-theme="light" className="day">
+          <WindowLight />
+          <Hero />
+          <HomeSection />
+          <ChatSection />
+          <HireSection />
+          <TasksSection />
+          <CodeSection />
+          <div className="dusk" aria-hidden />
+        </div>
+        <div data-night data-theme="dark" className="night">
+          <NightSection />
+          <CostSection />
+          <LiveSection />
+          <StatusSection />
+          <RunSection />
+        </div>
       </main>
-      <Footer />
+      <DayTracker />
     </>
   );
 }
