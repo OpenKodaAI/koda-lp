@@ -255,6 +255,10 @@
     margin-top: 32px;
   }
 
+  .corridor-says {
+    min-height: 82px;
+  }
+
   .corridor-walker > svg {
     --km-size: 70px !important;
   }

@@ -916,8 +916,9 @@ html:not([data-js]) .maker > :last-child {
   letter-spacing: -0.06em;
 }
 
+/* Room for the longest thing said at night, so the moon never moves the page. */
 .night-job {
-  min-height: 190px;
+  min-height: 270px;
   max-width: 42em;
 }
 
@@ -1026,7 +1027,7 @@ html:not([data-js]) .maker > :last-child {
   }
   .night-job {
     order: 1;
-    min-height: 260px;
+    min-height: 400px;
   }
   .night-line {
     height: 124px;
@@ -1048,7 +1049,7 @@ html:not([data-js]) .maker > :last-child {
   grid-template-columns: repeat(var(--count), minmax(0, 1fr));
   align-items: end;
   max-width: calc(var(--count) * 175px);
-  min-height: 460px;
+  min-height: 486px;
   gap: clamp(6px, 2vw, 28px);
 }
 
@@ -1190,7 +1191,7 @@ html:not([data-js]) .maker > :last-child {
     margin-bottom: -6px;
   }
   .perches {
-    min-height: 320px;
+    min-height: 336px;
   }
   .perch {
     --tall: 200px;

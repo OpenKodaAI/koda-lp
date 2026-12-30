@@ -190,6 +190,10 @@
   .other {
     display: none;
   }
+
+  .feed {
+    min-height: 196px;
+  }
 }
 
 .board-foot {

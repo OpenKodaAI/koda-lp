@@ -282,6 +282,10 @@
 }
 
 @media (max-width: 860px) {
+  .keep-foot p {
+    min-height: 7.6em;
+  }
+
   .room-home {
     height: 230px;
   }

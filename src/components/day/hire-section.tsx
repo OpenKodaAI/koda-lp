@@ -14,6 +14,7 @@ import type { MascotSpec } from "@/koda/mascots/types";
 import { models, nearestEffort, type Effort, type Model } from "@/koda/models";
 import { cn } from "@/lib/cn";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
+import { useWide } from "@/lib/use-wide";
 import { focusLater } from "@/lib/focus-later";
 import { Section } from "./section";
 import { Show, type Act } from "./show";
@@ -93,6 +94,7 @@ export function HireSection() {
   useEffect(() => () => clearTimeout(pondered.current), []);
   const [reaction, setReaction] = useState<MascotReaction>();
   const teammate = useTeammate();
+  const wide = useWide();
   const ref = useRef<HTMLDivElement>(null);
   const near = useInView(ref, { once: true, margin: "600px" });
 
@@ -146,6 +148,7 @@ export function HireSection() {
 
   /** Pixel makes someone, and stops where the hiring starts. */
   const script = async (act: Act) => {
+    if (teammate && !wide) return;
     if (teammate) {
       // You already have someone: only turn the pages.
       for (const t of ["Brain", "Abilities", "Look"]) {
@@ -161,6 +164,12 @@ export function HireSection() {
     await act.press('label[title="Top hat"]');
     act.say("Obviously");
     await act.wait(1100);
+    if (!wide) {
+      // On a phone the three pages have different heights, and turning them would move the screen.
+      await act.press('label[title="Glasses"]');
+      await act.wait(900);
+      return;
+    }
     await act.press("#maker-tab-Brain");
     await act.wait(500);
     await act.press('[data-model="mistral-large-4"]');

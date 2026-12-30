@@ -163,7 +163,7 @@ export function CostSection() {
     >
       <Show who="echo" doing="doing the sums" script={script} className="mt-14">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <p className="text-[clamp(28px,3.2vw,44px)] font-semibold leading-none tracking-[-0.03em]">
+        <p className="max-sm:min-h-[82px] text-[clamp(28px,3.2vw,44px)] font-semibold leading-none tracking-[-0.03em]">
           <span className="tabular">{usd(stopped ? limit : TOTAL)}</span>{" "}
           <span className="text-[17px] font-normal tracking-normal text-fg-muted">{stopped ? `spent by day ${lastDay}, then nothing more` : "in 30 days, sample workspace"}</span>
         </p>
@@ -194,7 +194,7 @@ export function CostSection() {
             </li>
           ))}
         </ol>
-        <figcaption className="mt-6 min-h-[3.2em] text-[17px] text-fg-secondary" aria-live="polite">
+        <figcaption className="mt-6 min-h-[3.2em] max-sm:min-h-[7.6em] text-[17px] text-fg-secondary" aria-live="polite">
           {stopped ? `At this pace the money is gone on day ${lastDay}. Runs wait, nothing is lost, and ${usd(TOTAL - limit, 0)} stays in your account until you say otherwise.` : view.finding}
         </figcaption>
       </figure>
