@@ -2,19 +2,21 @@
 
 import { memo, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { AnimatePresence, motion, useInView } from "framer-motion";
-import { Check, Dices, UserPlus } from "lucide-react";
+import { BookOpen, Check, Dices, Plus, UserPlus } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
-import { EffortPill, EffortSlider, effortNotes, type Effort } from "@/components/effort/effort-slider";
+import { EffortPill, EffortRange, EffortSlider, effortNotes } from "@/components/effort/effort-slider";
 import type { Brand } from "@/koda/brands";
 import { mascotAccessories } from "@/koda/mascots/catalog";
 import { mascotHueColor, mascotHues, mascotPalette } from "@/koda/mascots/color";
 import { Mascot, type MascotReaction } from "@/koda/mascots/Mascot";
 import { mascotShapes } from "@/koda/mascots/shapes";
 import type { MascotSpec } from "@/koda/mascots/types";
+import { models, nearestEffort, type Effort, type Model } from "@/koda/models";
 import { cn } from "@/lib/cn";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
-import { Section } from "./section";
 import { focusLater } from "@/lib/focus-later";
+import { Section } from "./section";
+import { Show, type Act } from "./show";
 import { setTeammate, useTeammate, type Teammate } from "./store";
 
 const names = ["Pip", "Moss", "Otto", "Lumen", "Biscuit", "Tofu", "Wren", "Miso", "Clover", "Figo", "Zuca", "Bento"];
@@ -23,16 +25,19 @@ const labels: Record<string, string> = { none: "Nothing", tophat: "Top hat", bow
 const label = (id: string) => labels[id] ?? id[0]!.toUpperCase() + id.slice(1);
 const pick = <T,>(list: readonly T[]) => list[Math.floor(Math.random() * list.length)]!;
 
-/** Models of the app's sample catalogue, with the effort levels each one offers there. */
-const models: { id: string; name: string; from: string; brand: Brand; efforts: Effort[] }[] = [
-  { id: "claude", name: "Claude Sonnet 5.5", from: "Anthropic", brand: "claude", efforts: ["off", "low", "medium", "high", "max"] },
-  { id: "gpt", name: "GPT-6 Astra", from: "OpenAI", brand: "openai", efforts: ["off", "low", "medium", "high"] },
-  { id: "gemini", name: "Gemini 3.5 Pro", from: "Google", brand: "gemini", efforts: ["low", "high"] },
-  { id: "grok", name: "Grok 4.7", from: "xAI", brand: "grok", efforts: ["low", "high"] },
-  { id: "mistral", name: "Mistral Large 3", from: "Mistral", brand: "mistral", efforts: ["low", "medium", "high"] },
-  { id: "deepseek", name: "DeepSeek V4", from: "DeepSeek", brand: "deepseek", efforts: ["off", "high"] },
-  { id: "qwen", name: "Qwen3 Coder 32B", from: "On your computer, through Ollama", brand: "qwen", efforts: [] },
-];
+/** What happens before an answer, level by level, in the app's own terms. */
+const paths: Record<Effort, string[]> = {
+  none: ["Answer"],
+  minimal: ["Glance", "Answer"],
+  low: ["Think", "Answer"],
+  medium: ["Think", "Plan", "Answer"],
+  high: ["Think", "Plan", "Answer", "Check"],
+  xhigh: ["Think", "Plan", "Answer", "Check", "Recheck"],
+  max: ["Think", "Explore", "Compare", "Plan", "Answer", "Check", "Recheck"],
+};
+
+/** Skills of the sample workspace. */
+const skills = ["Release notes", "Code review checklist", "Bug triage", "Competitor brief", "Launch checklist", "Weekly summary"];
 
 const tools: { brand: Brand; name: string }[] = [
   { brand: "slack", name: "Slack" },
@@ -79,8 +84,13 @@ export function HireSection() {
   const [role, setRole] = useState("Release manager");
   const [spec, setSpec] = useState<MascotSpec>({ seed: "pip", shape: "cloud", hue: "honey", accessory: "cap" });
   const [model, setModel] = useState(models[0]!);
-  const [effort, setEffort] = useState<Effort>("medium");
+  const [effort, setEffort] = useState<Effort>(models[0]!.start ?? "medium");
   const [access, setAccess] = useState<Record<string, Access>>({ Slack: "Read" });
+  const [learned, setLearned] = useState<string[]>(["Release notes"]);
+  // After a change of effort it thinks for as long as the new level takes.
+  const [pondering, setPondering] = useState(false);
+  const pondered = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(pondered.current), []);
   const [reaction, setReaction] = useState<MascotReaction>();
   const teammate = useTeammate();
   const ref = useRef<HTMLDivElement>(null);
@@ -94,9 +104,11 @@ export function HireSection() {
     setName(teammate.name);
     setRole(teammate.role);
     setSpec(teammate.spec);
-    setModel(models.find((m) => m.id === teammate.model) ?? models[0]!);
-    if (teammate.effort) setEffort(teammate.effort);
+    const chosen = models.find((m) => m.id === teammate.model) ?? models[0]!;
+    setModel(chosen);
+    if (teammate.effort) setEffort(nearestEffort(teammate.effort, chosen.efforts));
     if (teammate.access) setAccess(teammate.access as Record<string, Access>);
+    if (teammate.skills) setLearned(teammate.skills);
   }, [teammate]);
 
   const known = name.trim();
@@ -104,7 +116,7 @@ export function HireSection() {
     known ? `Hi, I'm ${known}. Tell me what you need and I'll take it from there.` : "Hi! Give me a name and tell me what you need.",
   );
   const connected = tools.filter((tool) => (access[tool.name] ?? "Off") !== "Off");
-  const draft: Teammate = { name: known || "Pip", role: role.trim(), spec, model: model.id, effort, access };
+  const draft: Teammate = { name: known || "Pip", role: role.trim(), spec, model: model.id, effort, access, skills: learned };
   const joined = teammate !== null && JSON.stringify({ ...teammate, spec: { ...teammate.spec } }) === JSON.stringify(draft);
 
   const react = (kind: MascotReaction["kind"]) => setReaction((r) => ({ kind, key: Number(r?.key ?? 0) + 1 }));
@@ -112,12 +124,74 @@ export function HireSection() {
     setSpec((s) => ({ ...s, ...part }));
     react("curious");
   };
-  const chooseModel = (next: (typeof models)[number]) => {
+  const ponder = (level: Effort) => {
+    clearTimeout(pondered.current);
+    setPondering(true);
+    pondered.current = setTimeout(() => setPondering(false), 300 + paths[level].length * 420);
+  };
+  const chooseEffort = (next: Effort) => {
+    setEffort(next);
+    ponder(next);
+  };
+  const chooseModel = (next: Model) => {
     setModel(next);
-    // The nearest level the new model has, as Koda rounds it.
-    if (next.efforts.length && !next.efforts.includes(effort)) setEffort(next.efforts.at(-1)!);
+    // Koda keeps your level when the new model has it, and rounds to the nearest when it does not.
+    setEffort((level) => nearestEffort(level, next.efforts));
     react("nod");
   };
+  const teach = (skill: string) => {
+    setLearned((list) => (list.includes(skill) ? list.filter((s) => s !== skill) : [...list, skill]));
+    react(learned.includes(skill) ? "curious" : "happy");
+  };
+
+  /** Pixel makes someone, and stops where the hiring starts. */
+  const script = async (act: Act) => {
+    if (teammate) {
+      // You already have someone: only turn the pages.
+      for (const t of ["Brain", "Abilities", "Look"]) {
+        await act.press(`#maker-tab-${t}`);
+        await act.wait(1600);
+      }
+      return;
+    }
+    await act.press('label[title="Star"]');
+    await act.wait(350);
+    await act.press('label[title="Mint"]');
+    await act.wait(350);
+    await act.press('label[title="Top hat"]');
+    act.say("Obviously");
+    await act.wait(1100);
+    await act.press("#maker-tab-Brain");
+    await act.wait(500);
+    await act.press('[data-model="mistral-large-4"]');
+    act.say("This one has three levels");
+    await act.wait(1700);
+    await act.press('[data-model="claude-sonnet-5-6"]');
+    act.say("This one has five");
+    await act.wait(1300);
+    for (const level of ["high", "xhigh", "max"] as const) {
+      chooseEffort(level);
+      await act.wait(260);
+      await act.point(".effort-thumb");
+      await act.wait(200);
+    }
+    act.say("Give it a moment");
+    await act.wait(3000);
+    chooseEffort("medium");
+    await act.wait(260);
+    await act.point(".effort-thumb");
+    await act.wait(500);
+    await act.press("#maker-tab-Abilities");
+    await act.wait(300);
+    await act.press('[data-skill="Launch checklist"]');
+    await act.wait(300);
+    await act.press('[data-skill="Weekly summary"]');
+    await act.wait(700);
+    await act.point("[data-join]");
+    act.say("The hiring is yours");
+    await act.wait(2600);
+  };
+
   const surprise = () => {
     const next = pick(names.filter((n) => n !== name));
     setName(next);
@@ -152,18 +226,19 @@ export function HireSection() {
       title="Make a teammate"
       intro={
         <p>
-          A look, a brain and a few abilities. In the app it takes about two minutes. Make one here and
-          it stays with the team for the rest of the page.
+          A look, a brain and a few abilities: about two minutes in the app. Make one here and it stays
+          with the team for the rest of the page.
         </p>
       }
     >
+      <Show who="pixel" doing="making someone" script={script}>
       <div ref={ref} className="maker">
         <div className="maker-stage" style={{ "--halo": mascotHueColor(spec.hue, { l: 0.8, c: 0.12, alpha: 0.5 }) } as CSSProperties}>
           <p className="maker-says">
             <span className="sr-only">{known ? `Hi, I'm ${known}.` : ""}</span>
             <span aria-hidden>{greeting.shown || " "}</span>
           </p>
-          <Mascot spec={spec} mood={joined ? "success" : greeting.typing ? "speaking" : "idle"} size={280} reaction={reaction} className="maker-koda" />
+          <Mascot spec={spec} mood={pondering ? "thinking" : joined ? "success" : greeting.typing ? "speaking" : "idle"} size={280} reaction={reaction} className="maker-koda" />
           <label className="sr-only" htmlFor="maker-name">
             Name
           </label>
@@ -175,7 +250,7 @@ export function HireSection() {
           <p className="maker-facts">
             <BrandLogo brand={model.brand} />
             {model.name}
-            {model.efforts.length ? <EffortPill effort={effort} /> : null}
+            {model.efforts.length ? <EffortPill effort={effort} levels={model.efforts} /> : null}
             <span className="maker-tools">
               <AnimatePresence initial={false}>
                 {connected.map((tool) => (
@@ -191,6 +266,12 @@ export function HireSection() {
                   </motion.span>
                 ))}
               </AnimatePresence>
+              {learned.length ? (
+                <span className="maker-learned" title={learned.join(", ")}>
+                  <BookOpen className="size-4" strokeWidth={1.75} aria-hidden />
+                  {learned.length} {learned.length === 1 ? "skill" : "skills"}
+                </span>
+              ) : null}
             </span>
           </p>
         </div>
@@ -261,13 +342,14 @@ export function HireSection() {
                   <legend>Model, from the providers you connect</legend>
                   <div className="maker-models">
                     {models.map((m) => (
-                      <label key={m.id} className="maker-model">
+                      <label key={m.id} className="maker-model" data-model={m.id}>
                         <input type="radio" name="model" checked={m.id === model.id} onChange={() => chooseModel(m)} />
                         <BrandLogo brand={m.brand} size={22} />
                         <span>
                           <b>{m.name}</b>
                           <small>{m.from}</small>
                         </span>
+                        <EffortRange levels={m.efforts} value={m.id === model.id ? effort : undefined} />
                       </label>
                     ))}
                   </div>
@@ -277,8 +359,15 @@ export function HireSection() {
                     <label htmlFor="maker-effort" className="maker-legend">
                       How hard it thinks
                     </label>
-                    <EffortSlider id="maker-effort" levels={model.efforts} value={effort} onChange={(next) => { setEffort(next); react(next === "max" ? "happy" : "nod"); }} />
-                    <p className="mt-3 min-h-[3em] text-[15px] text-fg-secondary">{effortNotes[effort]}</p>
+                    <EffortSlider id="maker-effort" levels={model.efforts} value={effort} start={model.start} onChange={chooseEffort} />
+                    <ol key={effort} className="think" aria-label="What happens before the answer" style={{ "--steps": paths[effort].length } as CSSProperties}>
+                      {paths[effort].map((step, i) => (
+                        <li key={step} style={{ "--i": i } as CSSProperties} data-answer={step === "Answer" || undefined}>
+                          {step}
+                        </li>
+                      ))}
+                    </ol>
+                    <p className="min-h-[3em] text-[15px] text-fg-secondary">{effortNotes[effort]}</p>
                   </div>
                 ) : (
                   <p className="text-[15px] text-fg-secondary">
@@ -290,6 +379,21 @@ export function HireSection() {
             ) : null}
 
             {tab === "Abilities" ? (
+              <>
+              <fieldset>
+                <legend>Skills it already knows on day one</legend>
+                <div className="maker-skills">
+                  {skills.map((skill) => {
+                    const on = learned.includes(skill);
+                    return (
+                      <button key={skill} type="button" className="skill" data-skill={skill} aria-pressed={on} onClick={() => teach(skill)}>
+                        {on ? <Check className="size-3.5" strokeWidth={2.5} aria-hidden /> : <Plus className="size-3.5" aria-hidden />}
+                        {skill}
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
               <fieldset>
                 <legend>What it may touch in the services you connect</legend>
                 <ul className="maker-access">
@@ -321,11 +425,8 @@ export function HireSection() {
                     );
                   })}
                 </ul>
-                <p className="mt-4 text-[15px] text-fg-secondary">
-                  Skills and knowledge go here too: the way you write release notes, the brand guide, a folder
-                  of docs.
-                </p>
               </fieldset>
+              </>
             ) : null}
           </div>
 
@@ -349,6 +450,7 @@ export function HireSection() {
           </p>
         </div>
       </div>
+      </Show>
     </Section>
   );
 }

@@ -1,6 +1,6 @@
 ---
 title: The interface
-summary: The interface is a React app in layers that only import downwards. Every screen gets its data from one door, which is how the same code runs on sample data and on the real Core.
+summary: The interface is a React app in layers that only import downwards. Every screen gets its data from one door, which is how the same code runs in a browser and on the desktop.
 live: /_ds
 source: docs/architecture.md
 ---
@@ -29,8 +29,7 @@ A screen asks `services` for what it needs and never knows where it comes from:
 
 - In the **browser build**, a mock Core answers from typed fixtures. It implements the same contract as
   the real one.
-- In the **desktop build**, the real Core answers. What it does not serve yet is reported as unavailable,
-  and the screen says *Coming soon*. Fixtures are not part of that build's answers.
+- In the **desktop build**, the Core answers. Fixtures are not part of that build.
 
 The same contract tests run against both, so they cannot drift apart quietly.
 

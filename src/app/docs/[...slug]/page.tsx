@@ -51,31 +51,11 @@ export default async function DocPage({ params }: Props) {
               {meta.summary}
             </p>
           </div>
-          {meta.today || meta.live ? (
-            <div className="doc-today">
-              {meta.today ? (
-                <dl>
-                  {meta.today.browser ? (
-                    <div>
-                      <dt>In the browser</dt>
-                      <dd>{meta.today.browser}</dd>
-                    </div>
-                  ) : null}
-                  {meta.today.desktop ? (
-                    <div>
-                      <dt>On the desktop</dt>
-                      <dd>{meta.today.desktop}</dd>
-                    </div>
-                  ) : null}
-                </dl>
-              ) : null}
-              {meta.live ? (
-                <a className="btn btn-sm btn-quiet" href={liveHref(meta.live)} target="_blank" rel="noopener">
-                  Open the screen
-                  <ArrowUpRight className="size-4" aria-hidden />
-                </a>
-              ) : null}
-            </div>
+          {meta.live ? (
+            <a className="btn btn-sm btn-quiet mt-5" href={liveHref(meta.live)} target="_blank" rel="noopener">
+              Open the screen
+              <ArrowUpRight className="size-4" aria-hidden />
+            </a>
           ) : null}
         </header>
 

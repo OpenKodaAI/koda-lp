@@ -22,10 +22,10 @@ export function Hero() {
         </a>
       </div>
       <p className="mt-[clamp(12px,2.2svh,20px)] max-w-[36em] text-sm text-fg-muted">
-        Early days: every screen works on sample data, and the engine behind real agents is being
-        built.{" "}
-        <a href="#status" className="link">
-          See what works today
+        Free and open source, for macOS and Windows. Bring your own keys, or run a model on your own
+        computer.{" "}
+        <a href="#keep" className="link">
+          Everything stays with you
         </a>
       </p>
     </section>

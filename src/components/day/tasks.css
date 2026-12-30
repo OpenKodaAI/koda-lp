@@ -59,6 +59,22 @@
   white-space: nowrap;
 }
 
+.trigger[data-lit] {
+  border-color: var(--warning);
+  background: color-mix(in oklab, var(--warning) 14%, var(--bg-surface));
+  scale: 1.07;
+}
+
+.trigger {
+  transition:
+    scale 200ms var(--ease-spring),
+    background-color 200ms var(--ease-out);
+}
+
+.trigger[data-lit] svg {
+  color: var(--warning);
+}
+
 .trigger svg {
   color: var(--fg-muted);
 }
@@ -135,6 +151,45 @@
   inset: 3px;
   border: 2px dashed var(--fg-muted);
   border-radius: 12px;
+}
+
+/* The rest of the board, kept quiet. */
+.other {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 9px 10px;
+  border-radius: 11px;
+  background: var(--bg-active);
+  color: var(--fg-secondary);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.other svg {
+  flex: none;
+}
+
+.feed {
+  min-height: 112px;
+  font-size: 15px;
+}
+
+.feed li {
+  min-height: 28px;
+}
+
+.feed time {
+  display: inline-block;
+  width: 3.4em;
+  color: var(--fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 860px) {
+  .other {
+    display: none;
+  }
 }
 
 .board-foot {

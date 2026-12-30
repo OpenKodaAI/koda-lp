@@ -1,8 +1,6 @@
 ---
 title: Runs and recovery
 summary: A run is one turn of work, from your message to a final state. Runs can wait, pause and survive a crash, and an action with outside effects is never repeated blindly.
-today:
-  desktop: Running on the engine, being hardened in M3
 source: docs/spec/logic/L06-sessions-runs.md
 ---
 
@@ -67,5 +65,4 @@ Text that was streaming is saved every half second, so a crash costs you at most
 ## Going back
 
 Because a session is a list of events, you can **rewind** to an earlier message, or **fork** a conversation
-and try another way without losing this one. A rewind keeps the changes made to files. The engine can restore
-the ones its file tools made, and the interface does not offer that yet.
+and try another way without losing this one. A rewind keeps the changes made to files.

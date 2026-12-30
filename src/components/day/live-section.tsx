@@ -1,30 +1,41 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { Maximize2, Play } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { useInView } from "framer-motion";
+import { Lightbulb, Maximize2, Play } from "lucide-react";
 import { Screen } from "@/components/screen";
 import { liveHref } from "@/koda/site";
 import { cn } from "@/lib/cn";
 import { focusLater } from "@/lib/focus-later";
 import { Section } from "./section";
 
+/** The screens, each with something worth doing there. */
 const screens = [
-  ["Home", "/home"],
-  ["Chat", "/chat/dm-rune"],
-  ["Agents", "/agents"],
-  ["Tasks", "/tasks"],
-  ["Automations", "/automations"],
-  ["Code", "/code/acme-web/pulls/412"],
-  ["Reports", "/reports"],
+  ["Home", "/home", "Open the EU promo banner task. Two versions are ready and it waits for your pick."],
+  ["Chat", "/chat/dm-rune", "Scroll up: every kind of answer is in here, from charts to checklists. Then type / in the box."],
+  ["Agents", "/agents", "Open Pixel and try on another hat. The change shows up everywhere."],
+  ["Tasks", "/tasks", "Drag a card to another column, then open Workflow to see the rules behind it."],
+  ["Automations", "/automations", "Open the morning digest and change the hour it runs."],
+  ["Code", "/code/acme-web/pulls/412", "Open Files changed, answer Juno’s comment, then ask for another review."],
+  ["Reports", "/reports", "Switch to Agents and find out who spends the most."],
 ] as const;
 
-/** Koda's own browser build, embedded. It loads only when someone starts it. */
+/** Koda's own browser build, embedded. On a computer it starts when you get to it; on a phone, when you ask. */
 export function LiveSection() {
   const [route, setRoute] = useState<string>("/home");
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [lang, setLang] = useState<"en" | "pt-BR">("en");
   const [running, setRunning] = useState(false);
   const view = useRef<HTMLDivElement>(null);
+  const here = useInView(view, { amount: 0.45 });
+  useEffect(() => {
+    if (!here || running) return;
+    const saving = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    if (saving || !window.matchMedia("(pointer: fine) and (min-width: 961px)").matches) return;
+    const timer = setTimeout(() => setRunning(true), 1400);
+    return () => clearTimeout(timer);
+  }, [here, running]);
+  const hint = screens.find(([, path]) => path === route)![2];
   const src = liveHref(route, theme, lang);
 
   return (
@@ -33,7 +44,7 @@ export function LiveSection() {
       title="Go on, touch everything"
       intro={
         <p>
-          This is the real interface running in your browser on sample data: 1 MB, no account, no
+          This is Koda itself, open in your browser with the sample team inside: 1 MB, no account, no
           requests to anyone. Approve things, drag cards, break the launch.
         </p>
       }
@@ -71,7 +82,7 @@ export function LiveSection() {
         </div>
         <div ref={view} className="live-view">
           {running ? (
-            <iframe key={src} src={src} title="Koda, running on sample data" />
+            <iframe key={src} src={src} title="Koda, with the sample team" />
           ) : (
             <button type="button" className="live-start" onClick={() => { setRunning(true); focusLater(view.current, "iframe"); }}>
               <Screen name="home" theme="dark" alt="Koda's Home late at night: the team on the left, tasks and Git on the right" />
@@ -83,6 +94,12 @@ export function LiveSection() {
           )}
         </div>
       </div>
+      <p key={route} className="live-hint">
+        <Lightbulb className="size-4 shrink-0 text-warning" strokeWidth={1.75} aria-hidden />
+        <span>
+          <b>Try this.</b> {hint}
+        </span>
+      </p>
       <p className="live-small">
         Koda is a desktop app and needs a wide window. On a phone, look around here and{" "}
         <a className="link" href={src} target="_blank" rel="noopener">

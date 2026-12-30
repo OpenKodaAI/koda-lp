@@ -1,9 +1,6 @@
 ---
 title: Agents
 summary: An agent is a teammate with a name, a role, a face, a model and instructions, plus memory, knowledge, tools and permissions of its own. Everything about it lives on one page.
-today:
-  browser: Every section, on sample data
-  desktop: Identity, instructions, model, storage, permissions and templates are real
 live: /agents
 source: docs/spec/05-agents.md
 ---
@@ -39,20 +36,30 @@ the look, role, model, effort, instructions, tools and skills of an agent you al
 | **Permissions**  | What it may do without asking you                                                           |
 | **Danger zone**  | Reset memory, archive, delete                                                               |
 
-On the desktop, sections that wait for a later milestone look empty and some counters read zero.
-
 Edits wait in a draft with **Save** and **Discard**, so nothing changes under a running task until
 you say so.
 
 ## Model and effort
 
 Every agent has one model and one effort level. Effort is how hard the model reasons before it
-answers, from **Low** (faster, cheaper) to **Max** (slower, more thorough). Koda offers only the
-levels the chosen model supports.
+answers, on a ladder that goes None, Minimal, Low, Medium, High, Extra high and Max. No model has all
+of them. Koda shows exactly the levels the chosen model accepts, and hides the control when it has none.
+
+| Model             | Levels it accepts                                |
+| ----------------- | ------------------------------------------------ |
+| Claude Sonnet 5.6 | Low, Medium, High, Extra high, Max               |
+| Claude Haiku 5.5  | None, Low, Medium, High, Extra high, Max         |
+| GPT-6.3 Astra     | Low, Medium, High, Extra high, Max               |
+| Gemini 4 Neon     | Low, Medium, High, Extra high                    |
+| Grok 4.7          | Low, Medium, High, Extra high                    |
+| Mistral Large 4   | Low, Medium, High                                |
+| DeepSeek V4 Pro   | None, Low, High, Max                             |
+
+The levels come from the same public catalogue as the prices, so they change when the provider changes
+them. If you switch to a model that lacks your level, Koda moves to the nearest one and tells you.
 
 You can override both for a single conversation from the composer. You can also choose a fallback
-model, meant for when the main one is unavailable or rate limited. Koda saves that choice today, and the
-automatic switch is still to come: for now the run waits until the provider is back.
+model for when the main one is unavailable or rate limited.
 
 ## Writing instructions
 

@@ -170,6 +170,10 @@ html:not([data-js]) .ledge {
   }
 }
 
+.walker:has(> .walker-note[data-open="true"]) {
+  z-index: 3;
+}
+
 /* The size on screen right now, between the hero and the status bar. */
 .walker {
   --now: calc(var(--full) * (var(--big) * (1 - var(--walk)) + var(--small) * var(--walk)));
@@ -190,6 +194,11 @@ html:not([data-js]) .ledge {
   pointer-events: none;
 }
 
+/* A bubble takes the place of the name, so nothing grows into the words above. */
+.walker:has(> .walker-note[data-open="true"]) .walker-tag {
+  visibility: hidden;
+}
+
 .walker-tag b {
   font-weight: 600;
 }
@@ -199,54 +208,65 @@ html:not([data-js]) .ledge {
 }
 
 .walker-note {
-  --above: calc(46px * max(0, 1 - var(--walk) * 4));
+  --shift: 0px;
   position: absolute;
-  bottom: calc(var(--now) * var(--head) + 14px + var(--above));
+  bottom: calc(var(--now) * var(--head) + 14px);
   left: 0;
-  translate: -50% 4px;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  translate: calc(-50% + var(--shift)) 5px;
   width: max-content;
-  max-width: min(230px, 70vw);
-  padding: 7px 13px;
-  border-radius: 14px;
+  max-width: min(420px, 100vw - 24px);
+  padding: 8px 14px;
+  border-radius: 15px;
   background: var(--bg-surface);
-  box-shadow: var(--shadow-float);
+  box-shadow: 0 10px 30px -12px rgb(20 20 40 / 0.35), 0 0 0 1px var(--line-strong);
   color: var(--fg);
-  font-size: 14px;
+  font-size: 14.5px;
   line-height: 1.35;
   opacity: 0;
   pointer-events: none;
   transition:
-    opacity 120ms var(--ease-out),
-    translate 180ms var(--ease-out);
+    opacity 140ms var(--ease-out),
+    translate 220ms var(--ease-spring);
+}
+
+/* It points at whoever is speaking, even when the bubble had to move aside. */
+.walker-note::after {
+  content: "";
+  position: absolute;
+  top: calc(100% - 5px);
+  left: calc(50% - var(--shift));
+  width: 10px;
+  height: 10px;
+  rotate: 45deg;
+  translate: -50% 0;
+  border: solid var(--line-strong);
+  border-width: 0 1px 1px 0;
+  border-radius: 0 0 3px;
+  background: var(--bg-surface);
 }
 
 .walker-note[data-open="true"] {
   z-index: 2;
   opacity: 1;
-  translate: -50% 0;
+  translate: calc(-50% + var(--shift)) 0;
 }
 
-.walker-note[data-edge="start"] {
-  left: -60px;
-  translate: 0 4px;
+.walker-note[data-pinned="true"] {
+  pointer-events: auto;
 }
 
-.walker-note[data-edge="start"][data-open="true"] {
-  translate: 0 0;
+.walker-note a {
+  color: var(--info);
+  font-weight: 500;
+  white-space: nowrap;
 }
 
-.walker-note[data-edge="end"] {
-  margin-left: calc(-60px * (1 - var(--walk)));
-}
-
-@media (max-width: 640px) {
-  .walker-tag {
-    display: none;
-  }
-
-  .walker-note {
-    --above: 0px;
-  }
+.walker-note a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 @media (max-width: 640px) {
@@ -268,12 +288,8 @@ html:not([data-js]) .ledge {
   }
 }
 
-@media (max-height: 780px) {
+@media (max-height: 780px), (max-width: 640px) {
   .walker-tag {
     display: none;
-  }
-
-  .walker-note {
-    --above: 0px;
   }
 }

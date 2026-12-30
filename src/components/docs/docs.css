@@ -195,36 +195,6 @@
   }
 }
 
-.doc-today {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px 36px;
-  margin-top: 20px;
-}
-
-/* Where the feature stands in each build. */
-.doc-today:has(dl) {
-  padding-block: 14px;
-  border-block: 1px solid var(--line);
-}
-
-.doc-today dl {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 36px;
-  font-size: 14px;
-}
-
-.doc-today dl > div {
-  max-width: 17em;
-}
-
-.doc-today dt {
-  color: var(--fg-muted);
-}
-
 .doc-source {
   margin-top: 56px;
   color: var(--fg-muted);

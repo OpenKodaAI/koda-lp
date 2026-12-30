@@ -9,19 +9,10 @@ import * as runtime from "react/jsx-runtime";
 import remarkGfm from "remark-gfm";
 import { slugify } from "./slug";
 
-/** Where a feature stands in each build, shown under the title. */
-export interface Today {
-  /** The browser build, on sample data. */
-  browser?: string;
-  /** The desktop build, on the real Core. */
-  desktop?: string;
-}
-
 export interface DocMeta {
   title: string;
   /** The page in two sentences, said by the section's host. */
   summary: string;
-  today?: Today;
   /** Route of the screen in the embedded app. */
   live?: string;
   /** The document in the Koda repository this page is based on. */

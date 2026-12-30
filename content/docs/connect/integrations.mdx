@@ -1,9 +1,6 @@
 ---
 title: Integrations and MCP
 summary: Integrations let agents use the services you work in. Each one can hold several accounts, and you decide which agent may read, which may write and when to ask you first.
-today:
-  browser: Catalogue and connect flows, on sample data
-  desktop: Milestone 5
 live: /integrations
 source: docs/spec/09-integrations.md
 ---
@@ -17,7 +14,7 @@ The catalogue covers code (GitHub, GitLab), communication (Slack, Discord, Gmail
 ## Connect a service
 
 1. Find it and choose **Connect**.
-2. Read what Koda will be able to do, then sign in with the service or paste a key.
+2. Read what Koda may do there, then sign in with the service or paste a key.
 3. Choose which agents may use it.
 
 Nobody gets access by default. A new connection does nothing until you give it to an agent.
@@ -53,8 +50,8 @@ are stored in the vault.
 
 <Note title="An MCP server is a program you run">
 Its tools can do whatever that program can do, and its descriptions are read by a model. Install the
-ones you trust. The specification adds two safeguards for milestone 5: you approve a server before it
-starts for the first time, and you are asked again if its tools change afterwards.
+ones you trust. You approve a server before it starts for the first time, and Koda asks again if its
+tools change afterwards.
 </Note>
 
 ## Tools and the context

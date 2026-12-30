@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { Mascot, type MascotReaction } from "@/koda/mascots/Mascot";
 import { team, type TeamAgent } from "@/koda/team";
 import { cn } from "@/lib/cn";
@@ -8,6 +8,45 @@ import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { chapters } from "./schedule";
 import { moodOf, useChapter, useDay, useDeeds, useTeammate } from "./store";
 import "./ledge.css";
+
+/** What they say to each other while the hero is open. Once, then everyone gets on with it. */
+const chatter: [id: string, line: string][] = [
+  ["nova", "Morning, team. We launch on Friday"],
+  ["bolt", "Main is red again. The cart test"],
+  ["rune", "Not me. Probably"],
+  ["echo", "Nobody else launches on Friday. I checked"],
+  ["pixel", "I made four heroes. Four!"],
+  ["juno", "PR #412 needs a yes. Not from us"],
+];
+
+/** Where to find each of them on this page. */
+const places: Record<string, [href: string, label: string]> = {
+  nova: ["#home", "See the plan"],
+  rune: ["#code", "Read the code"],
+  echo: ["#chat", "Ask in the channel"],
+  juno: ["#home", "Answer Juno"],
+  pixel: ["#hire", "Make a teammate"],
+  bolt: ["#night", "See the night shift"],
+  sage: ["/docs", "Open the docs"],
+  yours: ["#hire", "Change the look"],
+};
+
+/** In the hero someone speaks every few seconds. Returns who, and what. */
+function useChatter(on: boolean): [id: string, line: string] | undefined {
+  const [turn, setTurn] = useState(-1);
+  useEffect(() => {
+    if (!on) {
+      setTurn(-1);
+      return;
+    }
+    const timers = chatter.flatMap((_, i) => [
+      setTimeout(() => setTurn(i), 1200 + i * 3300),
+      setTimeout(() => setTurn((now) => (now === i ? -1 : now)), 1200 + i * 3300 + 2700),
+    ]);
+    return () => timers.forEach(clearTimeout);
+  }, [on]);
+  return chatter[turn];
+}
 
 /**
  * The team stands on the status bar. In the hero they are large and fill the window; as the page
@@ -18,6 +57,11 @@ export function Ledge() {
   const teammate = useTeammate();
   const awake = useMorning();
   const deeds = useDeeds();
+  const reduced = useReducedMotion();
+  const talking = useChatter(!reduced && awake === Infinity && chapter.id === "top" && !deeds.merged);
+  /** Their line, once you have dealt with it. */
+  const lineOf = (agent: TeamAgent) =>
+    agent.id === "juno" && deeds.merged ? "PR #412 is in. Thank you" : agent.id === "bolt" && deeds.retried ? "Main is green again" : agent.line;
   const everyone: TeamAgent[] = teammate
     ? [
         ...team,
@@ -43,7 +87,8 @@ export function Ledge() {
           key={agent.id}
           agent={agent}
           index={i}
-          count={everyone.length}
+          line={lineOf(agent)}
+          says={talking?.[0] === agent.id ? talking[1] : undefined}
           mood={
             i >= awake || (agent.id === "yours" && chapter.id === "run")
               ? "sleeping"
@@ -84,16 +129,22 @@ const hats: Record<string, number> = { crown: 0.86, beanie: 1.02, tophat: 1.04, 
 function Walker({
   agent,
   index,
-  count,
+  line,
+  says,
   mood,
 }: {
   agent: TeamAgent;
   index: number;
-  count: number;
+  line: string;
+  /** Said out loud to the others. */
+  says?: string;
   mood: TeamAgent["mood"];
 }) {
   const [reaction, setReaction] = useState<MascotReaction>();
   const [open, setOpen] = useState(false);
+  // Pressed: the note stays for a while and offers a way there.
+  const [pinned, setPinned] = useState(false);
+  const note = useRef<HTMLSpanElement>(null);
   // Someone who is asleep wakes up when you poke them, says so, and dozes off again.
   const [roused, setRoused] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -103,12 +154,27 @@ function Walker({
     if (mood === "sleeping") setRoused(true);
     setReaction((r) => ({ kind: mood === "sleeping" ? "curious" : "happy", key: Number(r?.key ?? 0) + 1 }));
     setOpen(true);
+    setPinned(true);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => {
       setRoused(false);
+      setPinned(false);
       setOpen(false);
-    }, 3200);
+    }, 5200);
   };
+
+  const text = roused ? "Mm? Five more minutes" : open || pinned || !says ? line : says;
+  const shown = open || pinned || Boolean(says);
+  // Bubbles are as wide as their words, and stay inside the window.
+  useLayoutEffect(() => {
+    const node = note.current;
+    if (!node || !shown) return;
+    node.style.setProperty("--shift", "0px");
+    const box = node.getBoundingClientRect();
+    const shift = Math.max(12 - box.left, 0) + Math.min(document.documentElement.clientWidth - 12 - box.right, 0);
+    node.style.setProperty("--shift", `${Math.round(shift)}px`);
+  }, [shown, text, pinned]);
+  const [href, label] = places[agent.id] ?? places.nova!;
 
   return (
     <li
@@ -124,22 +190,22 @@ function Walker({
       <button
         type="button"
         className="walker-body"
-        aria-label={`${agent.name}, ${agent.role}. ${agent.line}`}
+        aria-label={`${agent.name}, ${agent.role}. ${line}`}
         onClick={greet}
         onPointerEnter={() => setOpen(true)}
         onPointerLeave={() => setOpen(false)}
         onFocus={() => setOpen(true)}
         onBlur={() => setOpen(false)}
       >
-        <Mascot spec={agent.spec} mood={roused ? "idle" : mood} size={208} reaction={reaction} />
+        <Mascot spec={agent.spec} mood={roused ? "idle" : says && mood !== "sleeping" ? "speaking" : mood} size={208} reaction={reaction} />
       </button>
-      <span
-        className="walker-note"
-        data-open={open}
-        data-edge={index === 0 ? "start" : index === count - 1 ? "end" : undefined}
-        aria-hidden
-      >
-        {roused ? "Mm? Five more minutes" : agent.line}
+      <span ref={note} className="walker-note" data-open={shown} data-pinned={pinned}>
+        <span aria-hidden>{text}</span>
+        {pinned ? (
+          <a href={href} onClick={() => setPinned(false)}>
+            {label}
+          </a>
+        ) : null}
       </span>
       <span className="walker-tag" aria-hidden>
         <b>{agent.name}</b>

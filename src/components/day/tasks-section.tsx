@@ -10,7 +10,9 @@ import { agent } from "@/koda/team";
 import { cn } from "@/lib/cn";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { focusLater } from "@/lib/focus-later";
+import { formatClock } from "./schedule";
 import { Section } from "./section";
+import { Show, type Act } from "./show";
 import { did, useDeeds } from "./store";
 import "./tasks.css";
 
@@ -51,16 +53,48 @@ const triggers: Trigger[] = [
   { id: "merged", label: "PR merges", when: "a pull request merges", to: "staging", mood: "success" },
 ];
 
+/** What else is on the team's board this week. */
+const others: Record<string, [title: string, who: string]> = {
+  "needs-you": ["Approve the EU promo banner copy", "pixel"],
+  planned: ["Tax rules for Portugal and Spain", "echo"],
+  "in-progress": ["Mock the address API in e2e", "bolt"],
+  "in-review": ["Show annual savings on the plan picker", "rune"],
+  staging: ["Retry button for declined cards", "rune"],
+  done: ["Dark theme for receipt emails", "pixel"],
+};
+
+/** How each event reads in the log. */
+const told: Record<string, string> = {
+  start: "Rune started on KODA-41",
+  asks: "Rune has a question for you",
+  fails: "A run failed on the branch",
+  opened: "Rune opened pull request #423",
+  changes: "Juno asked for changes on #423",
+  merged: "#423 merged into main",
+};
+
+interface Entry {
+  key: number;
+  at: string;
+  text: string;
+  to: string;
+}
+
 const named = (id: string) => states.find((s) => s.id === id)!.name;
 
 export function TasksSection() {
   const [rules, setRules] = useState<Record<string, string>>(() => Object.fromEntries(triggers.map((t) => [t.id, t.to])));
   const [edited, setEdited] = useState("merged");
-  const at = useDeeds().task;
+  const kept = useDeeds().task;
+  // While Git shows the way, the card's real place waits.
+  const [away, setAway] = useState<string>();
+  const at = away ?? kept;
+  const [log, setLog] = useState<Entry[]>([]);
+  const [lit, setLit] = useState<string>();
   // On a touch screen: tap the card to pick it up, then tap where it goes.
   const [held, setHeld] = useState(false);
   const [mood, setMood] = useState<AgentMood>("idle");
-  const [last, setLast] = useState<{ why: string; from: string }>();
+  const [last, setLast] = useState<{ from: string }>();
   const [over, setOver] = useState<string>();
   const [mouse, setMouse] = useState(false);
   const columns = useRef(new Map<string, HTMLElement>());
@@ -69,8 +103,12 @@ export function TasksSection() {
   // Dragging is for a mouse; on a touch screen it would fight with scrolling.
   useEffect(() => setMouse(window.matchMedia("(pointer: fine)").matches), []);
 
-  const move = (to: string, why: string, next: AgentMood) => {
-    if (to !== at) setLast({ why, from: at });
+  const write = (text: string, to: string) =>
+    setLog((list) => [{ key: (list[0]?.key ?? 0) + 1, at: formatClock(14 * 60 + 2 + (list[0]?.key ?? 0) * 13), text, to }, ...list].slice(0, 4));
+
+  const move = (to: string, text: string, next: AgentMood) => {
+    if (to !== at) setLast({ from: at });
+    write(text, to);
     did({ task: to });
     setHeld(false);
     setMood(next);
@@ -85,7 +123,7 @@ export function TasksSection() {
   const onDrop = (_: unknown, info: PanInfo) => {
     setOver(undefined);
     const to = columnAt(info.point.x - window.scrollX);
-    if (to) move(to, "moved by you", to === "done" ? "success" : "idle");
+    if (to) move(to, "You moved KODA-41", to === "done" ? "success" : "idle");
   };
 
   const onKey = (event: KeyboardEvent) => {
@@ -94,8 +132,36 @@ export function TasksSection() {
     event.preventDefault();
     const next = states[states.findIndex((s) => s.id === at) + step];
     if (!next) return;
-    move(next.id, "moved by you", next.id === "done" ? "success" : "idle");
+    move(next.id, "You moved KODA-41", next.id === "done" ? "success" : "idle");
     focusLater(board.current, ".card");
+  };
+
+  /** An afternoon of Git, without anyone touching the board. */
+  const script = async (act: Act) => {
+    setAway("planned");
+    setLog([]);
+    setMood("idle");
+    for (const id of ["start", "opened", "changes", "opened", "merged"]) {
+      await act.wait(1500);
+      const event = triggers.find((t) => t.id === id)!;
+      setLit(id);
+      await act.wait(420);
+      write(told[id]!, rules[id]!);
+      setAway(rules[id]!);
+      setMood(event.mood);
+      await act.wait(500);
+      setLit(undefined);
+    }
+    await act.wait(1600);
+    await act.point(".card");
+    act.say("Now you. Drag it");
+    await act.wait(2400);
+  };
+  const onTake = () => {
+    setLit(undefined);
+    // The card stays where Git left it, and is yours from there.
+    if (away) did({ task: away });
+    setAway(undefined);
   };
 
   return (
@@ -105,11 +171,12 @@ export function TasksSection() {
       title="Git moves the cards"
       intro={
         <p>
-          Each state lists the events that lead to it. Press one and the card goes there by itself, or
-          move it with your own hands. Then change a rule: the workflow is yours.
+          Start work, open a pull request, merge it: the card follows by itself. Press an event to see where
+          it leads, move the card with your own hands, or change a rule. The workflow is yours.
         </p>
       }
     >
+      <Show who="bolt" doing="watching Git" script={script} onTake={onTake}>
       <LayoutGroup id="board">
         <ol ref={board} className="board">
           {states.map((state) => (
@@ -127,7 +194,7 @@ export function TasksSection() {
                 {state.name}
               </p>
               {held && state.id !== at ? (
-                <button type="button" className="board-here" onClick={() => move(state.id, "moved by you", state.id === "done" ? "success" : "idle")}>
+                <button type="button" className="board-here" onClick={() => move(state.id, "You moved KODA-41", state.id === "done" ? "success" : "idle")}>
                   <span className="sr-only">Put it in {state.name}</span>
                 </button>
               ) : null}
@@ -141,7 +208,8 @@ export function TasksSection() {
                       transition={{ type: "spring", stiffness: 320, damping: 30 }}
                       type="button"
                       className="trigger"
-                      onClick={() => move(state.id, t.when, t.mood)}
+                      onClick={() => move(state.id, told[t.id]!, t.mood)}
+                      data-lit={lit === t.id || undefined}
                     >
                       <Zap className="size-3.5" strokeWidth={1.75} aria-hidden />
                       {t.label}
@@ -190,33 +258,52 @@ export function TasksSection() {
                   </motion.article>
                 ) : null}
               </div>
+              <p className="other">
+                <Mascot spec={agent(others[state.id]![1]).spec} size={24} animated={false} />
+                {others[state.id]![0]}
+              </p>
             </li>
           ))}
         </ol>
       </LayoutGroup>
 
       <div className="board-foot">
-        <p className="min-h-[1.6em] text-[15px] text-fg-muted" role="status">
-          {last ? (
-            <>
-              Moved to <span className="font-medium text-fg">{named(at)}</span> · {last.why}{" "}
-              <button
-                type="button"
-                className="link ml-2 inline-flex items-center gap-1"
-                onClick={() => {
-                  did({ task: last.from });
-                  setMood("idle");
-                  setLast(undefined);
-                }}
-              >
-                <Undo2 className="size-3.5" aria-hidden />
-                Undo
-              </button>
-            </>
+        <div className="feed" role="status">
+          {log.length ? (
+            <ol>
+              {log.map((entry, i) => (
+                <motion.li
+                  key={entry.key}
+                  layout={reduced ? false : "position"}
+                  initial={reduced ? false : { opacity: 0, x: -10 }}
+                  animate={{ opacity: 1 - i * 0.24, x: 0 }}
+                  transition={{ duration: 0.24 }}
+                >
+                  <time>{entry.at}</time>
+                  {entry.text}
+                  <span className="text-fg-muted"> → {named(entry.to)}</span>
+                  {i === 0 && last && !away ? (
+                    <button
+                      type="button"
+                      className="link ml-3 inline-flex items-center gap-1"
+                      onClick={() => {
+                        did({ task: last.from });
+                        setMood("idle");
+                        setLast(undefined);
+                        setLog((list) => list.slice(1));
+                      }}
+                    >
+                      <Undo2 className="size-3.5" aria-hidden />
+                      Undo
+                    </button>
+                  ) : null}
+                </motion.li>
+              ))}
+            </ol>
           ) : (
-            "Waiting for something to happen."
+            <p className="text-fg-muted">Nothing has happened yet this afternoon.</p>
           )}
-        </p>
+        </div>
         <p className="rule">
           <label htmlFor="rule-when">When</label>
           <Choice id="rule-when" value={edited} onChange={setEdited} options={triggers.map((t) => [t.id, t.when])} />
@@ -224,6 +311,7 @@ export function TasksSection() {
           <Choice id="rule-to" value={rules[edited]!} onChange={(to) => setRules((r) => ({ ...r, [edited]: to }))} options={states.map((s) => [s.id, s.name])} />
         </p>
       </div>
+      </Show>
     </Section>
   );
 }

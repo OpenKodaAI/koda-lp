@@ -40,8 +40,19 @@ node scripts/capture-screens.mjs
 ```
 
 Finally, update the pages in `content/docs` that the change touches. Each page names its source document
-in the Koda repository, and its `today:` block says where the feature stands in each build. Keep both
-true.
+in the Koda repository.
+
+## When models change
+
+The *Make a teammate* section offers real models, each with the effort levels its provider accepts:
+
+```bash
+node scripts/sync-models.mjs
+```
+
+The list of models and their default level is at the top of that script; the levels come from
+[models.dev](https://models.dev), the catalogue Koda uses. `--check` says whether the file is still true.
+The table in `content/docs/team/agents.mdx` repeats them.
 
 ## Write a page
 

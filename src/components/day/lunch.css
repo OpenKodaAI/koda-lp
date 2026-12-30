@@ -46,7 +46,7 @@
 /* A corridor seen from the side: rooms one after the other, a door before each. */
 .corridor {
   position: relative;
-  margin-top: 36px;
+  margin-top: 96px;
 }
 
 .corridor ol {
@@ -101,6 +101,52 @@
   left: calc(100% * (var(--place) + 0.5) / var(--rooms));
   translate: -50% 0;
   transition: left 900ms var(--ease-in-out);
+}
+
+/* What Rune asks, with the answer in the same place. */
+.rune-says {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  width: max-content;
+  max-width: 270px;
+  padding: 12px 16px;
+  translate: -50% 0;
+  border-radius: 16px;
+  outline: none;
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-float);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.rune-says::after {
+  content: "";
+  position: absolute;
+  top: calc(100% - 6px);
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  rotate: 45deg;
+  translate: -50% 0;
+  border-radius: 0 0 3px;
+  background: var(--bg-surface);
+}
+
+.rune-says span {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.corridor-walker > svg {
+  display: block;
+}
+
+.door[data-now="true"] .door-sign {
+  scale: 1.15;
+  transition: scale 200ms 700ms var(--ease-spring);
 }
 
 .door {
@@ -205,8 +251,27 @@
     transition: top 900ms var(--ease-in-out);
   }
 
-  .corridor-walker svg {
+  .corridor {
+    margin-top: 32px;
+  }
+
+  .corridor-walker > svg {
     --km-size: 70px !important;
+  }
+
+  .rune-says {
+    top: 50%;
+    bottom: auto;
+    left: calc(100% + 6px);
+    width: min(256px, 100vw - 150px);
+    translate: 0 -50%;
+    font-size: 15px;
+  }
+
+  .rune-says::after {
+    top: 50%;
+    left: -5px;
+    translate: 0 -50%;
   }
 
   .door {

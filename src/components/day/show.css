@@ -1,0 +1,120 @@
+/* A section that shows itself: the guide's pointer and the button that starts and stops it. */
+.show {
+  position: relative;
+}
+
+.show-button {
+  position: absolute;
+  z-index: 3;
+  right: 0;
+  bottom: calc(100% + 10px);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 12px 0 5px;
+  border-radius: 999px;
+  color: var(--fg-muted);
+  font-size: 13px;
+  white-space: nowrap;
+  transition: color 120ms var(--ease-out);
+}
+
+.show-button:hover,
+.show-button[data-playing="true"] {
+  background: var(--bg-surface);
+  box-shadow: 0 0 0 1px var(--line-strong);
+  color: var(--fg);
+}
+
+/* Comfortable to touch without looking larger. */
+.show-button::before {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
+}
+
+html:not([data-js]) .show-button {
+  display: none;
+}
+
+.guide {
+  position: absolute;
+  z-index: 6;
+  top: 0;
+  left: 0;
+  display: block;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms var(--ease-out);
+}
+
+.guide[data-on="true"] {
+  opacity: 1;
+}
+
+/* The visitor is looking for themselves: the guide steps back. */
+.show[data-held] .guide[data-on="true"] {
+  opacity: 0.25;
+}
+
+.guide svg {
+  display: block;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.25));
+  transform-origin: 2px 2px;
+  transition: scale 110ms var(--ease-out);
+}
+
+.guide path {
+  fill: var(--guide);
+  stroke: #fff;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+
+.guide[data-down="true"] svg {
+  scale: 0.8;
+}
+
+/* A ring where it presses. */
+.guide::before {
+  content: "";
+  position: absolute;
+  top: -14px;
+  left: -14px;
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--guide);
+  border-radius: 50%;
+  opacity: 0;
+  scale: 0.3;
+}
+
+.guide[data-down="true"]::before {
+  animation: guide-press 420ms var(--ease-out);
+}
+
+@keyframes guide-press {
+  0% {
+    opacity: 0.9;
+    scale: 0.3;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.25;
+  }
+}
+
+.guide-name {
+  position: absolute;
+  top: 18px;
+  left: 14px;
+  padding: 3px 9px;
+  border-radius: 4px 11px 11px;
+  background: var(--guide);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+}

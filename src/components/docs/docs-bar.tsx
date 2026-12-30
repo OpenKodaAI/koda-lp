@@ -56,7 +56,7 @@ export function DocsBar() {
           </span>
         ) : null}
       </span>
-      <span className="shrink-0 max-md:hidden">Koda {kodaSource.version}, early</span>
+      <span className="shrink-0 max-md:hidden">Koda {kodaSource.version}</span>
     </footer>
   );
 }

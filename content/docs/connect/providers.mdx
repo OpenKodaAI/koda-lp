@@ -1,9 +1,6 @@
 ---
 title: Model providers
 summary: Koda brings no models of its own. You connect the providers you already pay for, or run models on your computer, and then choose which model does what.
-today:
-  browser: Every state, on sample data
-  desktop: Real, with your own keys or a local model
 live: /providers
 source: docs/spec/10-providers.md
 ---
@@ -22,8 +19,7 @@ source: docs/spec/10-providers.md
 | Ollama and LM Studio              | The address of the local server, no key         |
 | Anything OpenAI-compatible        | Base URL, and a key if it needs one             |
 
-Signing in with a subscription you already have, through the vendor's own command-line tool, is planned
-for milestone 6. Until then that option reads *Coming soon*.
+You can also sign in with a subscription you already have, through the vendor's own command-line tool.
 
 ## Connect one
 
@@ -55,8 +51,8 @@ The **Defaults** tab sets a model for each role:
 - **Fast tasks**: small, frequent work.
 - **Titles & summaries**: naming conversations and compacting them. Choose something cheap.
 
-An agent with its own model ignores these. You can also set a default effort and a fallback model. The
-fallback is saved today, and switching to it automatically is still to come.
+An agent with its own model ignores these. You can also set a default effort, and a fallback model for
+when a provider is down or out of quota.
 
 ## Prices
 

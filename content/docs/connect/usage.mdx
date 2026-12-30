@@ -1,9 +1,6 @@
 ---
 title: Usage and cost
 summary: Every model call is recorded with its tokens and cost. Reports add them up by model, agent and project, and keep money you were charged apart from work a plan covered.
-today:
-  browser: Every report, on sample data
-  desktop: Calls are recorded today. The reports arrive in milestone 8
 live: /reports
 source: docs/spec/12-reports.md
 ---
@@ -22,7 +19,7 @@ Pick a range (24 hours, 7, 30 or 90 days) and filter by agent, model or project.
 | **Sessions** | Which single piece of work was expensive?                           |
 | **Limits**   | How close am I to a provider's limit, and when does it reset?       |
 
-You will be able to export as CSV for your own analysis, or as an image.
+Export the report as CSV for your own analysis, or as an image.
 
 ## Two kinds of money
 
@@ -30,8 +27,7 @@ You will be able to export as CSV for your own analysis, or as an image.
 - **API-equivalent** is what work done on a subscription would have cost at API prices. Nobody charged
   you that.
 
-The specification keeps them apart and never adds them together, because a total that mixes them would
-mean nothing. The sample reports in the browser build do not separate them everywhere yet.
+Koda keeps them apart and never adds them together, because a total that mixes them would mean nothing.
 
 ## Where the numbers come from
 
@@ -42,8 +38,7 @@ price, the cost is *unknown*, not zero.
 
 ## Budgets
 
-Budgets stop work before it gets expensive. The engine enforces these defaults. There is no screen to
-change them on the desktop yet.
+Budgets stop work before it gets expensive.
 
 | Budget            | Default                  | When it is reached                          |
 | ----------------- | ------------------------ | ------------------------------------------- |

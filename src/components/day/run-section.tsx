@@ -1,20 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { ArrowRight, Lamp, LampDesk, Sunrise } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { useInView } from "framer-motion";
+import { ArrowRight, Check, Lamp, LampDesk, Sunrise } from "lucide-react";
 import { CopyButton } from "@/components/copy-button";
 import { GitHubIcon } from "@/components/github-icon";
 import { REPO_URL } from "@/koda/site";
 import { cn } from "@/lib/cn";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { chapters } from "./schedule";
 import { Section } from "./section";
 import { askForNewDay, useChapter } from "./store";
 
 const ways = [
-  { id: "web", label: "In the browser", command: "pnpm dev:web", note: "Opens on sample data. The fastest way to look around and to work on the interface." },
-  { id: "app", label: "As a desktop app", command: "pnpm dev", note: "The real Core, with its database on your machine. Connect a model and talk to an agent." },
-  { id: "core", label: "Only the Core", command: "pnpm dev:core", note: "No window. The browser interface can attach to it at ?core=attach." },
+  { id: "web", label: "In the browser", command: "pnpm dev:web", note: "Opens with the sample team inside. The fastest way to look around." },
+  { id: "app", label: "As a desktop app", command: "pnpm dev", note: "Your own team, with its database on your machine. Connect a model and say good morning." },
+  { id: "core", label: "Only the Core", command: "pnpm dev:core", note: "No window. Open the interface in a browser and attach to it with ?core=attach." },
 ];
 
 export function RunSection() {
@@ -38,14 +40,30 @@ export function RunSection() {
     document.querySelector<HTMLElement>("#top h1")?.focus({ preventScroll: true });
   };
 
+  // The commands write themselves the first time you get here, one after the other.
+  const list = useRef<HTMLOListElement>(null);
+  const reached = useInView(list, { once: true, amount: 0.6 });
+  const reduced = useReducedMotion();
+  const [typed, setTyped] = useState(Infinity);
+  useEffect(() => {
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) setTyped(0);
+  }, []);
+  useEffect(() => {
+    if (!reached || reduced) return;
+    const timer = setInterval(() => setTyped((n) => (n > 400 ? Infinity : n + 1)), 34);
+    return () => clearInterval(timer);
+  }, [reached, reduced]);
+
   const commands = [`git clone ${REPO_URL}`, "cd koda && pnpm install", way.command];
+  // Where each command starts on the one line of time they share, with a breath in between.
+  const starts = commands.map((_, i) => commands.slice(0, i).reduce((sum, c) => sum + c.length + 16, 0));
 
   return (
     <Section
       id="run"
       head="stack"
       title="Three commands before bed"
-      intro={<p>There are no installers yet, so Koda runs from its source. You need Node 22, pnpm 10 and a couple of minutes.</p>}
+      intro={<p>Koda is open source and runs from its repository. With Node 22 and pnpm 10 it takes a couple of minutes.</p>}
     >
       <span role="radiogroup" aria-label="How to run it" className="segmented segmented-lg mt-10">
         {ways.map((w) => (
@@ -55,13 +73,25 @@ export function RunSection() {
           </label>
         ))}
       </span>
-      <ol className="commands">
-        {commands.map((command) => (
-          <li key={command}>
-            <code>{command}</code>
-            <CopyButton text={command} />
-          </li>
-        ))}
+      <ol ref={list} className="commands">
+        {commands.map((command, i) => {
+          const at = typed - starts[i]!;
+          const done = at >= command.length + 8;
+          return (
+            <li key={i} data-state={at < 0 ? "later" : done ? "done" : "now"}>
+              <code aria-label={command}>
+                {done ? (
+                  <span className="commands-done" aria-hidden>
+                    <Check className="size-3.5" strokeWidth={3} />
+                  </span>
+                ) : null}
+                {at < 0 ? command : command.slice(0, at)}
+                {at >= 0 && !done ? <i className="caret" aria-hidden /> : null}
+              </code>
+              <CopyButton text={command} />
+            </li>
+          );
+        })}
       </ol>
       <p className="mt-5 min-h-[3em] max-w-[44em] text-fg-muted" aria-live="polite">
         {way.note}
@@ -90,7 +120,7 @@ export function RunSection() {
             </button>
           </span>
           <p className="mt-5">
-            MIT licensed. Product names and logos belong to their owners. The Kodas are original to the project.
+            MIT licensed. Product names and logos belong to their owners. The characters are original to the project.
           </p>
         </div>
       </footer>

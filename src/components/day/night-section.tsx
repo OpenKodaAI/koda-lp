@@ -8,6 +8,7 @@ import { cn } from "@/lib/cn";
 import { Mention } from "./mention";
 import { formatClock } from "./schedule";
 import { Section } from "./section";
+import { Show, type Act } from "./show";
 import { clockStore, useDeeds, useTeammate, type Deeds, type Teammate } from "./store";
 
 interface Job {
@@ -111,6 +112,18 @@ export function NightSection() {
     clockStore.set(START + to);
   };
 
+  /** The night goes by, and stops wherever someone has work. */
+  const script = async (act: Act) => {
+    travel(FIRST);
+    await act.wait(1400);
+    for (let t = FIRST + 10; t <= LAST; t += 10) {
+      travel(t);
+      const job = jobs.find((j) => j.at === t);
+      // The clock keeps its pace, and lingers where there is something to read.
+      await act.wait(job ? (job.result ? 3400 : 1200) : 60);
+    }
+  };
+
   return (
     <Section
       id="night"
@@ -122,6 +135,7 @@ export function NightSection() {
         </p>
       }
     >
+      <Show who="bolt" doing="keeping watch" script={script}>
       <div className="night-panel">
         <output htmlFor="night-time" className="night-clock tabular">
           {formatClock(START + now)}
@@ -198,6 +212,7 @@ export function NightSection() {
           />
         </div>
       </div>
+      </Show>
     </Section>
   );
 }

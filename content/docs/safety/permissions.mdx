@@ -1,9 +1,6 @@
 ---
 title: Permissions and approvals
 summary: Four modes decide how much an agent may do on its own, and a set of guardrails applies in all of them. When something needs your say, the agent stops and waits.
-today:
-  browser: Modes and approvals, on sample data
-  desktop: Enforced by the engine, being hardened in M3
 live: /agents/nova/permissions
 source: docs/spec/logic/L09-guardrails.md
 ---
@@ -70,8 +67,8 @@ the system keychain, and the credential files of common tools.
 
 ## Stop everything
 
-Use the kill switch in the status bar. A shortcut that works from any app is planned. Every run pauses, running commands are
-killed and nothing new starts. Releasing the switch resumes nothing by itself. You choose what
+Use the kill switch in the status bar. Every run pauses, running commands are killed and nothing new
+starts. Releasing the switch resumes nothing by itself. You choose what
 continues.
 
 <Shot name="agent-permissions" alt="An agent's Permissions section with four modes and switches for sensitive actions" />

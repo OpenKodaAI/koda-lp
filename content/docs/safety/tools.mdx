@@ -1,9 +1,6 @@
 ---
 title: Tools and the sandbox
 summary: Tools are how an agent acts, from reading a file to running a command. Each call is checked before it happens, and shell commands run inside a sandbox where the system supports one.
-today:
-  browser: Shown in chat, on sample data
-  desktop: Running on the engine, being hardened in M3
 source: docs/spec/logic/L08-tools.md
 ---
 
@@ -17,8 +14,8 @@ source: docs/spec/logic/L08-tools.md
 | **Answers**   | `render_block` for charts, tables and cards, `update_plan`, `react`                      |
 | **Questions** | `ask_user`, `request_decision`, `request_secret`                                         |
 
-More arrive with their milestones: web search, memory and knowledge in M4, integrations and MCP in M5,
-Git in M6, tasks in M7, and the browser in M9.
+Agents also search the web, look things up in their [memory and knowledge](/docs/team/memory-knowledge),
+use the [services and MCP servers](/docs/connect/integrations) you connect, and work with Git and tasks.
 
 ## The life of a call
 
@@ -49,8 +46,7 @@ A shell command can do anything you can do, so Koda confines it:
 | Linux   | bubblewrap, which you install (`bwrap` and `socat`). Recent Ubuntu versions also block it by default until you allow user namespaces |
 | Windows | None by default. Commands still go through permissions and approvals                   |
 
-If the sandbox cannot start on macOS or Linux, Koda refuses to run commands. A way to accept the risk and
-run them anyway exists in the Core and has no screen yet.
+If the sandbox cannot start on macOS or Linux, Koda refuses to run commands.
 
 ## Deleted files
 

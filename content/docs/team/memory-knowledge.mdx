@@ -1,9 +1,6 @@
 ---
 title: Memory and knowledge
 summary: Memory is what an agent learned and keeps between conversations. Knowledge is reference material you give it to look things up in. You can read, edit and delete both.
-today:
-  browser: Both sections, on sample data
-  desktop: Milestone 4
 live: /agents/nova/memory
 source: docs/spec/logic/L11-memory.md
 ---
@@ -36,8 +33,6 @@ conversation. That is why pinning everything is a bad idea: twenty notes per age
 an agent always asks before it pins one itself.
 
 ### What an agent may write
-
-The specification sets these rules, and they arrive with milestone 4:
 
 - An agent may write to its own memory freely, unless the run has read something from outside, such
   as a web page or a stranger's issue. Then it asks first, so a hostile page cannot plant a memory.

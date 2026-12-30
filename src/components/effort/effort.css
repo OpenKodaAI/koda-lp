@@ -1,7 +1,7 @@
 /*
  * EffortSlider. Geometry lives in custom properties so the thumb, the step dots, the fill and
  * the labels share one formula: position = edge + (track - height) × ratio.
- * Colour comes from tokens only; the level picks how strong the fill and the dither are.
+ * Colour comes from tokens only; the place on the track picks how strong the fill and the dither are.
  */
 .effort-slider {
   --effort-h: 28px;
@@ -339,4 +339,51 @@
 .effort-pill[data-level="max"] {
   background: #15803d;
   color: #ffffff;
+}
+
+/* The provider's own default. */
+.effort-mark[data-start]::after {
+  content: "default";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  translate: -50% 0;
+  color: var(--fg-muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.effort-mark[data-start]:first-child::after {
+  left: 0;
+  translate: none;
+}
+
+.effort-mark[data-start]:last-child::after {
+  right: 0;
+  left: auto;
+  translate: none;
+}
+
+/* Six levels do not fit under a phone's track by name: keep the ends and where you are. */
+@media (max-width: 520px) {
+  .effort-slider:is([data-count="5"], [data-count="6"]) .effort-mark:not(:first-child, :last-child, [data-current]) {
+    visibility: hidden;
+  }
+}
+
+.effort-range {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.effort-range i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--line-strong);
+  transition: background-color 160ms var(--ease-out);
+}
+
+.effort-range i[data-on] {
+  background: var(--success);
 }

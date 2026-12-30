@@ -10,7 +10,9 @@ import { cn } from "@/lib/cn";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { Mention } from "./mention";
 import { focusLater } from "@/lib/focus-later";
+import { blocks } from "./chat-blocks";
 import { Section } from "./section";
+import { Show, type Act } from "./show";
 import { did, useDeeds, useTeammate } from "./store";
 
 interface Line {
@@ -69,16 +71,19 @@ function withMentions(text: string, people: TeamAgent[]): ReactNode {
 
 /** What a mentioned agent answers here. The app's browser build uses canned replies too. */
 const replies: Record<string, string> = {
-  nova: "Got it. I will split that into tasks and post who has what.",
-  rune: "On it. You will get a draft pull request once the tests pass.",
-  echo: "Looking. I will come back with sources, not opinions.",
-  juno: "Send it over. I will flag anything risky before it merges.",
-  pixel: "Give me a minute, I will bring a few directions.",
-  bolt: "Watching the pipeline. I will tell you if it goes red.",
-  sage: "Mm? Awake. I will write that down.",
+  nova: "Split into three. Everyone knows what is theirs.",
+  rune: "Done, as a draft. Read it when you like.",
+  echo: "Nobody. Two shipped on Tuesday, and Friday morning is free.",
+  juno: "Read it twice. Good to merge once you answer one thing.",
+  pixel: "Four directions. I would take the second.",
+  bolt: "Green from end to end. I will shout if that changes.",
+  sage: "Mm? Awake. It is all written down here.",
 };
 
-type Extra = { key: number; from: string; text: string };
+/** One press and it is sent: a way in for people who do not know what to say. */
+const prompts = ["@Echo who else launches on Friday?", "@Pixel make the hero feel like Friday", "@Bolt is main green?"];
+
+type Extra = { key: number; from: string; text: string; rich?: boolean };
 
 export function ChatSection() {
   const panel = useRef<HTMLDivElement>(null);
@@ -158,20 +163,52 @@ export function ChatSection() {
     });
   };
 
-  const send = (event: FormEvent) => {
-    event.preventDefault();
-    const text = draft.trim();
-    if (!text || typing) return;
+  // Nova types in this same box when showing how it works.
+  const ghost = useRef(false);
+  const post = (from: string, text: string) => {
     const target = people.find((a) => text.toLowerCase().includes(`@${a.name.toLowerCase()}`))?.id ?? "nova";
     setDraft("");
-    setExtra((list) => [...list, { key: list.length, from: "you", text }]);
+    setExtra((list) => [...list, { key: list.length, from, text }]);
     timers.current.push(
       setTimeout(() => setTyping(target), 350),
       setTimeout(() => {
         setTyping(undefined);
-        setExtra((list) => [...list, { key: list.length, from: target, text: replies[target] ?? "First day, so I will ask a lot of questions. On it!" }]);
+        setExtra((list) => [...list, { key: list.length, from: target, text: replies[target] ?? "First day, so I will ask a lot of questions. On it!", rich: true }]);
       }, 1900),
     );
+  };
+  const send = (event: FormEvent) => {
+    event.preventDefault();
+    const text = draft.trim();
+    if (text && !typing) post("you", text);
+  };
+
+  /** Nova asks two people two things. The decision above the box stays where it is. */
+  const tour = async (act: Act) => {
+    await act.wait(2600);
+    for (const [name, rest] of [
+      ["Pixel", "make the hero feel like Friday"],
+      ["Echo", "who else launches on Friday?"],
+    ] as const) {
+      ghost.current = true;
+      await act.point("#composer");
+      await act.type(`@${name.slice(0, 2)}`, setDraft);
+      await act.wait(900);
+      setDraft(`@${name} `);
+      await act.type(rest, (text) => setDraft(`@${name} ${text}`));
+      await act.point(".send");
+      ghost.current = false;
+      post("nova", `@${name} ${rest}`);
+      act.rest();
+      await act.wait(4600);
+    }
+    await act.point(".decision .btn-primary");
+    act.say("Only you can press this");
+    await act.wait(2600);
+  };
+  const onTake = () => {
+    if (ghost.current) setDraft("");
+    ghost.current = false;
   };
 
   const speaking = !reduced && shown < script.length + 1 ? script[shown - 1]?.from : undefined;
@@ -184,13 +221,14 @@ export function ChatSection() {
       intro={
         <>
           <p>
-            Type @ and pick anyone; they join in. What they did folds into one line, so open it when you
-            are curious and skip it when you are not.
+            Type @ and pick anyone; they join in and answer with whatever says it best: a plan, a few
+            images, a pipeline, their sources. What they did folds into one line you can open.
           </p>
           <p>Decisions wait for you above the composer. Nobody answers them in your place.</p>
         </>
       }
     >
+      <Show who="nova" doing="running the channel" script={tour} onTake={onTake}>
       <div ref={panel} className="chat">
         <div className="chat-head">
           <span className="flex -space-x-2">
@@ -222,6 +260,7 @@ export function ChatSection() {
           {extra.map((line) => (
             <Message key={`x${line.key}`} from={line.from} who={people.find((a) => a.id === line.from)} mood="idle" fresh>
               {withMentions(line.text, people)}
+              {line.rich ? blocks[line.from] : null}
             </Message>
           ))}
           {typing ? (
@@ -262,6 +301,14 @@ export function ChatSection() {
               </button>
             </p>
           )}
+        </div>
+
+        <div className="prompts" aria-label="Things to ask" role="group">
+          {prompts.map((prompt) => (
+            <button key={prompt} type="button" disabled={Boolean(typing)} onClick={() => post("you", prompt)}>
+              {prompt}
+            </button>
+          ))}
         </div>
 
         <form className="composer" onSubmit={send}>
@@ -318,6 +365,7 @@ export function ChatSection() {
           </div>
         </form>
       </div>
+      </Show>
       <p className="chat-note">
         A sample conversation with written replies. No model is called and nothing you type leaves
         this page.
@@ -372,7 +420,7 @@ function Message({
             </ol>
           </details>
         ) : null}
-        <p className="leading-relaxed">{children}</p>
+        <div className="leading-relaxed">{children}</div>
       </div>
     </div>
   );

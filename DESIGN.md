@@ -19,17 +19,17 @@ Koda calls itself *one calm window*. So the site is that window, and scrolling i
 
 | Time  | Section     | What it proves                                    | You can                                              |
 | ----- | ----------- | ------------------------------------------------- | ---------------------------------------------------- |
-| 9:00  | Hero        | Agents have a name, a face and a job              | Watch them wake up, say hello                        |
-| 9:05  | Home        | State is readable at a glance                     | Approve, retry, watch the list sort                  |
-| 9:40  | Chat        | Talk where the work is; decisions wait            | Type @, open the steps, answer the decision          |
-| 11:15 | Hire        | An agent is a look, a brain and abilities         | Build one and keep it                                |
-| 12:30 | Lunch       | You decide how far they go alone                  | Change the mode and see which door stops Rune        |
-| 14:00 | Tasks       | The workflow is yours and Git drives it           | Fire events, drag the card, rewrite a rule           |
+| 9:00  | Hero        | Agents have a name, a face and a job              | Overhear them, press one and go to their work        |
+| 9:05  | Home        | State is readable at a glance                     | Visit each desk: approve, retry, ask, pick, wake     |
+| 9:40  | Chat        | Talk where the work is; decisions wait            | Ask with one press, get plans, images and pipelines  |
+| 11:15 | Hire        | An agent is a look, a brain and abilities         | Build one, set how hard it thinks, keep it           |
+| 12:30 | Lunch       | You decide how far they go alone                  | Pick a mode, then answer Rune door by door           |
+| 14:00 | Tasks       | The workflow is yours and Git drives it           | Watch Git move the card, drag it, rewrite a rule     |
 | 16:20 | Code        | You review before it ships                        | Send a note, stage, commit, push, open a pull request |
 | 18:40 | Overnight   | Automations                                       | Drag the moon                                        |
-| 21:00 | Cost        | Every number has an owner                         | Split it by agent, model or provider                 |
+| 21:00 | Cost        | Every number has an owner                         | Split it three ways, set a budget for the month      |
 | 22:30 | Try it      | The interface is real                             | Use the app itself                                   |
-| 23:05 | What works  | What is built and what is not                     | Walk Rune along the milestones                       |
+| 23:05 | Private     | Everything stays on your computer                 | Have Sage put things away, stop everyone             |
 | 23:40 | Run it      | It is yours                                       | Copy three commands, start the day again             |
 
 Times, moods, running counts and cost live in `src/components/day/schedule.ts`. The status bar draws one
@@ -42,14 +42,27 @@ screens of the live app and the docs.
 
 1. **Koda's design system is the only one.** Tokens come from the app (`src/app/globals.css`). Neutral
    surfaces, no brand colour. Colour means state, or it is an agent.
-2. **Nothing invented.** Names, messages, automations and costs come from the app's own fixtures. If the
-   app cannot do it yet, the page says so.
+2. **It is the sample team's day.** Names, messages, automations and costs come from the app's own fixtures
+   or continue their story. Facts about other people's products, such as effort levels, come from a source
+   and a script, never from memory. The site presents Koda as a whole; it carries no roadmap.
 3. **The product shows itself.** First choice, a working piece of it on the app's own sample data. Then the
-   live app, then a screenshot from `public/screens`. Never a drawing of an interface that does not exist.
+   live app, then a screenshot from `public/screens`. The characters are *agents* or go by name.
 4. **Motion belongs to the agents.** Everything else stays under 250 ms, except the lights. With reduced
    motion the agents hold still and the content is all there.
 5. **Quiet copy.** Sentence case, plain verbs, a little humour. Say what it does and what it does not.
 6. **One h1, real headings, real buttons.** AA contrast in both themes, everything reachable by keyboard.
+
+## Sections that show themselves
+
+Every interactive section is wrapped in `<Show>` (`src/components/day/show.tsx`). When it reaches the middle
+of the window an agent takes a pointer with its name on it and uses the section, like someone sharing a
+screen. The rules:
+
+- It plays once. The button above the panel names who is doing what, stops it, and plays it again.
+- A moving mouse holds it. A press or a key takes over for good, and `onTake` undoes what was only for show.
+- A script does what an agent may do. It never approves, hires or sends in the visitor's place: it goes to
+  the button and says it is yours. What it does is not written to the day's memory (`did()`).
+- It must not change the height of the page, and it does not run with reduced motion.
 
 ## How it works
 
@@ -66,6 +79,8 @@ screens of the live app and the docs.
   each frame restyles the whole page and scrolling drops to 20 frames a second.
 - Sections sit inside `<Fresh>`, so "Start the day again" resets everything but the visitor's teammate.
 - `src/koda/sample-changes.json` and `src/koda/brands.ts` are generated from Koda's fixtures and artwork.
-- The live app is about 1 MB and loads only when someone presses *Start Koda*.
+- The live app is about 1 MB. On a computer it loads when its section is on screen; on a phone, or when the
+  browser asks to save data, only when someone presses *Start Koda*.
+- `src/koda/models.json` is written by `scripts/sync-models.mjs` from models.dev.
 - Docs are MDX compiled at build time. Nothing about them runs in the browser except search, the table of
   contents and the reader.

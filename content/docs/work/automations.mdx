@@ -1,9 +1,6 @@
 ---
 title: Automations
 summary: An automation is an instruction, an agent and a trigger. It runs on a schedule, on an event or when a webhook is called, and leaves a record of every run.
-today:
-  browser: List, editor and run history, on sample data
-  desktop: Milestone 7
 live: /automations
 source: docs/spec/07-automations.md
 ---
@@ -64,7 +61,7 @@ They work the same way. A **routine** belongs to one agent and lives on its page
 
 ## Nobody is watching at 3 AM
 
-Unattended runs are held to stricter rules. In the specification they can never use Full access, an
-action that would need your approval waits for a short time and is then refused, and the text of an
-event is treated as data, never as instructions. Write automations that read and report first. Give
+Unattended runs are held to stricter rules. They can never use Full access, an action that would need
+your approval waits for a short time and is then refused, and the text of an event is treated as data,
+never as instructions. Write automations that read and report first. Give
 them power later, one tool at a time.
