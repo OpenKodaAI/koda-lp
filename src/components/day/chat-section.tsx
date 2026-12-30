@@ -10,7 +10,9 @@ import { cn } from "@/lib/cn";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { Mention } from "./mention";
 import { focusLater } from "@/lib/focus-later";
+import { blocks } from "./chat-blocks";
 import { Section } from "./section";
+import { Show, type Act } from "./show";
 import { did, useDeeds, useTeammate } from "./store";
 
 interface Line {
@@ -69,16 +71,23 @@ function withMentions(text: string, people: TeamAgent[]): ReactNode {
 
 /** What a mentioned agent answers here. The app's browser build uses canned replies too. */
 const replies: Record<string, string> = {
-  nova: "Got it. I will split that into tasks and post who has what.",
-  rune: "On it. You will get a draft pull request once the tests pass.",
-  echo: "Looking. I will come back with sources, not opinions.",
-  juno: "Send it over. I will flag anything risky before it merges.",
-  pixel: "Give me a minute, I will bring a few directions.",
-  bolt: "Watching the pipeline. I will tell you if it goes red.",
-  sage: "Mm? Awake. I will write that down.",
+  nova: "Split in three.",
+  rune: "Done, as a draft.",
+  echo: "Nobody. Friday is free.",
+  juno: "Good to merge, after one question.",
+  pixel: "Four. Which one?",
+  bolt: "Green, end to end.",
+  sage: "Mm? It is all here.",
 };
 
-type Extra = { key: number; from: string; text: string };
+/** One press and it is sent: a way in for people who do not know what to say. */
+const prompts = [
+  { who: "echo", text: "Who else launches on Friday?" },
+  { who: "pixel", text: "Make us a poster" },
+  { who: "bolt", text: "Is main green?" },
+];
+
+type Extra = { key: number; from: string; text: string; rich?: boolean };
 
 export function ChatSection() {
   const panel = useRef<HTMLDivElement>(null);
@@ -158,21 +167,58 @@ export function ChatSection() {
     });
   };
 
-  const send = (event: FormEvent) => {
-    event.preventDefault();
-    const text = draft.trim();
-    if (!text || typing) return;
+  // Nova types in this same box when showing how it works.
+  const ghost = useRef(false);
+  const post = (from: string, text: string) => {
     const target = people.find((a) => text.toLowerCase().includes(`@${a.name.toLowerCase()}`))?.id ?? "nova";
     setDraft("");
-    setExtra((list) => [...list, { key: list.length, from: "you", text }]);
+    setExtra((list) => [...list, { key: list.length, from, text }]);
     timers.current.push(
       setTimeout(() => setTyping(target), 350),
       setTimeout(() => {
         setTyping(undefined);
-        setExtra((list) => [...list, { key: list.length, from: target, text: replies[target] ?? "First day, so I will ask a lot of questions. On it!" }]);
+        setExtra((list) => [...list, { key: list.length, from: target, text: replies[target] ?? "First day, so I will ask a lot of questions. On it!", rich: true }]);
       }, 1900),
     );
   };
+  const send = (event: FormEvent) => {
+    event.preventDefault();
+    const text = draft.trim();
+    if (text && !typing) post("you", text);
+  };
+
+  /** Nova asks two people two things. The decision above the box stays where it is. */
+  const tour = async (act: Act) => {
+    await act.wait(2600);
+    for (const [name, rest] of [
+      ["Pixel", "make us a poster"],
+      ["Echo", "who else launches on Friday?"],
+    ] as const) {
+      ghost.current = true;
+      await act.point("#composer");
+      await act.type(`@${name.slice(0, 2)}`, setDraft);
+      await act.wait(900);
+      setDraft(`@${name} `);
+      await act.type(rest, (text) => setDraft(`@${name} ${text}`));
+      await act.point(".send");
+      ghost.current = false;
+      post("nova", `@${name} ${rest}`);
+      act.rest();
+      await act.wait(4600);
+    }
+    await act.point(".decision .btn-primary");
+    act.say("Only you can press this");
+    await act.wait(2600);
+  };
+  const onTake = () => {
+    if (ghost.current) setDraft("");
+    ghost.current = false;
+  };
+
+  // Who has the floor: the one thinking, else whoever wrote last.
+  const lastWord = [...extra].reverse().find((line) => line.from !== "you")?.from;
+  const talker = typing ?? lastWord ?? (shown > script.length ? "juno" : ([...script.slice(0, shown)].reverse().find((line) => line.from !== "you")?.from ?? "rune"));
+  const talkerIs = people.find((a) => a.id === talker) ?? people[0]!;
 
   const speaking = !reduced && shown < script.length + 1 ? script[shown - 1]?.from : undefined;
 
@@ -181,16 +227,13 @@ export function ChatSection() {
       id="chat"
       title="Say it once, in the channel"
       className="stop-split"
-      intro={
-        <>
-          <p>
-            Type @ and pick anyone; they join in. What they did folds into one line, so open it when you
-            are curious and skip it when you are not.
-          </p>
-          <p>Decisions wait for you above the composer. Nobody answers them in your place.</p>
-        </>
+      beside={
+        <span key={talkerIs.id} className="speaker" aria-hidden>
+          <Mascot spec={talkerIs.spec} mood={typing ? "thinking" : !lastWord && decision === "open" && talker === "juno" ? "waiting" : "speaking"} size={330} />
+        </span>
       }
     >
+      <Show who="nova" doing="running the channel" script={tour} onTake={onTake}>
       <div ref={panel} className="chat">
         <div className="chat-head">
           <span className="flex -space-x-2">
@@ -222,6 +265,7 @@ export function ChatSection() {
           {extra.map((line) => (
             <Message key={`x${line.key}`} from={line.from} who={people.find((a) => a.id === line.from)} mood="idle" fresh>
               {withMentions(line.text, people)}
+              {line.rich ? blocks[line.from] : null}
             </Message>
           ))}
           {typing ? (
@@ -236,13 +280,13 @@ export function ChatSection() {
           <Mascot spec={agent("juno").spec} mood={decision === "open" ? "waiting" : decision === "approve" ? "success" : "working"} size={44} />
           {decision === "open" ? (
             <>
-              <p className="min-w-0 flex-1">
+              <p className="min-w-0 flex-[1_1_12rem]">
                 <span className="flex items-center gap-1.5 text-[13px] text-warning">
                   <CircleHelp className="size-3.5" aria-hidden /> Juno needs a decision
                 </span>
                 <span className="font-medium">Merge the shorter label into the launch branch?</span>
               </p>
-              <span className="flex flex-wrap gap-2">
+              <span className="flex flex-wrap gap-x-5 gap-y-2">
                 <button type="button" className="btn btn-sm btn-quiet" onClick={() => decide("changes")}>
                   Ask for changes
                 </button>
@@ -262,6 +306,15 @@ export function ChatSection() {
               </button>
             </p>
           )}
+        </div>
+
+        <div className="prompts" aria-label="Things to ask" role="group">
+          {prompts.map(({ who, text }) => (
+            <button key={who} type="button" disabled={Boolean(typing)} onClick={() => post("you", `@${agent(who).name} ${text}`)}>
+              <Mascot spec={agent(who).spec} size={34} animated={false} extras={false} />
+              {text}
+            </button>
+          ))}
         </div>
 
         <form className="composer" onSubmit={send}>
@@ -318,9 +371,9 @@ export function ChatSection() {
           </div>
         </form>
       </div>
+      </Show>
       <p className="chat-note">
-        A sample conversation with written replies. No model is called and nothing you type leaves
-        this page.
+        A sample. Nothing you type leaves this page.
       </p>
     </Section>
   );
@@ -372,7 +425,7 @@ function Message({
             </ol>
           </details>
         ) : null}
-        <p className="leading-relaxed">{children}</p>
+        <div className="leading-relaxed">{children}</div>
       </div>
     </div>
   );

@@ -1,9 +1,6 @@
 ---
 title: Faces and moods
 summary: Every agent is a small plush character, and its face tells you what it is doing. Two eyes and a posture are enough to read a room of seven from across the screen.
-today:
-  browser: Follows a simulated workday
-  desktop: Follows what the agent is really doing
 live: /_ds
 source: docs/design-system.md
 ---
@@ -32,9 +29,9 @@ At small sizes the mood is also a mark in the corner. Three moving dots in the a
 busy, an amber dot means it needs you, red means it failed. Colour is never the only sign: every list
 writes the state in words as well.
 
-## How a Koda is made
+## How a character is made
 
-The characters are called Kodas. Each is drawn in code from four values:
+Every character is drawn in code from four values:
 
 ```json
 { "seed": "rune", "shape": "square", "hue": "moss", "accessory": "beanie" }

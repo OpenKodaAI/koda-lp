@@ -9,6 +9,7 @@ import { liveHref, repoFile } from "@/koda/site";
 import { agent } from "@/koda/team";
 import { loadDoc, loadMeta } from "@/lib/docs/load";
 import { allPages, neighbours, sectionOf } from "@/lib/docs/nav";
+import { shareCard } from "@/lib/docs/share";
 
 type Props = { params: Promise<{ slug: string[] }> };
 
@@ -26,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description: summary,
     alternates: { canonical: `/docs/${slug}` },
-    openGraph: { title: `${title} | Koda docs`, description: summary, url: `/docs/${slug}` },
+    ...shareCard(`${title} | Koda docs`, summary, `/docs/${slug}`),
   };
 }
 
@@ -50,31 +51,11 @@ export default async function DocPage({ params }: Props) {
               {meta.summary}
             </p>
           </div>
-          {meta.today || meta.live ? (
-            <div className="doc-today">
-              {meta.today ? (
-                <dl>
-                  {meta.today.browser ? (
-                    <div>
-                      <dt>In the browser</dt>
-                      <dd>{meta.today.browser}</dd>
-                    </div>
-                  ) : null}
-                  {meta.today.desktop ? (
-                    <div>
-                      <dt>On the desktop</dt>
-                      <dd>{meta.today.desktop}</dd>
-                    </div>
-                  ) : null}
-                </dl>
-              ) : null}
-              {meta.live ? (
-                <a className="btn btn-sm btn-quiet" href={liveHref(meta.live)} target="_blank" rel="noopener">
-                  Open the screen
-                  <ArrowUpRight className="size-4" aria-hidden />
-                </a>
-              ) : null}
-            </div>
+          {meta.live ? (
+            <a className="btn btn-sm btn-quiet mt-5" href={liveHref(meta.live)} target="_blank" rel="noopener">
+              Open the screen
+              <ArrowUpRight className="size-4" aria-hidden />
+            </a>
           ) : null}
         </header>
 

@@ -1,0 +1,44 @@
+.words {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0 0.85em;
+}
+
+.words label {
+  position: relative;
+  padding-block: 0.42em;
+  color: var(--fg-muted);
+  cursor: pointer;
+  transition: color 140ms var(--ease-out);
+}
+
+.words label:hover {
+  color: var(--fg);
+}
+
+.words label > span {
+  background: linear-gradient(currentcolor, currentcolor) 0 100% / 0 0.11em no-repeat;
+  padding-bottom: 0.14em;
+  transition: background-size 260ms var(--ease-out);
+}
+
+.words label[data-on="true"] {
+  color: var(--fg);
+}
+
+.words label[data-on="true"] > span {
+  background-size: 100% 0.11em;
+}
+
+.words label:has(:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.words input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}

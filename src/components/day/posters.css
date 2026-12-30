@@ -1,0 +1,94 @@
+/* Drawn in container units, so one poster is a thumbnail and a wall. */
+.poster {
+  container-type: inline-size;
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+}
+
+.poster > span {
+  position: absolute;
+  inset: 0;
+}
+
+.poster b {
+  position: absolute;
+  font-weight: 700;
+  letter-spacing: -0.055em;
+  line-height: 0.88;
+}
+
+[data-poster="tap"] {
+  background: #f6c945;
+  color: #2b1a05;
+}
+
+[data-poster="tap"] b {
+  top: 9cqw;
+  left: 6cqw;
+  font-size: 15cqw;
+}
+
+[data-poster="tap"] svg {
+  --km-size: 62cqw !important;
+  position: absolute;
+  right: -8cqw;
+  bottom: -28cqw;
+}
+
+[data-poster="crowd"] {
+  background: #16233f;
+  color: #fff6e0;
+}
+
+.poster-crowd {
+  position: absolute;
+  inset: -4cqw -4cqw auto;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+}
+
+.poster-crowd svg {
+  --km-size: 19cqw !important;
+}
+
+[data-poster="crowd"] b {
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 4cqw 5cqw 5cqw;
+  background: #16233f;
+  font-size: 9.4cqw;
+}
+
+[data-poster="type"] {
+  background: #e8442a;
+  color: #fff3dc;
+}
+
+[data-poster="type"] b {
+  top: 4cqw;
+  left: 5cqw;
+  font-size: 27cqw;
+}
+
+[data-poster="peek"] {
+  background: #f3e7d3;
+  color: #17351f;
+}
+
+[data-poster="peek"] b {
+  top: 8cqw;
+  left: 6cqw;
+  width: 52cqw;
+  font-size: 10.5cqw;
+}
+
+[data-poster="peek"] svg {
+  --km-size: 64cqw !important;
+  position: absolute;
+  right: -20cqw;
+  bottom: -7cqw;
+  rotate: -9deg;
+}

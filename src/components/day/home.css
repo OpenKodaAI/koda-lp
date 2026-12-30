@@ -1,0 +1,621 @@
+/* Home: the team on the left, the desk of whoever you picked on the right. */
+.floor {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 7fr);
+  gap: clamp(20px, 3vw, 44px);
+  align-items: start;
+}
+
+.floor-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  margin-bottom: 10px;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  word-spacing: 0.08em;
+}
+
+.floor-group {
+  min-height: 42px;
+  color: var(--group, var(--fg-muted));
+}
+
+.floor-group:hover:not(:disabled),
+.floor-group[aria-pressed="true"] {
+  text-decoration: underline;
+  text-decoration-thickness: 2.5px;
+  text-underline-offset: 6px;
+}
+
+.seat {
+  position: relative;
+  border-radius: 16px;
+  transition: opacity 200ms var(--ease-out);
+}
+
+.seat[data-dim="true"] {
+  opacity: 0.35;
+}
+
+.seat > button {
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 70px;
+  padding: 4px 16px 4px 10px;
+  border-radius: 16px;
+  font-size: 17px;
+  line-height: 1.35;
+  text-align: left;
+}
+
+.seat > button:hover {
+  background: var(--bg-hover);
+}
+
+/* Picked: they step forward. No box needed. */
+.seat[data-on="true"] > button {
+  padding-left: 26px;
+}
+
+.seat > button {
+  transition: padding 220ms var(--ease-spring);
+}
+
+.seat > button > svg {
+  transition: scale 220ms var(--ease-spring);
+}
+
+.seat[data-on="true"] > button > svg {
+  scale: 1.22;
+}
+
+.workplace {
+  position: relative;
+  outline: none;
+}
+
+.workplace-top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  height: 184px;
+}
+
+.workplace-top > svg {
+  flex: none;
+  margin: -6px 0 0 -4px;
+}
+
+/* The one showing you around stands on the far end of the desk. */
+.show:has(> .floor) > .presenter {
+  top: 134px;
+  bottom: auto;
+}
+
+/* What they say, with your answer right there. */
+.desk-says {
+  position: relative;
+  min-width: 200px;
+  max-width: 340px;
+  /* In the middle of the space above whoever is showing you around. */
+  align-self: center;
+  margin: 0 0 52px 6px;
+  padding: 15px 20px;
+  border-radius: 24px 20px 26px 21px / 22px 25px 20px 24px;
+  outline: none;
+  background: var(--bg-surface);
+  box-shadow: 0 0 0 1.5px var(--fg);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.desk-says::before {
+  content: "";
+  position: absolute;
+  top: clamp(16px, 50% - 7px, 48px);
+  left: -7.5px;
+  width: 13px;
+  height: 13px;
+  rotate: 45deg;
+  border: solid var(--fg);
+  border-width: 0 0 1.5px 1.5px;
+  background: var(--bg-surface);
+}
+
+.desk-says > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 22px;
+  margin-top: 9px;
+}
+
+.workplace-edge {
+  position: relative;
+  z-index: 2;
+}
+
+.sheet {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  height: 296px;
+  margin: -6px 20px 0;
+  padding: 30px 28px 24px;
+  border-radius: 0 0 26px 22px / 0 0 22px 25px;
+  background: var(--bg-surface);
+  animation: sheet-in 320ms var(--ease-out);
+}
+
+@keyframes sheet-in {
+  from {
+    clip-path: inset(0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+.sheet-title {
+  font-size: 26px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.workplace-app {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  margin: 8px 26px 0;
+  color: var(--fg-muted);
+  font-size: 14px;
+}
+
+.workplace-app:hover {
+  color: var(--fg);
+}
+
+.paper-diff {
+  display: grid;
+  overflow-x: auto;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+.paper-diff span {
+  padding-inline: 10px;
+}
+
+.paper-diff [data-kind="add"] {
+  background: var(--diff-add);
+}
+
+.paper-diff [data-kind="del"] {
+  background: var(--diff-del);
+}
+
+/* The branch, and the way back to main once you say yes. */
+.merge {
+  width: 100%;
+  height: auto;
+  fill: none;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.merge-main {
+  stroke: #9a9ba6;
+}
+
+.merge-branch,
+.merge-back {
+  stroke: var(--ai);
+}
+
+.merge circle {
+  fill: var(--bg-surface);
+  stroke: #9a9ba6;
+}
+
+.merge .merge-dot {
+  fill: var(--ai);
+  stroke: var(--bg-surface);
+}
+
+.merge-back {
+  /* The gap is longer than the line, or its round end would show as a dot. */
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1.02;
+  transition: stroke-dashoffset 900ms 200ms var(--ease-in-out);
+}
+
+.merge .merge-end {
+  fill: var(--ai);
+  stroke: var(--bg-surface);
+  scale: 0;
+  transform-origin: 252px 46px;
+  transition: scale 340ms 1000ms var(--ease-spring);
+}
+
+.merge[data-merged="true"] .merge-back {
+  stroke-dashoffset: 0;
+}
+
+.merge[data-merged="true"] .merge-end {
+  scale: 1;
+}
+
+/* A test is a bulb. Main is green when the whole string is lit. */
+.lights {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 14px 0;
+  padding-top: 8px;
+}
+
+.lights i {
+  position: relative;
+  justify-self: center;
+  width: 24px;
+  height: 30px;
+  margin-top: 10px;
+  border-radius: 50% 50% 48% 48% / 42% 42% 58% 58%;
+  background: radial-gradient(circle at 36% 30%, #eafff0, #57d27f 48%, #1f8a49);
+  box-shadow: 0 0 16px rgb(60 200 110 / 0.5);
+}
+
+.lights i::before {
+  content: "";
+  position: absolute;
+  bottom: calc(100% - 3px);
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  margin-left: -4.5px;
+  border-radius: 3px 3px 1px 1px;
+  background: #3a3340;
+}
+
+/* The wire. */
+.lights i::after {
+  content: "";
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: -60%;
+  width: 220%;
+  height: 7px;
+  border-bottom: 2px solid #3a3340;
+  border-radius: 0 0 50% 50%;
+}
+
+.lights i[data-red] {
+  background: radial-gradient(circle at 36% 30%, #ffe3df, #ff5a48 45%, #b3190f);
+  box-shadow: 0 0 24px 5px rgb(255 70 50 / 0.6);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lights i[data-red] {
+    animation: flicker 2.3s steps(1) 5;
+  }
+
+  .lights[data-run="true"] i {
+    animation: light-up 420ms calc(var(--i) * 56ms) var(--ease-out) backwards;
+  }
+}
+
+@keyframes flicker {
+  8%,
+  16%,
+  61% {
+    opacity: 0.35;
+  }
+  12%,
+  20%,
+  66% {
+    opacity: 1;
+  }
+}
+
+@keyframes light-up {
+  from {
+    background: #6d6875;
+    box-shadow: none;
+  }
+}
+
+.plan {
+  padding-top: 8px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px 10px;
+}
+
+.plan li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.plan li > svg {
+  position: absolute;
+  top: 0;
+  left: calc(50% + 26px);
+  width: 24px;
+  height: 24px;
+  padding: 5px;
+  border-radius: 50%;
+  background: var(--success);
+  color: #fff;
+}
+
+.plan button {
+  transition: scale 200ms var(--ease-spring);
+}
+
+.plan button:hover {
+  scale: 1.14;
+}
+
+.typed {
+  height: 260px;
+  overflow: hidden;
+  font-size: 16px;
+  line-height: 31px;
+}
+
+.typed i {
+  display: inline-block;
+  width: 7px;
+  height: 15px;
+  margin-left: 1px;
+  background: var(--fg-muted);
+  vertical-align: -3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .typed i[data-on="false"] {
+    animation: caret 1s steps(2) 6;
+  }
+}
+
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+.answer {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  height: 260px;
+  text-align: center;
+}
+
+.answer b {
+  font-size: 76px;
+  font-weight: 700;
+  letter-spacing: -0.055em;
+  line-height: 1;
+}
+
+.answer p {
+  margin-top: 10px;
+  color: var(--fg-secondary);
+  font-size: 18px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .answer[data-state="looking"] .plush {
+    animation: rummage 520ms var(--ease-in-out) infinite alternate;
+  }
+
+  .answer[data-state="ready"] b {
+    animation: tower-rise 420ms var(--ease-spring);
+  }
+}
+
+@keyframes rummage {
+  from {
+    rotate: -4deg;
+  }
+  to {
+    rotate: 4deg;
+    translate: 0 -8px;
+  }
+}
+
+.sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  counter-reset: source;
+}
+
+.sources li {
+  counter-increment: source;
+  padding: 3px 10px 3px 4px;
+  border-radius: 999px;
+  background: var(--bg-active);
+  color: var(--fg-secondary);
+  font-size: 13px;
+}
+
+.sources li::before {
+  content: counter(source);
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--bg-surface);
+  font-size: 11px;
+}
+
+.sheet > .poster {
+  width: 376px;
+  max-width: 100%;
+  border-radius: 12px 10px 13px 11px;
+}
+
+.sheet:has(> .poster) {
+  grid-template-columns: minmax(0, 1fr) 96px;
+  gap: 14px;
+}
+
+.wall {
+  display: grid;
+  gap: 8px;
+}
+
+.wall label {
+  position: relative;
+  cursor: pointer;
+  transition: scale 200ms var(--ease-spring);
+}
+
+.wall label:hover,
+.wall label[data-on="true"] {
+  scale: 1.09;
+}
+
+.wall label[data-on="true"] .poster {
+  box-shadow: 0 0 0 3px var(--fg);
+}
+
+.wall label:has(:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 5px;
+}
+
+.wall .poster {
+  border-radius: 7px;
+}
+
+.wall input {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.notes {
+  display: grid;
+  gap: 12px;
+  font-size: 19px;
+  line-height: 1.35;
+}
+
+@media (max-width: 1240px) {
+  .floor-groups {
+    gap: 0 15px;
+    font-size: 17px;
+  }
+}
+
+@media (max-width: 960px) {
+  .floor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .floor-groups {
+    gap: 0 18px;
+    font-size: 17px;
+  }
+
+  .show:has(> .floor) {
+    margin-top: 22px;
+  }
+
+  .seat > button {
+    padding-inline: 4px 6px;
+  }
+
+  .seat[data-on="true"] > button {
+    padding-left: 10px;
+  }
+
+  .workplace {
+    margin: 2px 0 22px;
+  }
+
+  .workplace-top {
+    height: auto;
+    margin-bottom: 8px;
+  }
+
+  .desk-says {
+    align-self: auto;
+    max-width: none;
+    margin: 6px 0 0 14px;
+  }
+
+  .desk-says::before {
+    top: -7.5px;
+    left: 26px;
+    border-width: 1.5px 0 0 1.5px;
+  }
+
+  .sheet {
+    height: auto;
+    min-height: 190px;
+    margin-inline: 10px;
+    padding: 26px 18px 20px;
+  }
+
+  .lights {
+    grid-template-columns: repeat(8, 1fr);
+  }
+
+  .answer {
+    height: 180px;
+  }
+
+  .answer b {
+    font-size: 56px;
+  }
+
+  .sheet:has(> .poster) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wall {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .seat-line {
+    white-space: normal !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .floor-groups {
+    justify-content: space-between;
+    gap: 0;
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet {
+    animation: none;
+  }
+}

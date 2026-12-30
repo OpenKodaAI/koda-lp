@@ -309,7 +309,9 @@
   cursor: default;
 }
 
+/* Cut from black felt by hand: no two corners alike. */
 .btn-primary {
+  border-radius: 21px 17px 22px 18px / 19px 22px 17px 21px;
   background: var(--accent);
   color: var(--accent-fg);
 }
@@ -318,20 +320,31 @@
   background: var(--accent-hover);
 }
 
-.btn-quiet {
-  border: 1px solid var(--line-strong);
-  background: var(--bg-surface);
+/* Everything that is not the main thing is a word with a line under it. */
+.btn-quiet,
+.btn-plain {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 6px;
 }
 
-.btn-quiet:hover {
-  background: var(--bg-hover);
+.btn-quiet:hover,
+.btn-plain:hover {
+  text-decoration-color: currentcolor;
 }
 
 .btn-sm {
-  height: 36px;
-  padding-inline: 14px;
-  border-radius: 10px;
-  font-size: 14px;
+  height: 38px;
+  padding-inline: 15px;
+  font-size: 14.5px;
+}
+
+/* A word has no box, so it lines up with the words above it. */
+.btn-quiet,
+.btn-plain {
+  min-width: 28px;
+  padding-inline: 0;
 }
 
 .link {
@@ -357,4 +370,69 @@
   font-family: var(--font-mono);
   font-size: 11px;
 }
+}
+
+/* ---- Buttons with someone inside ---- */
+.eyes {
+  display: inline-flex;
+  gap: 5px;
+  margin-left: 2px;
+  translate: 0 0;
+  transition: translate 180ms var(--ease-out);
+}
+
+.eyes i {
+  width: 7px;
+  height: 13px;
+  border-radius: 4px;
+  background: currentcolor;
+}
+
+.btn:hover .eyes {
+  translate: -3px 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .eyes i {
+    animation: eyes-blink 5.2s 1.4s infinite;
+  }
+}
+
+@keyframes eyes-blink {
+  0%,
+  94%,
+  100% {
+    scale: 1 1;
+  }
+  96.5% {
+    scale: 1 0.12;
+  }
+}
+
+/* ---- Objects made of fur (src/koda/plush) ---- */
+.plush {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  vertical-align: bottom;
+}
+
+.plush > svg {
+  position: absolute;
+  inset: 0;
+}
+
+.rail-plank {
+  display: block;
+  width: 100%;
+}
+
+/* Without scripts nothing measures the plank, so it is cut to length. */
+html:not([data-js]) .rail-plank {
+  overflow: hidden;
+}
+
+.plush > canvas {
+  position: absolute;
+  max-width: none;
 }

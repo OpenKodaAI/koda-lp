@@ -7,6 +7,7 @@ import { Mascot } from "@/koda/mascots/Mascot";
 import { agent } from "@/koda/team";
 import { cn } from "@/lib/cn";
 import { focusLater } from "@/lib/focus-later";
+import { Show, type Act } from "./show";
 import { did } from "./store";
 import "./review-desk.css";
 
@@ -158,7 +159,25 @@ export function ReviewDesk({
   };
   const button = buttons[stage];
 
+  /** Juno reads two files out loud and leaves the note for you to send. */
+  const script = async (act: Act) => {
+    await act.press('[data-file="AddressForm.tsx"]');
+    await act.wait(700);
+    await act.point('[data-line="23"]');
+    act.say("The country picks the pattern. Good");
+    await act.wait(2000);
+    await act.press('[data-file="validators.ts"]');
+    await act.wait(500);
+    await act.point(`[data-line="${note.line}"]`);
+    act.say("But lowercase gets through here");
+    await act.wait(2000);
+    await act.point("[data-send]");
+    act.say("Send it, and Rune fixes the line");
+    await act.wait(2800);
+  };
+
   return (
+    <Show who="juno" doing="reading the changes" script={script}>
     <div ref={root} className="desk">
       <p className="desk-branch">
         <GitBranch className="size-3.5" aria-hidden />
@@ -200,7 +219,7 @@ export function ReviewDesk({
                   const cut = f.path.lastIndexOf("/") + 1;
                   return (
                     <li key={f.path} data-on={f.path === selected}>
-                      <button type="button" className="desk-file" aria-pressed={f.path === selected} onClick={() => { setSelected(f.path); setWriting(undefined); }}>
+                      <button type="button" className="desk-file" data-file={f.path.slice(cut)} aria-pressed={f.path === selected} onClick={() => { setSelected(f.path); setWriting(undefined); }}>
                         <span className="truncate">{f.path.slice(cut)}</span>
                         <span className="desk-counts">
                           <span className="text-success">+{f.added}</span>
@@ -277,6 +296,7 @@ export function ReviewDesk({
                     <div
                       className={cn("desk-line", swapped && "desk-line-new")}
                       data-kind={line.kind}
+                      data-line={line.new ?? undefined}
                       onClick={() => line.new !== null && window.matchMedia("(hover: none)").matches && setWriting(line.new)}
                     >
                       <span className="desk-number">{line.old}</span>
@@ -306,7 +326,7 @@ export function ReviewDesk({
                           </p>
                           <p>{n.body}</p>
                           {n.state === "open" ? (
-                            <button type="button" className="btn btn-sm btn-quiet mt-3" onClick={() => send(n.id)}>
+                            <button type="button" className="btn btn-sm btn-quiet mt-3" data-send onClick={() => send(n.id)}>
                               <Mascot spec={agent("rune").spec} size={22} animated={false} />
                               Send to Rune
                             </button>
@@ -334,7 +354,7 @@ export function ReviewDesk({
                             Note for line {line.new}
                           </label>
                           <textarea id="desk-note" name="note" rows={2} maxLength={240} autoFocus placeholder="What should Rune change here?" />
-                          <span className="mt-2 flex gap-2">
+                          <span className="mt-2 flex gap-5">
                             <button type="submit" className="btn btn-sm btn-primary">
                               Send to Rune
                             </button>
@@ -353,5 +373,6 @@ export function ReviewDesk({
         </div>
       </div>
     </div>
+    </Show>
   );
 }

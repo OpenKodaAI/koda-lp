@@ -1,6 +1,6 @@
 import source from "./source.json";
 
-export const SITE_URL = "https://koda.dev";
+export const SITE_URL = "https://koda.ryaneloy.dev";
 export const REPO_URL = "https://github.com/ryan-mf-eloy/koda";
 export const LIVE_URL = "/live/index.html";
 

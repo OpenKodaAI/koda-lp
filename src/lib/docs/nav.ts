@@ -18,12 +18,11 @@ export const sections: DocSection[] = [
     id: "start",
     label: "Start here",
     host: "nova",
-    about: "What Koda is, how to run it and what is real today.",
+    about: "What Koda is, how to run it and a tour of a working day.",
     pages: [
       { slug: "start/what-is-koda", title: "What Koda is" },
       { slug: "start/run", title: "Run it" },
       { slug: "start/tour", title: "A ten-minute tour" },
-      { slug: "start/status", title: "What works today" },
     ],
   },
   {

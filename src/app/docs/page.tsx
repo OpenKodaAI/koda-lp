@@ -3,11 +3,16 @@ import Link from "next/link";
 import { Mascot } from "@/koda/mascots/Mascot";
 import { agent } from "@/koda/team";
 import { sections } from "@/lib/docs/nav";
+import { shareCard } from "@/lib/docs/share";
+
+const DESCRIPTION =
+  "How Koda works, screen by screen and process by process: agents, chat, tasks, automations, code, providers, safety and the Core.";
 
 export const metadata: Metadata = {
   title: { absolute: "Koda docs" },
-  description: "How Koda works, screen by screen and process by process: agents, chat, tasks, automations, code, providers, safety and the Core.",
+  description: DESCRIPTION,
   alternates: { canonical: "/docs" },
+  ...shareCard("Koda docs", DESCRIPTION, "/docs"),
 };
 
 export default function DocsHome() {

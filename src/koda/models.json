@@ -1,0 +1,112 @@
+[
+  {
+    "id": "claude-sonnet-5-6",
+    "name": "Claude Sonnet 5.6",
+    "from": "Anthropic",
+    "brand": "claude",
+    "efforts": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+    ],
+    "start": "medium",
+    "docs": "https://platform.claude.com/docs/en/build-with-claude/effort"
+  },
+  {
+    "id": "gpt-6.3-astra",
+    "name": "GPT-6.3 Astra",
+    "from": "OpenAI",
+    "brand": "openai",
+    "efforts": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+    ],
+    "start": "medium",
+    "docs": "https://developers.openai.com/api/docs/models/gpt-6.3-astra"
+  },
+  {
+    "id": "gemini-4-neon",
+    "name": "Gemini 4 Neon",
+    "from": "Google",
+    "brand": "gemini",
+    "efforts": [
+      "low",
+      "medium",
+      "high",
+      "xhigh"
+    ],
+    "start": "high",
+    "docs": "https://ai.google.dev/gemini-api/docs/generate-content/thinking"
+  },
+  {
+    "id": "grok-4.7",
+    "name": "Grok 4.7",
+    "from": "xAI",
+    "brand": "grok",
+    "efforts": [
+      "low",
+      "medium",
+      "high",
+      "xhigh"
+    ],
+    "start": "high",
+    "docs": "https://docs.x.ai/developers/models/grok-4.7"
+  },
+  {
+    "id": "mistral-large-4",
+    "name": "Mistral Large 4",
+    "from": "Mistral",
+    "brand": "mistral",
+    "efforts": [
+      "low",
+      "medium",
+      "high"
+    ],
+    "start": "high",
+    "docs": "https://docs.mistral.ai/inference/conversations/reasoning"
+  },
+  {
+    "id": "deepseek-v4-pro",
+    "name": "DeepSeek V4 Pro",
+    "from": "DeepSeek",
+    "brand": "deepseek",
+    "efforts": [
+      "none",
+      "low",
+      "high",
+      "max"
+    ],
+    "start": "high",
+    "docs": "https://api-docs.deepseek.com/guides/thinking_mode/"
+  },
+  {
+    "id": "claude-haiku-5-5",
+    "name": "Claude Haiku 5.5",
+    "from": "Anthropic, small and quick",
+    "brand": "claude",
+    "efforts": [
+      "none",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+    ],
+    "start": "medium",
+    "docs": "https://platform.claude.com/docs/en/build-with-claude/effort"
+  },
+  {
+    "id": "qwen/qwen3-coder-30b",
+    "name": "Qwen3 Coder 30B",
+    "from": "On your computer, through Ollama",
+    "brand": "qwen",
+    "efforts": [],
+    "start": null,
+    "docs": "https://ollama.com/library/qwen3-coder"
+  }
+]

@@ -1,9 +1,6 @@
 ---
 title: Your data and secrets
 summary: Everything Koda knows is on your computer, in one database and a few folders. API keys sit encrypted in a vault that the interface cannot read.
-today:
-  browser: Nothing is stored except your preferences
-  desktop: Storage, the vault and backups are real. Export and delete are not connected yet
 source: docs/spec/logic/L02-storage.md
 ---
 
@@ -54,11 +51,10 @@ matters to you, turn on disk encryption: FileVault on macOS or BitLocker on Wind
 Koda copies the database before every upgrade of its format and once a day, and keeps the last seven daily
 copies.
 
-A full export exists in the Core, and it leaves secrets out, so you will enter keys again on a new machine.
-The button for it in **Settings → Privacy & data** is not connected yet.
+To move to another machine, copy the data folder while Koda is closed. Secrets stay locked to the old
+system, so you will enter your keys again.
 
 ## Delete everything
 
-The **Delete all data** button is not connected yet either. Today, quit Koda and delete its data folder,
-which is `Koda Dev` when you run from source. That removes the database, the vault, logs and backups. Files
+Quit Koda and delete its data folder, which is `Koda Dev` when you run from source. That removes the database, the vault, logs and backups. Files
 your agents made in `~/Koda` stay until you delete them yourself.

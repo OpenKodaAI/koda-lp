@@ -2,19 +2,24 @@
 
 import { memo, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { AnimatePresence, motion, useInView } from "framer-motion";
-import { Check, Dices, UserPlus } from "lucide-react";
+import { Binoculars, BookOpen, Bug, CalendarDays, ListChecks, Rocket, ScrollText, type LucideIcon } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
-import { EffortPill, EffortSlider, effortNotes, type Effort } from "@/components/effort/effort-slider";
+import { effortNames, EffortRange, EffortSlider } from "@/components/effort/effort-slider";
 import type { Brand } from "@/koda/brands";
 import { mascotAccessories } from "@/koda/mascots/catalog";
-import { mascotHueColor, mascotHues, mascotPalette } from "@/koda/mascots/color";
+import { mascotHueColor, mascotHues } from "@/koda/mascots/color";
 import { Mascot, type MascotReaction } from "@/koda/mascots/Mascot";
 import { mascotShapes } from "@/koda/mascots/shapes";
-import type { MascotSpec } from "@/koda/mascots/types";
-import { cn } from "@/lib/cn";
+import type { MascotHue, MascotSpec } from "@/koda/mascots/types";
+import { disc } from "@/koda/plush/objects";
+import { Plush } from "@/koda/plush/plush";
+import { models, nearestEffort, type Effort, type Model } from "@/koda/models";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
-import { Section } from "./section";
+import { useWide } from "@/lib/use-wide";
 import { focusLater } from "@/lib/focus-later";
+import { Section } from "./section";
+import { Show, type Act } from "./show";
+import { Words } from "./words";
 import { setTeammate, useTeammate, type Teammate } from "./store";
 
 const names = ["Pip", "Moss", "Otto", "Lumen", "Biscuit", "Tofu", "Wren", "Miso", "Clover", "Figo", "Zuca", "Bento"];
@@ -23,16 +28,29 @@ const labels: Record<string, string> = { none: "Nothing", tophat: "Top hat", bow
 const label = (id: string) => labels[id] ?? id[0]!.toUpperCase() + id.slice(1);
 const pick = <T,>(list: readonly T[]) => list[Math.floor(Math.random() * list.length)]!;
 
-/** Models of the app's sample catalogue, with the effort levels each one offers there. */
-const models: { id: string; name: string; from: string; brand: Brand; efforts: Effort[] }[] = [
-  { id: "claude", name: "Claude Sonnet 5.5", from: "Anthropic", brand: "claude", efforts: ["off", "low", "medium", "high", "max"] },
-  { id: "gpt", name: "GPT-6 Astra", from: "OpenAI", brand: "openai", efforts: ["off", "low", "medium", "high"] },
-  { id: "gemini", name: "Gemini 3.5 Pro", from: "Google", brand: "gemini", efforts: ["low", "high"] },
-  { id: "grok", name: "Grok 4.7", from: "xAI", brand: "grok", efforts: ["low", "high"] },
-  { id: "mistral", name: "Mistral Large 3", from: "Mistral", brand: "mistral", efforts: ["low", "medium", "high"] },
-  { id: "deepseek", name: "DeepSeek V4", from: "DeepSeek", brand: "deepseek", efforts: ["off", "high"] },
-  { id: "qwen", name: "Qwen3 Coder 32B", from: "On your computer, through Ollama", brand: "qwen", efforts: [] },
+/** What happens before an answer, level by level, in the app's own terms. */
+const paths: Record<Effort, string[]> = {
+  none: ["Answer"],
+  minimal: ["Glance", "Answer"],
+  low: ["Think", "Answer"],
+  medium: ["Think", "Plan", "Answer"],
+  high: ["Think", "Plan", "Answer", "Check"],
+  xhigh: ["Think", "Plan", "Answer", "Check", "Recheck"],
+  max: ["Think", "Explore", "Compare", "Plan", "Answer", "Check", "Recheck"],
+};
+
+/** Skills of the sample workspace. */
+const skills: { name: string; icon: LucideIcon; hue: MascotHue }[] = [
+  { name: "Release notes", icon: ScrollText, hue: "coral" },
+  { name: "Code review", icon: ListChecks, hue: "moss" },
+  { name: "Bug triage", icon: Bug, hue: "honey" },
+  { name: "Rival watch", icon: Binoculars, hue: "sky" },
+  { name: "Launch list", icon: Rocket, hue: "iris" },
+  { name: "Weekly recap", icon: CalendarDays, hue: "orchid" },
 ];
+/** A tuft of every dye. */
+const dyes = Object.fromEntries(mascotHues.map((hue) => [hue, disc(hue)]));
+const patches = Object.fromEntries(skills.map((skill) => [skill.name, disc(skill.hue)]));
 
 const tools: { brand: Brand; name: string }[] = [
   { brand: "slack", name: "Slack" },
@@ -41,8 +59,12 @@ const tools: { brand: Brand; name: string }[] = [
   { brand: "google-drive", name: "Google Drive" },
   { brand: "figma", name: "Figma" },
 ];
-const levels = ["Off", "Read", "Read & write"] as const;
-type Access = (typeof levels)[number];
+const levels = [
+  ["Off", "nothing"],
+  ["Read", "read"],
+  ["Read & write", "read & write"],
+] as const;
+type Access = (typeof levels)[number][0];
 
 const tabs = ["Look", "Brain", "Abilities"] as const;
 type Tab = (typeof tabs)[number];
@@ -79,10 +101,17 @@ export function HireSection() {
   const [role, setRole] = useState("Release manager");
   const [spec, setSpec] = useState<MascotSpec>({ seed: "pip", shape: "cloud", hue: "honey", accessory: "cap" });
   const [model, setModel] = useState(models[0]!);
-  const [effort, setEffort] = useState<Effort>("medium");
+  const [effort, setEffort] = useState<Effort>(models[0]!.start ?? "medium");
   const [access, setAccess] = useState<Record<string, Access>>({ Slack: "Read" });
+  const [learned, setLearned] = useState<string[]>(["Release notes"]);
+  // After a change of effort it thinks for as long as the new level takes.
+  const [pondering, setPondering] = useState(false);
+  const pondered = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(pondered.current), []);
   const [reaction, setReaction] = useState<MascotReaction>();
   const teammate = useTeammate();
+  const wide = useWide();
+  const reduced = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
   const near = useInView(ref, { once: true, margin: "600px" });
 
@@ -94,17 +123,19 @@ export function HireSection() {
     setName(teammate.name);
     setRole(teammate.role);
     setSpec(teammate.spec);
-    setModel(models.find((m) => m.id === teammate.model) ?? models[0]!);
-    if (teammate.effort) setEffort(teammate.effort);
+    const chosen = models.find((m) => m.id === teammate.model) ?? models[0]!;
+    setModel(chosen);
+    if (teammate.effort) setEffort(nearestEffort(teammate.effort, chosen.efforts));
     if (teammate.access) setAccess(teammate.access as Record<string, Access>);
+    if (teammate.skills) setLearned(teammate.skills);
   }, [teammate]);
 
   const known = name.trim();
   const greeting = useTyped(
-    known ? `Hi, I'm ${known}. Tell me what you need and I'll take it from there.` : "Hi! Give me a name and tell me what you need.",
+    known ? `Hi, I'm ${known}!` : "Hi! What is my name?",
   );
   const connected = tools.filter((tool) => (access[tool.name] ?? "Off") !== "Off");
-  const draft: Teammate = { name: known || "Pip", role: role.trim(), spec, model: model.id, effort, access };
+  const draft: Teammate = { name: known || "Pip", role: role.trim(), spec, model: model.id, effort, access, skills: learned };
   const joined = teammate !== null && JSON.stringify({ ...teammate, spec: { ...teammate.spec } }) === JSON.stringify(draft);
 
   const react = (kind: MascotReaction["kind"]) => setReaction((r) => ({ kind, key: Number(r?.key ?? 0) + 1 }));
@@ -112,12 +143,81 @@ export function HireSection() {
     setSpec((s) => ({ ...s, ...part }));
     react("curious");
   };
-  const chooseModel = (next: (typeof models)[number]) => {
+  const ponder = (level: Effort) => {
+    clearTimeout(pondered.current);
+    setPondering(true);
+    pondered.current = setTimeout(() => setPondering(false), 300 + paths[level].length * 420);
+  };
+  const chooseEffort = (next: Effort) => {
+    setEffort(next);
+    ponder(next);
+  };
+  const chooseModel = (next: Model) => {
     setModel(next);
-    // The nearest level the new model has, as Koda rounds it.
-    if (next.efforts.length && !next.efforts.includes(effort)) setEffort(next.efforts.at(-1)!);
+    // Koda keeps your level when the new model has it, and rounds to the nearest when it does not.
+    setEffort((level) => nearestEffort(level, next.efforts));
     react("nod");
   };
+  const teach = (skill: string) => {
+    setLearned((list) => (list.includes(skill) ? list.filter((s) => s !== skill) : [...list, skill]));
+    react(learned.includes(skill) ? "curious" : "happy");
+  };
+
+  /** Pixel makes someone, and stops where the hiring starts. */
+  const script = async (act: Act) => {
+    if (teammate && !wide) return;
+    if (teammate) {
+      // You already have someone: only turn the pages.
+      for (const t of ["Brain", "Abilities", "Look"]) {
+        await act.press(`#maker-tab-${t}`);
+        await act.wait(1600);
+      }
+      return;
+    }
+    await act.press('label[title="Star"]');
+    await act.wait(350);
+    await act.press('label[title="Mint"]');
+    await act.wait(350);
+    await act.press('label[title="Top hat"]');
+    act.say("Obviously");
+    await act.wait(1100);
+    if (!wide) {
+      // On a phone the three pages have different heights, and turning them would move the screen.
+      await act.press('label[title="Glasses"]');
+      await act.wait(900);
+      return;
+    }
+    await act.press("#maker-tab-Brain");
+    await act.wait(500);
+    await act.press('[data-model="mistral-large-4"]');
+    act.say("This one has three levels");
+    await act.wait(1700);
+    await act.press('[data-model="claude-sonnet-5-6"]');
+    act.say("This one has five");
+    await act.wait(1300);
+    for (const level of ["high", "xhigh", "max"] as const) {
+      chooseEffort(level);
+      await act.wait(260);
+      await act.point(".effort-thumb");
+      await act.wait(200);
+    }
+    act.say("Give it a moment");
+    await act.wait(3000);
+    chooseEffort("medium");
+    await act.wait(260);
+    await act.point(".effort-thumb");
+    await act.wait(500);
+    await act.press("#maker-tab-Abilities");
+    await act.wait(300);
+    await act.press('[data-skill="Launch list"]');
+    await act.wait(300);
+    await act.press('[data-skill="Weekly recap"]');
+    await act.wait(700);
+    await act.point("[data-join]");
+    act.say("The hiring is yours");
+    await act.wait(2600);
+  };
+
   const surprise = () => {
     const next = pick(names.filter((n) => n !== name));
     setName(next);
@@ -148,22 +248,16 @@ export function HireSection() {
   return (
     <Section
       id="hire"
-      head="stack"
       title="Make a teammate"
-      intro={
-        <p>
-          A look, a brain and a few abilities. In the app it takes about two minutes. Make one here and
-          it stays with the team for the rest of the page.
-        </p>
-      }
     >
+      <Show who="pixel" doing="making someone" script={script} perch className="mt-6 max-sm:mt-16">
       <div ref={ref} className="maker">
         <div className="maker-stage" style={{ "--halo": mascotHueColor(spec.hue, { l: 0.8, c: 0.12, alpha: 0.5 }) } as CSSProperties}>
           <p className="maker-says">
             <span className="sr-only">{known ? `Hi, I'm ${known}.` : ""}</span>
             <span aria-hidden>{greeting.shown || " "}</span>
           </p>
-          <Mascot spec={spec} mood={joined ? "success" : greeting.typing ? "speaking" : "idle"} size={280} reaction={reaction} className="maker-koda" />
+          <Mascot spec={spec} mood={pondering ? "thinking" : joined ? "success" : greeting.typing ? "speaking" : "idle"} size={280} reaction={reaction} className="maker-koda" />
           <label className="sr-only" htmlFor="maker-name">
             Name
           </label>
@@ -175,7 +269,7 @@ export function HireSection() {
           <p className="maker-facts">
             <BrandLogo brand={model.brand} />
             {model.name}
-            {model.efforts.length ? <EffortPill effort={effort} /> : null}
+            {model.efforts.length ? <span className="text-fg-muted">{effortNames[effort]}</span> : null}
             <span className="maker-tools">
               <AnimatePresence initial={false}>
                 {connected.map((tool) => (
@@ -191,6 +285,12 @@ export function HireSection() {
                   </motion.span>
                 ))}
               </AnimatePresence>
+              {learned.length ? (
+                <span className="maker-learned" title={learned.join(", ")}>
+                  <BookOpen className="size-4" strokeWidth={1.75} aria-hidden />
+                  {learned.length} {learned.length === 1 ? "skill" : "skills"}
+                </span>
+              ) : null}
             </span>
           </p>
         </div>
@@ -230,15 +330,12 @@ export function HireSection() {
                 <fieldset>
                   <legend>Coat</legend>
                   <div className="maker-options">
-                    {mascotHues.map((hue) => {
-                      const palette = mascotPalette(hue);
-                      return (
-                        <label key={hue} className="maker-option maker-swatch" title={label(hue)}>
-                          <input type="radio" name="hue" checked={spec.hue === hue} onChange={() => change({ hue })} aria-label={label(hue)} />
-                          <span style={{ background: `radial-gradient(circle at 35% 28%, ${palette.light}, ${palette.base} 45%, ${palette.dark})` }} />
-                        </label>
-                      );
-                    })}
+                    {mascotHues.map((hue) => (
+                      <label key={hue} className="maker-option maker-swatch" title={label(hue)}>
+                        <input type="radio" name="hue" checked={spec.hue === hue} onChange={() => change({ hue })} aria-label={label(hue)} />
+                        <Plush parts={dyes[hue]!.parts} box={dyes[hue]!.box} width={34} seed={hue} />
+                      </label>
+                    ))}
                   </div>
                 </fieldset>
                 <fieldset>
@@ -247,7 +344,7 @@ export function HireSection() {
                     {mascotAccessories.map((accessory) => (
                       <label key={accessory} className="maker-option" title={label(accessory)}>
                         <input type="radio" name="accessory" checked={spec.accessory === accessory} onChange={() => change({ accessory })} aria-label={label(accessory)} />
-                        {near ? <Option spec={{ seed: "option", shape: "circle", hue: "fog", accessory }} /> : null}
+                        {near ? <Option spec={{ seed: "option", shape: "circle", hue: spec.hue, accessory }} /> : null}
                       </label>
                     ))}
                   </div>
@@ -258,16 +355,22 @@ export function HireSection() {
             {tab === "Brain" ? (
               <>
                 <fieldset>
-                  <legend>Model, from the providers you connect</legend>
+                  <legend className="sr-only">Model</legend>
                   <div className="maker-models">
                     {models.map((m) => (
-                      <label key={m.id} className="maker-model">
+                      <label key={m.id} className="maker-model" data-model={m.id}>
                         <input type="radio" name="model" checked={m.id === model.id} onChange={() => chooseModel(m)} />
-                        <BrandLogo brand={m.brand} size={22} />
+                        {m.id === model.id ? (
+                          <motion.span className="maker-there" layoutId={reduced ? undefined : "maker-there"} transition={{ type: "spring", stiffness: 260, damping: 22 }}>
+                            <Mascot spec={spec} size={48} animated={false} extras={false} />
+                          </motion.span>
+                        ) : null}
+                        <BrandLogo brand={m.brand} size={24} />
                         <span>
                           <b>{m.name}</b>
                           <small>{m.from}</small>
                         </span>
+                        <EffortRange levels={m.efforts} value={m.id === model.id ? effort : undefined} />
                       </label>
                     ))}
                   </div>
@@ -277,65 +380,72 @@ export function HireSection() {
                     <label htmlFor="maker-effort" className="maker-legend">
                       How hard it thinks
                     </label>
-                    <EffortSlider id="maker-effort" levels={model.efforts} value={effort} onChange={(next) => { setEffort(next); react(next === "max" ? "happy" : "nod"); }} />
-                    <p className="mt-3 min-h-[3em] text-[15px] text-fg-secondary">{effortNotes[effort]}</p>
+                    <EffortSlider id="maker-effort" levels={model.efforts} value={effort} start={model.start} onChange={chooseEffort} />
+                    <ol key={effort} className="think" aria-label="What happens before the answer" style={{ "--steps": paths[effort].length } as CSSProperties}>
+                      <span className="think-walker" aria-hidden>
+                        <Mascot spec={spec} size={50} mood="working" extras={false} />
+                      </span>
+                      {paths[effort].map((step) => (
+                        <li key={step} data-answer={step === "Answer" || undefined}>
+                          {step}
+                        </li>
+                      ))}
+                    </ol>
                   </div>
                 ) : (
-                  <p className="text-[15px] text-fg-secondary">
-                    This model has no effort control, so Koda does not show one. It runs on your own machine
-                    and sends nothing out.
-                  </p>
+                  <p className="text-[17px] text-fg-secondary">No effort to set. It runs on your own machine.</p>
                 )}
               </>
             ) : null}
 
             {tab === "Abilities" ? (
+              <>
               <fieldset>
-                <legend>What it may touch in the services you connect</legend>
+                <legend>Knows from day one</legend>
+                <div className="maker-skills">
+                  {skills.map(({ name: skill, icon: Icon }) => (
+                    <button key={skill} type="button" className="badge" data-skill={skill} aria-pressed={learned.includes(skill)} onClick={() => teach(skill)}>
+                      <span>
+                        <Plush parts={patches[skill]!.parts} box={patches[skill]!.box} width={66} seed={skill} />
+                        <Icon className="size-6" strokeWidth={2.2} aria-hidden />
+                      </span>
+                      {skill}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>May touch</legend>
                 <ul className="maker-access">
                   {tools.map((tool) => {
                     const value = access[tool.name] ?? "Off";
                     return (
                       <li key={tool.name}>
-                        <BrandLogo brand={tool.brand} size={22} />
-                        <span id={`tool-${tool.brand}`} className="font-medium">
-                          {tool.name}
-                        </span>
-                        <span role="radiogroup" aria-labelledby={`tool-${tool.brand}`} className="segmented">
-                          {levels.map((level) => (
-                            <label key={level} className={cn(value === level && "on")}>
-                              <input
-                                type="radio"
-                                name={`access-${tool.brand}`}
-                                checked={value === level}
-                                onChange={() => {
-                                  setAccess((a) => ({ ...a, [tool.name]: level }));
-                                  react(level === "Off" ? "curious" : "happy");
-                                }}
-                              />
-                              {level}
-                            </label>
-                          ))}
-                        </span>
+                        <BrandLogo brand={tool.brand} size={24} />
+                        <span className="font-semibold">{tool.name}</span>
+                        <Words
+                          label={tool.name}
+                          options={levels}
+                          value={value}
+                          onChange={(level) => {
+                            setAccess((a) => ({ ...a, [tool.name]: level }));
+                            react(level === "Off" ? "curious" : "happy");
+                          }}
+                        />
                       </li>
                     );
                   })}
                 </ul>
-                <p className="mt-4 text-[15px] text-fg-secondary">
-                  Skills and knowledge go here too: the way you write release notes, the brand guide, a folder
-                  of docs.
-                </p>
               </fieldset>
+              </>
             ) : null}
           </div>
 
-          <div className="mt-7 flex flex-wrap items-center gap-3">
+          <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2">
             <button type="button" className="btn btn-primary" data-join onClick={join} aria-disabled={joined}>
-              {joined ? <Check className="size-4" aria-hidden /> : <UserPlus className="size-4" aria-hidden />}
               {joined ? `${draft.name} is on the team` : teammate ? `Update ${teammate.name}` : "Add to the team"}
             </button>
             <button type="button" className="btn btn-quiet" onClick={surprise}>
-              <Dices className="size-4" aria-hidden />
               Surprise me
             </button>
             {teammate ? (
@@ -344,11 +454,12 @@ export function HireSection() {
               </button>
             ) : null}
           </div>
-          <p className="mt-4 text-sm text-fg-muted" role="status">
-            {teammate ? `Look down: ${teammate.name} is on the status bar, on Home's list and in the channel, and will be here next time too.` : "It joins the others on the status bar, on Home and in the channel."}
+          <p className="mt-3 min-h-[1.6em] text-[17px] font-semibold" role="status">
+            {teammate ? "Look down." : ""}
           </p>
         </div>
       </div>
+      </Show>
     </Section>
   );
 }

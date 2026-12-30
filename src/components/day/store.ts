@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { focusLater } from "@/lib/focus-later";
-import type { Effort } from "@/components/effort/effort-slider";
+import type { Effort } from "@/koda/models";
 import type { AgentMood, MascotSpec } from "@/koda/mascots/types";
 import type { Chapter } from "./schedule";
 
@@ -51,9 +51,11 @@ export interface Deeds {
   task: string;
   /** Opened the pull request at the desk. */
   requested: boolean;
+  /** Pulled the switch that stops everyone. */
+  halted: boolean;
 }
 
-const morning: Deeds = { merged: false, retried: false, label: "open", mode: "ask", atDoor: true, task: "planned", requested: false };
+const morning: Deeds = { merged: false, retried: false, label: "open", mode: "ask", atDoor: true, task: "planned", requested: false, halted: false };
 const deedStore = createStore<Deeds>(morning);
 
 /** The day remembers: every section, the status bar and tomorrow's digest read from here. */
@@ -101,6 +103,7 @@ export function waitingOnYou(deeds: Deeds, chapter: Chapter, order: Chapter[]): 
 
 /** An agent's mood: the schedule's, unless what you did (or did not do) says otherwise. */
 export function moodOf(id: string, scheduled: AgentMood, deeds: Deeds, chapter: Chapter, order: Chapter[]): AgentMood {
+  if (deeds.halted && scheduled !== "sleeping") return "idle";
   if (id === "juno") {
     // Unanswered, Juno stays up all night.
     if (!deeds.merged || (deeds.label === "open" && after(chapter, "chat", order))) return "waiting";
@@ -121,6 +124,7 @@ export interface Teammate {
   model?: string;
   effort?: Effort;
   access?: Record<string, string>;
+  skills?: string[];
 }
 
 const KEY = "koda:teammate";

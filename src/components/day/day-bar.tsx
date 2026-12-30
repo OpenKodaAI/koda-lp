@@ -16,7 +16,9 @@ const icon = { className: "size-3.5 shrink-0", strokeWidth: 1.75, "aria-hidden":
 export function DayBar() {
   const index = useChapter();
   const chapter = chapters[index]!;
-  const needsYou = waitingOnYou(useDeeds(), chapter, chapters);
+  const deeds = useDeeds();
+  const needsYou = waitingOnYou(deeds, chapter, chapters);
+  const running = deeds.halted ? 0 : chapter.running;
   const people = team.length + (useTeammate() ? 1 : 0);
   const Sky = index >= NIGHT_FROM ? Moon : Sun;
 
@@ -62,8 +64,8 @@ export function DayBar() {
 
       <span className="flex shrink-0 items-center gap-4" title="Figures from the sample day this page follows">
         <span className="flex items-center gap-1.5 max-xl:hidden">
-          <span className={cn("size-2 rounded-full", chapter.running ? "bg-warning" : "bg-line-strong")} aria-hidden />
-          <span className="tabular">{chapter.running} running</span>
+          <span className={cn("size-2 rounded-full", deeds.halted ? "bg-danger" : running ? "bg-warning" : "bg-line-strong")} aria-hidden />
+          <span className="tabular">{deeds.halted ? "All stopped" : `${running} running`}</span>
         </span>
         <span className={cn("flex items-center gap-1.5", needsYou > 0 ? "text-fg" : "max-md:hidden")}>
           <CircleHelp {...icon} className={cn(icon.className, needsYou > 0 && "text-warning")} />

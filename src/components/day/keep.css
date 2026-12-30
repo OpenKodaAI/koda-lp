@@ -1,0 +1,409 @@
+/* The things of the day, in a row. The one you pick goes with Sage. */
+.items {
+  display: flex;
+  gap: clamp(10px, 3.4vw, 48px);
+}
+
+.items label {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  height: 112px;
+  color: var(--fg-muted);
+  font-size: 16px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.items .plush {
+  transition:
+    translate 260ms var(--ease-spring),
+    opacity 260ms var(--ease-out);
+}
+
+.items label:hover .plush {
+  translate: 0 -6px;
+}
+
+.items label[data-on="true"] {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.items label[data-on="true"] .plush {
+  opacity: 0.16;
+}
+
+.items label:has(:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 5px;
+  border-radius: 12px;
+}
+
+.items input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* A lit room at night, and the dark outside. */
+.house {
+  --floor: 40px;
+  /* Where the roof starts and ends, and how thick it is. */
+  --eave: 122px;
+  --ridge: 16px;
+  --beam: 18px;
+  container-type: inline-size;
+  position: relative;
+  height: 398px;
+  margin-top: 20px;
+  overflow: hidden;
+  border-radius: 28px 31px 26px 30px / 30px 27px 31px 26px;
+  background: radial-gradient(60% 90% at 88% 20%, #26305e, transparent), linear-gradient(#0c1230, #1a2047);
+}
+
+.house::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: auto 0 0;
+  height: var(--floor);
+  background: #1d3326;
+}
+
+.house-inside {
+  z-index: 1;
+  position: absolute;
+  inset: 0 27% 0 0;
+  overflow: hidden;
+  background: radial-gradient(56% 74% at 50% 14%, #ffe2a4, transparent 74%), #b8743d;
+  clip-path: polygon(0 var(--eave), 50% var(--ridge), 100% var(--eave), 100% 100%, 0 100%);
+}
+
+.house-inside::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--floor);
+  background: #6d3d22;
+}
+
+/* Two beams of the same wood as the desks. They follow the slope at any width. */
+.roof {
+  --run: 36.5cqw;
+  --rise: calc(var(--eave) - var(--ridge));
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--eave) - var(--beam) / 2);
+  left: 0;
+  width: calc(hypot(var(--run), var(--rise)) + var(--beam) / 2);
+  rotate: atan2(calc(-1 * var(--rise)), var(--run));
+  transform-origin: 0 50%;
+}
+
+.roof-right {
+  top: calc(var(--ridge) - var(--beam) / 2);
+  left: var(--run);
+  width: calc(hypot(var(--run), var(--rise)) + 18px);
+  rotate: atan2(var(--rise), var(--run));
+}
+
+/* Sage waits on the top edge of the night. */
+@media (min-width: 961px) {
+  .show:has(> .house) > .presenter {
+    top: 82px;
+    bottom: auto;
+  }
+
+  .show:has(> .house) > .presenter > .presenter-shelf {
+    display: none;
+  }
+}
+
+.house-lamp {
+  z-index: 1;
+  position: absolute !important;
+  top: 32px;
+  left: 36.5%;
+  translate: -50% 0;
+}
+
+.spot {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(var(--floor) - 7px);
+  left: calc(var(--x) * 1%);
+  translate: -50% 0;
+  transition: scale 260ms var(--ease-spring);
+  transform-origin: 50% 100%;
+}
+
+.spot[data-on="true"] {
+  animation: spot-takes 520ms 780ms var(--ease-spring);
+}
+
+@keyframes spot-takes {
+  40% {
+    scale: 1.07 0.94;
+  }
+}
+
+.spot[data-off] {
+  opacity: 0.55;
+  filter: saturate(0.4);
+}
+
+.dial {
+  position: absolute;
+  top: 24%;
+  left: 50%;
+  width: 40%;
+  aspect-ratio: 1;
+  translate: -50% 0;
+  border: 0.42vw solid #e2b04a;
+  border-radius: 50%;
+  background: linear-gradient(#e2b04a, #e2b04a) 50% 0 / 11% 46% no-repeat;
+  transition: rotate 900ms 500ms var(--ease-in-out);
+}
+
+[data-on="true"] > .dial {
+  rotate: 250deg;
+}
+
+.spot-logo {
+  position: absolute;
+  inset: 13% 13% 33%;
+  display: grid;
+  place-items: center;
+  color: #7ee2a0;
+}
+
+.house-door {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(var(--floor) - 5px);
+  left: 73%;
+  perspective: 560px;
+  perspective-origin: 50% 100%;
+  translate: -50% 0;
+}
+
+.house-door > .plush {
+  transform-origin: 0 50%;
+  transition: transform 700ms 240ms var(--ease-in-out);
+}
+
+.house-door[data-open="true"] > .plush {
+  transform: rotateY(-80deg);
+}
+
+.cloud {
+  position: absolute;
+  top: 40px;
+  left: 87%;
+  translate: -50% 0;
+}
+
+.cloud > span:last-child {
+  position: absolute;
+  inset: 34% 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14%;
+  padding-inline: 20%;
+}
+
+.cloud > span:last-child svg {
+  padding: 5px;
+  border-radius: 50%;
+  background: #fbf3e2;
+  color: #1d1a22;
+  box-sizing: content-box;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cloud {
+    animation: drift 7s var(--ease-in-out) infinite alternate;
+  }
+
+  .cloud[data-on="true"] {
+    animation-duration: 1.6s;
+  }
+}
+
+@keyframes drift {
+  to {
+    translate: -50% 9px;
+  }
+}
+
+.porter {
+  position: absolute;
+  z-index: 2;
+  bottom: calc(var(--floor) - 24px);
+  left: calc(var(--to) * 1%);
+  display: grid;
+  justify-items: center;
+  translate: calc(-50% + 46px) 0;
+  transition: left 1000ms var(--ease-in-out);
+}
+
+.porter > p {
+  width: max-content;
+  position: relative;
+  max-width: 280px;
+  margin-bottom: 12px;
+  padding: 10px 16px;
+  border-radius: 20px 17px 22px 18px / 18px 21px 17px 20px;
+  background: #fbf3e2;
+  color: #241b12;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.porter > p::after {
+  content: "";
+  position: absolute;
+  top: calc(100% - 6px);
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  rotate: 45deg;
+  translate: -50% 0;
+  background: inherit;
+}
+
+.porter-load {
+  z-index: 1;
+  margin-bottom: -22px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .porter-load {
+    animation: porter-lift 420ms var(--ease-spring);
+  }
+}
+
+@keyframes porter-lift {
+  from {
+    translate: 0 -70px;
+    opacity: 0;
+  }
+}
+
+.keep-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 40px;
+  margin-top: 22px;
+  font-size: 20px;
+  letter-spacing: -0.015em;
+}
+
+.keep-foot .words {
+  margin-left: 0.3em;
+  font-weight: 600;
+}
+
+/* One big button, like the ones on machines. */
+.stop-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 60px;
+  font-weight: 600;
+}
+
+.stop-all > span {
+  position: relative;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 28%, #ff8f7e, #d92c20 62%, #a3170f);
+  box-shadow: 0 7px 0 #7b120c, 0 9px 14px rgb(0 0 0 / 0.5);
+  translate: 0 -4px;
+  transition:
+    translate 110ms var(--ease-out),
+    box-shadow 110ms var(--ease-out);
+}
+
+.stop-all:active > span,
+.stop-all[aria-pressed="true"] > span {
+  translate: 0 2px;
+  box-shadow: 0 1px 0 #7b120c, 0 2px 5px rgb(0 0 0 / 0.5);
+}
+
+@media (max-width: 480px) {
+  .keep-foot .words {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 960px) {
+  .items {
+    justify-content: space-between;
+    gap: 4px;
+    margin-top: 12px;
+  }
+
+  .items label {
+    flex: 1;
+    height: 96px;
+    font-size: 12.5px;
+    line-height: 1.15;
+  }
+
+  .house {
+    --floor: 26px;
+    --eave: 74px;
+    --ridge: 10px;
+    --beam: 11px;
+    height: 292px;
+    margin-inline: -8px;
+  }
+
+
+  .house-lamp {
+    top: 18px;
+  }
+
+  .porter {
+    translate: clamp(-50%, 0%, 0%) 0;
+    left: clamp(8px, calc(var(--to) * 1% - 40px), calc(100% - 150px));
+    justify-items: start;
+  }
+
+  .porter > p {
+    max-width: 150px;
+    padding: 8px 12px;
+    font-size: 14px;
+    text-align: left;
+  }
+
+  .porter > p::after {
+    left: 28px;
+  }
+
+  .porter-load {
+    margin-left: 12px;
+    margin-bottom: -12px;
+  }
+
+  .porter {
+    bottom: calc(var(--floor) - 16px);
+  }
+
+  .dial {
+    border-width: 3px;
+  }
+}

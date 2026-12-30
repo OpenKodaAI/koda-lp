@@ -12,7 +12,7 @@ import { LiveSection } from "@/components/day/live-section";
 import { LunchSection } from "@/components/day/lunch-section";
 import { NightSection } from "@/components/day/night-section";
 import { RunSection } from "@/components/day/run-section";
-import { StatusSection } from "@/components/day/status-section";
+import { KeepSection } from "@/components/day/keep-section";
 import { TasksSection } from "@/components/day/tasks-section";
 import { WindowLight } from "@/components/day/window-light";
 import { Search } from "@/components/search/search";
@@ -46,7 +46,7 @@ export default function HomePage() {
           <NightSection />
           <CostSection />
           <LiveSection />
-          <StatusSection />
+          <KeepSection />
           <RunSection />
           </Fresh>
         </div>
