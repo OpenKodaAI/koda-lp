@@ -9,6 +9,7 @@ import type { AgentMood, MascotSpec } from "@/koda/mascots/types";
 import { Rail } from "@/koda/plush/rail";
 import { Thing } from "@/koda/plush/thing";
 import { agent } from "@/koda/team";
+import { focusLater } from "@/lib/focus-later";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { createLine, type Line, type Way } from "./away/line";
 import { Pocket, type News, type Said, type Tab } from "./away/phone";
@@ -212,6 +213,7 @@ export function AwaySection() {
     const mine = turn.current;
     const same = () => mine === turn.current && !gone.current;
     did({ migration: yes ? "yes" : "no" });
+    focusLater(root.current, ".pocket-composer button");
     setSaid((list) => [...list, { key: count.current++, from: "you", text: yes ? "Approved" : "Not now" }]);
     await line.current?.send(yes ? "Approved" : "Not now", false);
     if (!same()) return;

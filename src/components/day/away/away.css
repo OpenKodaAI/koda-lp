@@ -18,7 +18,6 @@
   overflow: clip;
   scroll-margin-top: calc(48px - clamp(88px, 15vh, 160px));
   padding-top: clamp(88px, 15vh, 160px);
-  background: #000;
   isolation: isolate;
 }
 
@@ -88,7 +87,8 @@
   overflow: hidden;
   background: linear-gradient(
     in oklab to bottom,
-    #fff 0,
+    /* The light from the window goes on into the sky. */
+    transparent 0,
     #fffaf6 130px,
     #ffe6d0 min(30%, 100% - var(--horizon) - 420px),
     #ffc39f calc(100% - var(--horizon) - 330px),
@@ -1360,5 +1360,15 @@
     font-size: 22px;
     border-radius: 26px;
     padding: 9px 18px 11px;
+  }
+}
+
+@media (max-width: 370px) {
+  .away-way .words {
+    flex-wrap: wrap;
+  }
+
+  .pocket {
+    width: min(296px, 100%);
   }
 }

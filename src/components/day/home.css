@@ -617,3 +617,8 @@
     grid-template-columns: repeat(4, 1fr);
   }
 }
+
+/* Her shelf hangs clear of the line you write on. */
+#home .presenter {
+  bottom: calc(100% + 5px);
+}
