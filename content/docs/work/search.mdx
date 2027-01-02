@@ -1,59 +1,93 @@
 ---
-title: Search and shortcuts
-summary: Quick search finds agents, conversations, tasks, settings and commands from one box. The most common actions also have a key.
+title: Search
+summary: Press ⌘ K, or Ctrl K, and type a few letters. One box finds agents, messages, tasks, files, pull requests and settings, and runs commands. Accents and capitals do not matter.
 live: /home
 source: docs/spec/08-search.md
 ---
 
-## Quick search
+Press <Keys of="mod K" /> in any page, or select **Search** at the top of the sidebar. Type, move with <Keys of="up" /> and <Keys of="down" />, and press <Keys of="enter" />.
 
-Press <Keys of="mod K" />. Before you type, it offers what needs you, where you were recently and a few
-actions. Then type a few letters of anything.
+<Shot name="search" alt="Quick search before typing: four things that need Maya, recent conversations, and the key hints at the bottom">
+Before you type, it already has what waits for you.
+</Shot>
 
-Start with a symbol to narrow it down:
+| Key                          | What it does                                                        |
+| ---------------------------- | ------------------------------------------------------------------- |
+| <Keys of="enter" />          | Opens the result, or runs the command                               |
+| <Keys of="mod enter" />      | Opens it in a new tab                                               |
+| <Keys of="tab" />            | Keeps only the group of the selected row. <Keys of="shift tab" /> brings the rest back |
+| <Keys of="esc" />            | Closes                                                              |
 
-| Start with | To find   |
-| ---------- | --------- |
-| `@`        | Agents    |
-| `#`        | Channels  |
-| `>`        | Commands  |
-| `/`        | Settings  |
+With nothing typed you see **Needs you** (up to four things, the most urgent first), **Recent** (the last six places you opened on this device) and
+**Suggested actions**.
 
-<Keys of="enter" /> opens the result, and <Keys of="mod enter" /> opens it in a new tab.
+## What it finds
 
-## Shortcuts
+| Group                       | It looks in                                                                          |
+| --------------------------- | ------------------------------------------------------------------------------------ |
+| **Agents**                  | Name, role, description and the beginning of the instructions                         |
+| **Conversations**           | Titles, members, and the text, code and attachment names of every message            |
+| **Tasks**                   | Title, key, description, comments, labels and the assignee                           |
+| **Automations**             | Name, description, instructions and trigger                                          |
+| **Artifacts**               | Name, type, and the text inside the files that agents made                           |
+| **Projects & pull requests** | Repositories, branches, and the title, number, author and description of pull requests |
+| **Commands**                | Everything Koda can do from here                                                     |
+| **Settings**                | The sections of the settings, and your model providers with the names of their models |
 
-Where two keys are shown together, the first is for macOS and the second for Windows.
+A message opens at its place in the conversation, with the words you looked for under the title.
 
-| Keys                                          | Action                               |
-| --------------------------------------------- | ------------------------------------ |
-| <Keys of="mod K" />                           | Quick search                         |
-| <Keys of="mod N" />                           | New chat                             |
-| <Keys of="mod T" /> <Keys of="mod W" />       | New tab, close tab                   |
-| <Keys of="mod 1" /> to <Keys of="mod 9" />    | Go to a tab. 9 is always the last    |
-| <Keys of="mod [" /> <Keys of="mod ]" />       | Back, forward                        |
-| <Keys of="mod B" />                           | Show or hide the sidebar             |
-| <Keys of="mod ." />                           | Show or hide the right panel         |
-| <Keys of="mod ," />                           | Settings                             |
-| <Keys of="mod /" />                           | List of shortcuts                    |
-| <Keys of="enter" /> <Keys of="shift enter" /> | Send, new line                       |
-| <Keys of="@" /> <Keys of="/" />               | Mention, command, in the composer    |
-| <Keys of="esc" />                             | Stop the agent                       |
-| <Keys of="ctrl alt shift K" />                | Stop every agent, from any app       |
-| <Keys of="mod shift L" />                     | Switch theme                         |
-| <Keys of="mod shift T" />                     | Reopen the last closed tab           |
-| <Keys of="mod shift I" />                     | Inbox                                |
-| <Keys of="mod shift K" />                     | Tasks                                |
-| <Keys of="mod shift A" />                     | Agents                               |
-| <Keys of="mod U" />                           | Attach a file                        |
-| <Keys of="mod shift C" />                     | Copy the last answer                 |
-| <Keys of="alt down" /> <Keys of="alt up" />   | Next, previous change in a diff      |
-| <Keys of="mod shift S" />                     | Stage the file                       |
-| <Keys of="mod enter" />                       | Commit                               |
-| <Keys of="mod shift P" />                     | Open a pull request                  |
-| <Keys of="ctrl `" />                          | Terminal                             |
+It does not search the files of a project, the web, [knowledge](/docs/team/knowledge) or what agents remember. Ask an agent for those. Archived agents and the
+hidden conversations behind automations are left out.
 
-## Change a shortcut
+For one single setting, open Settings and use [its own search](/docs/work/settings), which knows every row.
 
-In **Settings → Shortcuts**, click the keys and press the new ones. Koda warns you when they are already
-taken.
+## Narrow it down
+
+Start with a symbol to search one kind of thing.
+
+| Start with | To find                                            |
+| ---------- | -------------------------------------------------- |
+| `@`        | Agents                                             |
+| `#`        | Channels. With a number, such as `#412`, a pull request |
+| `>`        | Commands                                           |
+| `/`        | Settings                                           |
+
+Type the whole key of a task, such as `KODA-38`, and the task is the first result. <Keys of="tab" /> does the same for any group. To go back, press the backspace key in
+the empty box.
+
+## How results are ordered
+
+- The beginning of a word is enough, and words can come in another order. Accents and capitals make no difference.
+- For commands and settings, letters can have gaps: `gopi` finds **Go to pipelines**.
+- A match in a name counts more than one inside a text.
+- Newer things win over older ones when they match equally well.
+- Each group shows five. **Show all** opens the rest, up to 50.
+
+Nothing found? **Ask Nova instead** takes your words to the team lead as a message.
+
+The index lives in your data folder and follows every change, so a message you sent a second ago is already in it. Nothing you type here
+leaves your computer.
+
+## Commands
+
+Commands are in the same list, with a title that says what happens. Type `>` to see only them.
+
+| Group          | Examples                                                                                                     |
+| -------------- | ------------------------------------------------------------------------------------------------------------ |
+| **Go to**      | **Go to inbox**, **Go to pipelines**, **Go to a project terminal**, **Settings: Integrations**               |
+| **Create**     | **New conversation**, **New agent**, **New task**, **New automation**, **New pull request**, **New skill**   |
+| **Appearance** | **Toggle theme**, **Theme: Dark**, **Language: English**                                                     |
+| **Window**     | **Toggle sidebar**, **Mark all inbox items as read**, **Configure Nova**                                     |
+
+Commands change what you see or take you to a form. None of them deletes anything or spends money. Commands with a key show it on the
+right; the full list is in [keyboard shortcuts](/docs/reference/shortcuts).
+
+## Inside one conversation
+
+Open a conversation and select **Search in conversation** at the top. Type in **Find a message…** and you get the matching messages, the newest first. Select
+one to jump to it, however old it is.
+
+## On the phone
+
+Search works the same way on a [paired phone](/docs/remote/phone), and asks the computer that runs Koda. When that computer cannot be reached, it says
+**Could not search the workspace.** and still finds commands and settings.

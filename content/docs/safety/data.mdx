@@ -1,60 +1,86 @@
 ---
-title: Your data and secrets
-summary: Everything Koda knows is on your computer, in one database and a few folders. API keys sit encrypted in a vault that the interface cannot read.
+title: Your data
+summary: Conversations, agents, memory and files are on your computer, in one folder that you can copy or delete. What leaves it goes to the model you chose, and to services that you connected.
+live: /settings/privacy
 source: docs/spec/logic/L02-storage.md
 ---
 
-## Where things are
+There is no Koda account and no Koda server, and Koda collects no usage data.
 
-| What                                             | macOS                                   | Windows             |
-| ------------------------------------------------ | --------------------------------------- | ------------------- |
-| Database, files, logs, backups                   | `~/Library/Application Support/Koda`    | `%APPDATA%\Koda`    |
-| The same, when you run from source               | `~/Library/Application Support/Koda Dev` | `%APPDATA%\Koda Dev` |
-| Files your agents make                           | `~/Koda`                                | `%USERPROFILE%\Koda` |
+<Shot name="settings-privacy" alt="The Privacy and data page: crash reports switched off, a link that says what is sent, the data folder with its size, an export button and the vault" />
 
-On Linux, where you can run from source, the first is `~/.config/Koda Dev`.
+## Where it is
 
-The database is a single SQLite file, `koda.db`. Your folder of agent files is yours: Koda never cleans
-it up for you.
+| | macOS | Windows | Linux |
+| --- | --- | --- | --- |
+| **Koda's data**: conversations, agents, settings, the vault, backups, logs | `~/Library/Application Support/Koda` | `%APPDATA%\Koda` | `~/.config/Koda` |
+| The same, when you run from source | `…/Koda Dev` | `…\Koda Dev` | `…/Koda Dev` |
+| **Your work**: files of the agents, worktrees, projects | `~/Koda` | `%USERPROFILE%\Koda` | `~/Koda` |
+| Programs of MCP servers | `~/Library/Application Support/Koda MCP` | `%LOCALAPPDATA%\Koda MCP` | `~/.local/share/koda-mcp` |
+
+**Settings → Privacy & data → Data folder** shows the first one and its size. You choose another workspace folder in **Settings → General**. No agent can open Koda's data folder, in any mode.
+
+<Note title="Only keys are encrypted">
+The rest of the data folder is plain, protected by your account on the computer. Turn on the disk encryption of your system: FileVault, BitLocker or LUKS.
+</Note>
 
 ## What leaves your computer
 
-A message to a cloud model goes to that provider, with the context it needs to answer. With a local model,
-your messages stay on your computer, unless the agent uses the web.
+| To | What | When |
+| --- | --- | --- |
+| The provider of a model | The conversation, instructions, memories and passages that the agent needs to answer | With each call. With a model on your own computer, nothing leaves |
+| The provider you gave another [role](/docs/connect/providers) | Text for titles, summaries, speech, pictures or search indexes | When that role works |
+| Apps and MCP servers | What a tool sends | When an agent calls it |
+| Websites | The address, and no cookies | When an agent reads a page, a link gets a preview, or you add a page to the knowledge |
+| models.dev | Nothing about you. Koda downloads the list of models and prices | Once a day. Turn it off with **Refresh the model list online** |
+| GitHub | The question for a new version | When the app looks for updates |
+| Hugging Face and GitHub | Nothing about you. Koda downloads a search model and text recognition | Only after you say yes to the size |
+| Your SSH hosts | The work that you send there | When you use a host |
+| The push service of your phone | An encrypted notice with the name of the agent | When something needs you and the phone has notifications on |
+| Your relay, if you run one | Encrypted traffic that it cannot read | While remote access uses it |
 
-Koda itself makes one kind of request: once a day it downloads the public list of models and prices from
-[models.dev](https://models.dev). There is no Koda server, and Koda collects no usage data.
+Pictures from other sites do not load by themselves, because the address of a picture can carry text away. **Images that load without asking** lists the hosts that you allow.
 
-## The vault
+### Search indexes
 
-Keys and tokens never sit in the database as plain text.
+Memory and knowledge search by words at first. For search by meaning, **Settings → Agents** offers two ways: a small model that runs on your computer after a download, or a provider. Before a provider gets anything, Koda names it and says that it will receive your memories, excerpts of your knowledge and your searches.
 
-- Each secret is encrypted with AES-256-GCM under one random key.
-- That key is protected by your system: the Keychain on macOS, DPAPI on Windows.
-- If the system has no safe place, as on some Linux setups, Koda asks for a passphrase of at least
-  twelve characters. It refuses to fall back to plain text.
+### Crash reports
 
-The rest of Koda refers to a secret by its name. When a provider needs the key, the Core adds it to the
-request at the last moment. The interface, the logs and the model never see it. If you ask to see a key
-again, Koda first asks you to confirm in a system dialog.
+**Send crash reports** is off. **What is sent** shows a whole example: the type of the error, the places in Koda's own code, versions and the system. It never has conversations, files, keys, names, folders or the text of an error. The server sees your internet address, as any server does. Turning the switch off deletes reports that still wait.
 
-An agent that needs a password asks through a secure form. The value goes to the vault, and the agent
-gets a reference it can use and cannot read.
+**Export diagnostics** makes a zip for a bug report and sends it nowhere. Crash dumps are left out unless you tick them, because a dump can contain passwords.
 
-<Note title="The rest is not encrypted">
-Conversations and files are stored as they are, protected by your account on the computer. If that
-matters to you, turn on disk encryption: FileVault on macOS or BitLocker on Windows.
-</Note>
+## On your phone
 
-## Backups
+The phone shows what is on your computer, over an encrypted connection. It keeps its own key, so that your computer recognises it, and its language. It does not keep your conversations. When the computer is off, the phone can neither read new things nor answer. [How it is protected](/docs/remote/protection) has the details.
 
-Koda copies the database before every upgrade of its format and once a day, and keeps the last seven daily
-copies.
+## How long Koda keeps things
 
-To move to another machine, copy the data folder while Koda is closed. Secrets stay locked to the old
-system, so you will enter your keys again.
+| Data | Kept |
+| --- | --- |
+| Conversations | Until you delete them. They leave your chats at once, and are erased after 30 days |
+| Memories and tasks | Until you delete them |
+| Files that an agent deleted | 7 days. **Settings → Agents → Keep deleted files for** |
+| Inbox | Read items 30 days, unread ones 90 days. What still needs you stays |
+| Each model call in Reports | 400 days, then hourly totals only |
+| Decision log | 90 days. **Settings → Safety → Keep decisions for** |
+| Pictures of browser and screen sessions | 30 days. **Settings → Computer use** |
+| Events of the security log | 365 days |
+| Logs of the program | 14 days, or 200 MB |
+| Daily backups | The last 7 |
 
-## Delete everything
+A backup is a full copy of the database. What you delete today is still in the backups of this week.
 
-Quit Koda and delete its data folder, which is `Koda Dev` when you run from source. That removes the database, the vault, logs and backups. Files
-your agents made in `~/Koda` stay until you delete them yourself.
+## Export
+
+**Export all data** writes a zip with conversations, agents, memory and settings. Tick **Include workspace files** to add the files of your agents. Keys are never in it. The zip is not encrypted, and it can hold secrets that you pasted into a chat.
+
+To bring it back, use **Import from a workspace export**, then **Add agents** or **Replace everything**. See [Backups and restore](/docs/care/backup).
+
+## Delete
+
+- One conversation: **Delete conversation** in its menu.
+- What an agent knows: **Clear memory for all agents**, where you choose the agents.
+- Everything: **Delete all data**. You type `DELETE`, and Koda erases conversations, agents, settings, keys, backups, browser data and caches. Before that it removes webhooks it registered, ends its access to your services and your phones, and deletes its files on hosts that answer. What could not be done is listed afterwards. Files in `~/Koda` stay unless you tick the box for them.
+- The app as well: **Remove Koda from this computer** first cancels wake times and the start at login, and can take the data with it. Then you delete the app.

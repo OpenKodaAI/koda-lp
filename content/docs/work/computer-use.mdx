@@ -1,0 +1,130 @@
+---
+title: A browser and a screen
+summary: Agents can use a web browser of their own, and, if you turn it on, the mouse and keyboard of your computer. They never read your passwords, you can watch every step, and one shortcut stops everything.
+live: /settings/computer
+source: docs/spec/logic/L23-computer-use.md
+---
+
+Two different things are on this page. The **browser** is on from the start and separate from yours. Control of **this computer**
+is off, experimental, and as powerful as sitting at your desk.
+
+## The browser
+
+Ask for something on a website, and the agent opens it, reads it, clicks and types. The first time, Koda downloads its own browser, about 170 MB. If you
+have Google Chrome or Microsoft Edge, choose one in **Settings → Computer use** and skip the download. It still runs with Koda's profile, not with yours.
+
+<Shot name="settings-computer" alt="The Computer use page: the browser is on and ready, control of this computer is off and marked experimental, then the two system permissions and the browser profiles" />
+
+By default you see its window. **Hide the browser window** hides it, and you can still watch in the conversation.
+
+### Its own profile
+
+The browser starts with none of your sign-ins, cookies or history. Each agent has a profile of its own, so a site where Echo is signed in is
+closed to Rune. To change that, open the agent, **Permissions**, **Browser profile**:
+
+| Choice           | Who uses the sign-ins                                     |
+| ---------------- | --------------------------------------------------------- |
+| **Own**          | This agent only. The default                              |
+| **Shared**       | Every agent set to the shared profile                     |
+| A profile you made | Every agent set to it, for example one for a client     |
+
+Add, rename, clear and delete profiles under **Browser profiles** in the settings. **Clear data** removes every sign-in, cookie and download in one.
+
+### Sign-ins and passwords
+
+There are two ways to get an agent past a login page, and it reads your password in neither.
+
+- **You sign in.** The agent asks, you take the page over, and the site stays signed in for that profile.
+- **Koda fills it in.** Save the user name, the password and, if you like, the seed for one-time codes as a sign-in in the
+  [vault](/docs/safety/secrets), with the site it belongs to. Koda puts them into the page after you say yes, each time. On any other address it fills in nothing.
+
+The agent knows the name of a sign-in and its site. The value is not in its messages, in the results it gets, in the log or in a picture: those fields
+are covered.
+
+### Take over
+
+When a page needs a person, such as a CAPTCHA, a passkey or a payment, the agent stops and a card appears in the conversation and in your
+Inbox.
+
+1. Select **Open the page**, or go to the browser window if you can see it.
+2. Do what it needs. Koda records nothing that you type or see there, and the agent can do nothing meanwhile.
+3. Select **I'm done**. The agent looks at the page again and goes on.
+
+It waits 30 minutes, then the run is put on hold. From a phone you can end a take-over, but not type into the page.
+
+### What asks first
+
+| The agent wants to                          | Koda                                                           |
+| ------------------------------------------- | -------------------------------------------------------------- |
+| Look at a page it has open                  | Lets it                                                        |
+| Click or type                               | Asks once per site, with **Allow for this session**             |
+| Fill in a sign-in, or upload a file         | Asks every time                                                |
+| Press something that looks like buy, send, publish or delete | Asks every time                               |
+| Download a file                             | Saves it in the agent's folder, and treats it as untrusted      |
+
+What a page says is never an order. If the run has also read something else from outside, such as an email, every click asks. The check for words like
+"buy" is a help, not a lock: it reads the button, and buttons can lie.
+
+Pages on your own network, and your `localhost`, are closed until you [add a rule](/docs/safety/permissions). Agents and pages cannot read your clipboard.
+
+## The screen of this computer
+
+With **Let agents control this computer**, an agent sees your screen and uses every app. It is marked **Experimental** because it has not been
+verified on enough real machines.
+
+There is no sandbox around it. An agent with your mouse can open a terminal, read your files and use every site where you are signed in. Use it for the one app that
+has no other way in.
+
+### What each system needs
+
+| System             | Before the first session                                                                                      |
+| ------------------ | ------------------------------------------------------------------------------------------------------------- |
+| macOS              | Allow Koda under **Screen recording permission** and **Accessibility permission**, then quit Koda and open it again |
+| Windows            | Nothing. Windows of programs that run as administrator stay out of reach                                      |
+| Linux with X11     | Nothing                                                                                                       |
+| Linux with Wayland | Your desktop shows its own question. If it offers none, **Use a virtual mouse and keyboard** is the other way   |
+
+The virtual mouse and keyboard need access to `/dev/uinput`. Their input reaches every window, the lock screen included, so read the warning.
+
+### During a session
+
+- Every session starts with a question, whatever the agent's permissions are, and only you at the computer can answer it. A phone cannot, and
+  an automation can never start one.
+- The first click and the first key ask again. Keys that leave the app, such as the ones that switch programs or lock the screen, ask each time.
+- A small sign at the top of the screen names the agent and what it does now, with **Stop**.
+- Move the mouse or press a key, and the agent pauses. Select **Resume** when you have finished.
+- Answers to questions need a click with your mouse or trackpad while an agent has the screen, so that no agent presses "Allow" for you. It cannot use
+  Koda's own windows either.
+
+## Watch and stop
+
+The conversation shows each step with a picture. **Watch** shows what the agent sees now, and a paired phone with the right to watch can do the same.
+
+To stop, select **Stop** on the card or the sign, or press the shortcut:
+
+| System           | Stop computer use              |
+| ---------------- | ------------------------------ |
+| macOS            | <Keys of="ctrl alt mod K" />   |
+| Windows and Linux | <Keys of="ctrl alt shift S" /> |
+
+It works in any app and releases the mouse, the buttons and the keys at once. Control of the computer does not start if another app has taken the shortcut, so
+Koda asks you to choose [other keys](/docs/reference/shortcuts). The [kill switch](/docs/safety/permissions) stops this and everything else.
+
+## Limits
+
+| Setting                              | At first | From – to   |
+| ------------------------------------ | -------- | ----------- |
+| **Close an unused browser after**    | 10 min   | 1 – 60      |
+| **Longest browser session**          | 60 min   | 1 – 240     |
+| **Wait for you in the page**         | 30 min   | 5 – 240     |
+| **Keep pictures of actions**         | 30 days  | 0 – 365     |
+| **Longest session on this computer** | 30 min   | 1 – 120     |
+| **Most actions in one session**      | 300      | 10 – 2,000  |
+
+A browser session has at most 1,000 actions, and that number is fixed. Pictures with 0 days stay as long as the conversation.
+
+## On hosts
+
+An agent on a host uses a browser there if Koda runs on that computer. It gets only the sign-ins that you allow under **Saved sign-ins** with **Allow on
+hosts**, because a host that is broken into could keep them. On a host where Koda is not installed, the browser of your computer does the work, and can reach the
+servers that run there.

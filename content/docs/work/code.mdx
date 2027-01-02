@@ -1,60 +1,118 @@
 ---
 title: Code and pull requests
-summary: Read what agents changed, comment on it, commit under the right name and follow it through review and CI, in the same window as the conversation.
+summary: Read what agents changed, comment on a line, commit under the right name, and follow the work through review and CI in the same window as the conversation. Nothing of a repository runs until you trust it.
 live: /code/acme-web/changes/wt-checkout
 source: docs/spec/11-code.md
 ---
 
-A **project** is a Git repository. Each one can have several **worktrees**, which are branches checked
-out side by side, so agents work in parallel without touching each other's files or yours. The header
-switches between worktrees and shows the project's [Git profile](/docs/work/settings#git-profiles).
+## Add a project
+
+A **project** is a Git repository that Koda knows. Open **Projects**, select **Add project**, and use **Open folder** for
+one you have or **Clone** for a URL. A project can also live [on another computer](/docs/remote/hosts).
+
+You can look at a new project, and nothing in it can run yet. Hooks, scripts and agents wait until you select **Review
+project**. The review lists the Git hooks, the settings of the repository that can start programs, and the setup scripts, with their
+contents. **Trust this project** allows them. If one of them changes later, Koda stops and shows you the difference before it
+runs again.
+
+You add, trust and remove projects on the computer that runs Koda, not from a phone. **Forget project** removes it from Koda and leaves
+every file on disk.
+
+## Worktrees
+
+A worktree is another checkout of the same repository, in its own folder and on its own branch. Each agent gets one, so two
+agents can work on `acme/web` without touching each other's files, or yours. Only one of them writes in a
+worktree at a time; the next waits.
+
+The name at the top of the project switches between worktrees. To make one, open **Project options** and select **New worktree**. Start
+it from a branch, tag or commit, from an issue, or from a pull request, and choose an agent to begin at once.
+
+- A file named `.worktreeinclude` in the repository lists ignored files to copy in, such as `.env`. It reads like a `.gitignore`.
+- `.koda/worktree.json` can also link folders, and can run commands when a worktree is made and when it is removed. Those wait for your
+  **Approve setup script** and **Approve archive script**.
+- Koda refuses to remove a worktree with unsaved changes unless you say so, and keeps the branch.
+- **Clean up merged worktrees** in Settings removes idle ones some days after the merge. You get a notice 24 hours before, and
+  **Keep this worktree after merge** exempts one.
 
 ## Changes
 
-Files on the left, the diff in the middle, the commit box below the files.
+<Shot name="changes" alt="The Changes tab: staged and unstaged files, a diff with a comment from the agent Juno on one line, and the commit box below the files">
+A note on a line, from you or from an agent, stays in the diff.
+</Shot>
 
-<Shot name="changes" alt="The Changes tab: staged and unstaged files, a diff with a comment from an agent, and a commit panel" />
+The files are on the left, the diff is in the middle. Stage files one by one or all at once. Read the diff **Unified** or
+**Split**, and wrap long lines if you need to.
 
-- Stage or unstage files one by one or all at once.
-- Read the diff **unified** or **split**. Changed words inside a line are highlighted.
-- Hover a line and press `+` to leave a note. **Send to agent** turns it into work.
-- The main button follows the situation: **Stage files**, **Commit**, **Push**, **Create pull request**.
+Point at a line and select `+` to leave a note. **Send to agent** gives the note, with the lines around it, to the agent that works in this
+worktree.
 
-You write commit messages yourself. Koda does not generate them.
+**Discard changes** asks first. A file that Git does not track goes to Koda's trash, where it stays for seven days.
+
+### Commit and push
+
+One button follows the situation: **Stage all files**, **Commit**, **Push**, then **Create pull request**. Its menu has **Commit & push**, **Amend last
+commit** and **Stash changes**.
+
+You write the message yourself. Koda does not make one up in this box. An agent that commits writes its own, and adds itself as co-author.
+
+If the remote has commits that your branch does not have, **Replace the remote branch** says how many would be lost before you confirm.
+
+## Git profiles
+
+A profile decides who the work is from: the GitHub, GitLab or Bitbucket account, the author's name and email, and the
+signing key. People and agents commit, push and open pull requests as the profile of the project.
+
+<Shot name="settings-git" alt="Git settings with three profiles for work, personal and a client, the branch prefix, co-author and draft switches, and the folders for projects and worktrees" />
+
+Make one under **Settings → Integrations → Git profiles** with **Add profile**. Several accounts are several profiles: one for work, one for
+a client, one for yourself. The first is the default, and each project can use another one from its header. A GitHub account cannot push to a
+GitLab project, so Koda shows it there and does not let you choose it.
+
+| Field                   | What to enter                                                                                     |
+| ----------------------- | ------------------------------------------------------------------------------------------------- |
+| **Service**             | GitHub, GitLab, Bitbucket, or **Local only**, which commits but cannot open pull requests           |
+| **Author name**, **Author email** | What the commits carry. Koda sets it on each commit and leaves the repository's own settings alone |
+| **Sign commits with**   | **None**, **SSH** or **GPG**                                                                       |
+| **SSH key** or **GPG key ID** | The public key, its path, or the ID. Your own `ssh-agent` or `gpg` signs; Koda never holds the private key |
+
+Without a profile, commits use the identity that Git has on that computer. Over HTTPS, Koda gives the account's token to Git for one call
+and only for that service's address. Over SSH, your own keys do the work.
+
+The same page has **Default branch prefix** (`koda/`), **Co-author agent commits** and **Open pull requests as draft**, both on, and the folders for
+projects and worktrees.
 
 ## Pull requests
 
-The list filters by open, draft, merged and closed, and shows checks and review state on each row.
-Inside one there are three tabs:
+The list filters by open, draft, merged and closed. Inside one there are three tabs.
 
-- **Conversation**: description, comments and reviews, with the code each comment is about.
-- **Files changed**: the same diff viewer, with comments in place.
-- **Checks**: failures first, with the end of the log. **Re-run** it, or hand it to an agent.
+| Tab               | What is there                                                                                               |
+| ----------------- | ----------------------------------------------------------------------------------------------------------- |
+| **Conversation**  | The description, comments and reviews, with the code each comment is about. **Reply**, **Resolve**, **Comment**, **Approve** or **Request changes** |
+| **Files changed** | The same diff viewer, with comments in place                                                                |
+| **Checks**        | Failed ones first, with the end of the log. **Re-run** one, or give it to an agent with **Fix with**         |
 
-The merge box always says where things stand: checks running, a check failing, changes requested, ready
-to merge, or merged.
+<Shot name="pull" alt="Pull request 412 by Rune, with a change request from Juno and a box that says it cannot be merged yet" />
 
-<Shot name="pull" alt="Pull request #412 with a change request and a blocked merge box" />
+- **Request review** asks a person by their login, or the project's **Review agent**. An agent comments; it never approves.
+- **Send comments to agent** puts a box beside each comment. Pick the ones that matter and the agent gets them as one message.
+- The box on the right says what stands in the way. When nothing does, choose squash, merge commit or rebase. **Merge when ready** leaves
+  the merge to GitHub or GitLab once the checks pass. Bitbucket has no such switch.
+
+A pull request from a fork can be read, reviewed and changed here, but not pushed back: that branch belongs to someone else.
 
 ## Issues
 
-Issues from GitHub, GitLab, Linear and Jira in one list. **Assign to agent** creates a task and a
-worktree for it.
+The open and closed issues of the repository, from GitHub or GitLab. **Assign to agent** makes a [task](/docs/work/tasks) and a
+worktree, and the agent starts. Issues from Linear and Jira are not here; they arrive [as tasks](/docs/work/workflow).
 
 ## Pipelines
 
-Stages run left to right. Select a job to read its log, with error lines marked. **Re-run failed** does
-what it says, and *Ask Bolt to explain* gives you the short version.
+Runs of GitHub Actions, GitLab CI and Bitbucket Pipelines, with the last ones as bars. Open one to see its stages, and select a job for its
+log. GitHub gives the log of a job only when the job has ended; GitLab shows it as it runs.
 
-<Shot name="pipelines" alt="The list of pipelines with their status, commit, branch and duration" />
+- **Re-run failed** and **Re-run all jobs** start it again. **Run workflow** starts one by hand.
+- **Ask Bolt to explain** has an agent read the end of the failed logs and write a short answer. It can only read, and the answer is kept with the run.
+- **Fix with an agent** goes one step further and hands it the failure as work.
 
-## Terminal
-
-Terminal tabs in the project's folder, next to everything else.
-
-## Reviewing an agent
-
-- Read the tests first. They tell you what the agent thinks it was asked to do.
-- Ask a second agent to review before you do. Give it a different model and no write access.
-- When the direction is wrong, say so in the conversation rather than fixing twenty lines by hand. The
-  agent keeps the lesson, and your next review is shorter.
+Choose both helpers in **Project options → Project settings**: the **Review agent** and the **CI agent**. Until you do, Koda asks you to
+choose one.

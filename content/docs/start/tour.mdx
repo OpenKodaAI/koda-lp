@@ -1,57 +1,115 @@
 ---
 title: A ten-minute tour
-summary: Eight stops through the sample workspace, in the order a day would take you. Open the live app in another tab and follow along.
+summary: Eleven stops through the sample workspace, in the order a day would take you. Open the live app in another tab and follow along. Nothing you do there is real, and a reload puts everything back.
 live: /home
-source: README.md
+source: docs/spec/01-shell.md
 ---
 
-The sample workspace belongs to Maya, who is launching a new checkout on Friday. Everything you
-click changes on the spot and resets when you reload.
+The sample workspace belongs to Maya, who launches a new checkout on Friday. Seven agents help her. They
+keep working while you look, so your screen can differ a little from what you read here.
+
+## The frame, one minute
+
+[Open the live app](/live/index.html#/home). Three parts stay where they are on every screen.
+
+| Where                          | What is there                                                                                      |
+| ------------------------------ | -------------------------------------------------------------------------------------------------- |
+| The pill at the bottom         | The places: **Home**, **Inbox**, **Tasks**, **Automations**, **Agents**, **Reports**. A dot says something waits there, amber when it needs you |
+| The sidebar on the left        | Who and what you work with: conversations, agents, channels and projects, in sections you can name and sort |
+| The two ends of the bottom strip | On the left who is running, what needs you and how much of your plans is used. On the right the cost of today, the state of this computer and the **Kill switch** |
+
+Each item in the strip opens a small panel. <Keys of="mod B" /> folds the sidebar away. The gear beside your
+name opens the settings.
 
 ## 1. Home
 
-[Open Home](/live/index.html#/home). Read the left column first: Juno needs a decision and Bolt has
-a failed run. The faces say the same thing without the words. On the right are the tasks and Git,
-worst news first.
+Read it from the top. Under the greeting is one line to write on: **Ask Nova anything**. Type a request and
+press <Keys of="enter" />, and you are in Nova's chat with the answer on its way. The button at the end of the
+line adds the same words as a task instead.
 
-## 2. A channel
+Below it stands the team. Whoever needs you comes first, then whoever failed. Then tasks on the left and code
+on the right, the most urgent on top.
 
-[Open #launch](/live/index.html#/chat/launch). Four agents share this channel. Type `@` in the
-composer and pick one: agents already here come first, then those you can bring in. Send something
-and watch the reply arrive.
+## 2. The Inbox
 
-## 3. Rich answers
+[Open it](/live/index.html#/inbox). Everything that waited while you were away is here, in the groups **Needs
+you**, **Failed**, **New** and **Earlier**. Choose an item and answer it in the panel beside it.
 
-[Open Rune's chat](/live/index.html#/chat/dm-rune). This conversation shows every kind of block an
-agent can answer with: diffs, tables, charts, forms, decisions, pull requests, a plan with progress.
-Answer the pending request above the composer.
+## 3. A channel
 
-## 4. A new agent
+[Open #launch](/live/index.html#/chat/launch). Four agents share this conversation. Type `@` and pick one, or
+name nobody and see who answers. The panel on the right shows who is here, what each one is doing and the files
+that were shared.
 
-[Create one](/live/index.html#/agents/new). Give it a name, then change the shape and the coat and
-watch the preview react. Go through model, effort and tools, and stop at Review.
+## 4. A chat with everything in it
 
-## 5. The board
+[Open Rune's chat](/live/index.html#/chat/dm-rune). Scroll up. An agent can answer with diffs, tables, charts,
+checklists, links and files, and this conversation has them all. Above the field something waits for a decision.
+Press **Answer**.
 
-[Open Tasks](/live/index.html#/tasks). Drag a card, or focus one and press <Keys of="alt" /> with an
-arrow. Open a card and look at *Development*: branch, pull request, the agent's run, and what the
-workflow will do next.
+<Shot name="chat" alt="Rune's chat: a checklist and a list of files in the answer, a pending decision with the button Answer above the field, and Rune's panel on the right with the files made here">
+The panel on the right is Rune's own: files made here, open tasks, settings.
+</Shot>
 
-## 6. The workflow
+Look at the row under the field too. It holds attachments, the permission mode (the hand), the model and its
+effort, and how full the context is.
 
-[Open its automations](/live/index.html#/tasks/workflow?tab=automations). Each row says what a Git or
-agent event does to a task. Change one, then go back to the board.
+## 5. A new agent
 
-## 7. A pull request
+[Make one](/live/index.html#/agents/new). Write one sentence under **What it does** and press **Create
+agent**. That is the whole form. The rows below (model, instructions, tools, skills, documents) are already
+filled in and open if you want to change them. **Change look** is for the hat.
 
-[Open #412](/live/index.html#/code/acme-web/pulls/412). Read the conversation, the changed files and
-the failing check. The merge box on the right explains why it cannot merge yet.
+## 6. The board
 
-## 8. The bill
+[Open Tasks](/live/index.html#/tasks). Drag a card to another column, or give it the focus and press
+<Keys of="alt" /> with an arrow key. Open a card to see its subtasks, its branch and pull request, and the agent
+at work. The field at the bottom is a comment and an instruction at once.
 
-[Open Reports](/live/index.html#/reports). Change the range, then look at cost by agent.
+Then [open the workflow](/live/index.html#/tasks/workflow?tab=automations). Each row says what an event does to a
+task: **Agent needs your answer** moves it to **Needs you**, **Pull request is merged** moves it on. Change one
+and go back to the board.
 
-## Before you go
+## 7. Code
 
-Press <Keys of="mod K" /> anywhere and type a few letters. It finds agents, conversations, tasks,
-settings and commands. Most people stop using the sidebar after a day.
+[Open pull request #412](/live/index.html#/code/acme-web/pulls/412). The box on the right says **Can't merge
+yet** and why. Read Juno's comment, then the tabs **Files changed** and **Checks**. The tabs on top lead to the
+rest of the project: changes, issues, pipelines and a terminal.
+
+## 8. Automations
+
+[Open Automations](/live/index.html#/automations). Each one is an agent, an instruction and a reason to start:
+a time, an event in an app, or a call from outside. The bars show how the last runs went. Open one to read its
+runs.
+
+## 9. Reports
+
+[Open Reports](/live/index.html#/reports). **Billed** is what providers charge you. The line under it
+is an estimate at API prices, so work on a subscription has a number too. The sign `≥` means that some calls
+have no known price, and the real amount is at least that. **Limits** shows how much of each plan is left.
+
+## 10. Settings
+
+[Open Settings](/live/index.html#/settings/general). Twelve pages, and a search field that finds a setting by
+its name or by what it does. Two pages are worth a look now:
+
+- [Safety](/live/index.html#/settings/safety): the kill switch, rules, budgets and the sandbox.
+- [Devices](/live/index.html#/settings/remote): your phone, and other computers over SSH.
+
+## 11. Search
+
+Press <Keys of="mod K" /> anywhere. With nothing typed it lists what needs you and where you were. Type a few
+letters and it finds agents, conversations, tasks, automations, projects, settings and commands.
+<Keys of="tab" /> narrows it to one kind. If you learn one key of Koda, make it this one.
+
+## On a phone
+
+Make the window of your browser narrower than 700 pixels, or open the live app on your phone. The
+sidebar becomes a page named **Chats**, the navigation shows five places with their names, and **More** holds
+the rest.
+
+<Phones shots={[["phone-home", "Home on a phone: the greeting, the line to ask Nova, the team in one row and the tasks"], ["phone-inbox", "The Inbox on a phone, grouped in Needs you, Failed and New"], ["phone-chat", "The channel #launch on a phone"]]}>
+This is the same app, and the one you get when you [pair your phone](/docs/remote/phone).
+</Phones>
+
+Ready for your own team? [Run it](/docs/start/run).

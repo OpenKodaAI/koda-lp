@@ -1,54 +1,95 @@
 ---
 title: Home and Inbox
-summary: Home shows the day at a glance and fits on one screen. The Inbox keeps everything that happened while you were away, most urgent first.
+summary: Home is the day on one screen, with a line at the top to ask your team lead for anything. The Inbox keeps what happened while you were away. Whatever is waiting for you comes first in both.
 live: /home
 source: docs/spec/15-home.md
 ---
 
 ## Home
 
-Home has no cards and nothing to configure. It answers four questions, in this order.
-
-**The header**: what is today like? The date, how many tasks need you, how many agents are working,
-today's cost, and the provider limit you are closest to.
-
-**Agents, on the left**: who needs me? Whoever is waiting for you comes first, then whoever failed.
-Everyone else keeps their place, so rows do not jump around while you read. Each agent shows what it
-is doing now and the tasks it is on.
-
-**Tasks, top right**: what is moving? Tasks that need you, then in review, then in progress.
-
-**Git, bottom right**: is anything red? The current branch with its uncommitted files, open pull
-requests with the ones that need attention first, and the latest pipelines.
-
-<Shot name="home" alt="Home with agents on the left and tasks, pull requests and pipelines on the right">
-At a normal window size nothing scrolls. Longer lists end in "+2 more".
+<Shot name="home" alt="Home: a greeting, the line Ask Nova anything, seven agents in a row, then tasks on the left and code on the right">
+Nothing scrolls. Longer lists end in a number, such as +2 more.
 </Shot>
 
-## The status bar
+**The line at the top** is the fastest way to start. Write what you need and press <Keys of="enter" />: it goes to the chat of your team lead, and so do
+you. To keep it for later, press the button at the end of the line, **Add as task**, and you stay on Home. Without a team lead, the line only adds tasks.
+Choose the lead in **Settings → Agents → Workspace lead**.
 
-The strip at the bottom of the window is on every screen. Each item opens a small panel.
+**Your team** shows the faces. Whoever needs you is first, then whoever failed. The others keep their places. Press a face to open its chat.
 
-| On the left                                         | On the right                                     |
-| --------------------------------------------------- | ------------------------------------------------ |
-| Provider limits: how much is used and when it resets | Tokens and cost today                            |
-| How many agents are running, with **Stop** for each  | Current branch and its checks                    |
-| How many decisions wait for you                      | Terminals, ports, memory, hosts, sync, notifications |
+**Tasks** has what needs you, then what is in review, then what is in progress. The numbers beside the title count all of them.
 
-It stays grey until something matters. A provider past 80% turns bold, and past 95% turns red.
+**Code** has the branch with its changed files, open pull requests, and the latest pipelines. **Review changes** opens the
+files. Until a project is there, it offers **Connect a code host**.
 
-## The Inbox
+There is nothing to arrange on Home.
 
-The Inbox collects decisions, mentions, finished work and failures. Tabs split them: **All**,
-**Needs you**, **Mentions**, **Finished**, **Failed**.
+## The bar at the bottom
 
-Select an item and the panel beside it lets you act without leaving: answer the decision, read the
-summary, or retry the run.
+It is under every screen. The middle part goes to **Home**, **Inbox**, **Tasks**, **Automations**, **Agents** and **Reports**. A dot on one means that there
+is something new, and an amber dot that something needs you.
 
-| Key                     | What it does         |
-| ----------------------- | -------------------- |
-| <Keys of="J" /> <Keys of="K" /> | Next and previous    |
-| <Keys of="E" />         | Mark as read         |
-| <Keys of="enter" />     | Open                 |
+On the left is what goes on:
 
-When it is empty, a very pleased mascot tells you so.
+| Item                  | Press it for                                                                                              |
+| --------------------- | --------------------------------------------------------------------------------------------------------- |
+| *2 running*           | **Running agents**, how long each has worked, and **Stop**                                                |
+| A number in a circle  | **Waiting on you**, the requests themselves, to open one by one                                            |
+| A provider and a percentage | What is used of your plan and when it resets. It warns from 80%, and more loudly from 95%. You can show what is left instead |
+
+On the right is the state of things:
+
+| Item                   | Press it for                                                                                                        |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| A branch               | The checks of the project you are in, and **Open changes**                                                          |
+| An amount              | **Today so far**: tokens, cost, and the models that used most                                                       |
+| The pulse              | **System**: terminals, open ports, memory, hosts, remote access and sync                                           |
+| The pause sign         | The **Kill switch**. **Pause everything** stops every agent within a second, and the commands they run                                       |
+
+After the kill switch, **Release** resumes nothing by itself. Each paused run waits for its own **Resume**, so you can look first.
+<Keys of="ctrl alt shift K" /> does the same from any app. More on it in [Permissions and approvals](/docs/safety/permissions).
+
+## Inbox
+
+Decisions, mentions, finished work and failures arrive here. The list is in groups: **Needs you**, **Failed**, **New** and **Earlier**. The tabs show one
+kind at a time: **All**, **Needs you**, **Mentions**, **Finished**, **Failed**.
+
+<Shot name="inbox" alt="The Inbox: requests under Needs you, failures under Failed, and a decision from Nova open beside them with Allow once and Deny" />
+
+Select an item to read it beside the list. A decision shows **What will happen**, and its answers are there, so you do not need to
+open the conversation. Your answer is held for five seconds, in which you can undo it.
+
+- A decision stays unread until somebody answers it. **Mark all as read** does not answer anything.
+- The same thing happening again adds to the item that is there, with a number such as ×2.
+- The clock, **Snooze until tomorrow**, hides an item until 9:00 the next day. A request that ends earlier comes back before that.
+
+| Key                                  | What it does                              |
+| ------------------------------------ | ----------------------------------------- |
+| <Keys of="J" /> and <Keys of="K" />  | Next and previous                         |
+| <Keys of="1" />, <Keys of="2" /> and so on | Choose an answer                          |
+| <Keys of="E" />                      | Mark as read                              |
+| <Keys of="enter" />                  | Open the conversation, the task or the page |
+
+An agent can call you by name, with `@you` or your first name. That is a mention. A run that finishes while you watch its conversation makes no
+item, because you saw it.
+
+## Notifications
+
+While you use Koda, news appears as a small message in the window. While you are in another app, your system shows a notification. At most
+five come in a minute; after that, one says how many there are.
+
+**Settings → Notifications** has a switch for each kind, **Needs you**, **Agent finished**, **Agent failed** and **Mentions**. All start on. Turning one off
+silences it, and the item still arrives in the Inbox. **Sounds** start off. **Do not disturb schedule** is off, and proposes 22:00 to 08:00. **Badge
+the app icon** shows how many things need you.
+
+### When you are away
+
+If a request waits for you and you are not at the computer, Koda tells your [paired phone](/docs/remote/phone), once. Two settings decide when, in
+the group **When you are away**:
+
+| Setting                    | Default    | Meaning                                                                            |
+| -------------------------- | ---------- | ---------------------------------------------------------------------------------- |
+| **Count me as away after** | 60 seconds | Time without mouse or keyboard. Koda also counts you as away when its window is not in front |
+| **Tell my devices after**  | 3 minutes  | How long a request waits first. **Right away** and **Never** are also there        |
+
+Only things that need you are sent to the phone. Do not disturb stops them too.

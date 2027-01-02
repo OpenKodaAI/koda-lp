@@ -1,0 +1,123 @@
+---
+title: Specs and decisions
+summary: Koda is written down before it is written. One document says what each screen shows, another says how the logic behind it works, and 167 short notes say why. If the code and a document disagree, one of them has a bug.
+source: docs/spec/logic/L00-overview.md
+---
+
+Everything is in [`docs/`](https://github.com/OpenKodaAI/koda/tree/main/docs), in plain Markdown, next to the code it
+describes. Change a behaviour and its document in the same commit.
+
+## What is where
+
+| Folder or file          | Holds                                                                                                     |
+| ----------------------- | --------------------------------------------------------------------------------------------------------- |
+| `docs/spec/`            | What each screen shows and how it behaves: one document per area, 01 to 15                                |
+| `docs/spec/logic/`      | How the Core works: 32 documents, L00 to L30 and L24b                                                     |
+| `docs/adr/`             | Decisions of structure, each with its reasons and the roads not taken                                     |
+| `docs/design-system.md` | Tokens, components, mascots, words. The short version is [Design system](/docs/contribute/design-system)  |
+| `docs/architecture.md`  | The processes, the folders and what holds them together                                                   |
+| `docs/release.md`       | How a version leaves the house                                                                            |
+| `docs/linux-sandbox.md` | What the sandbox needs on Linux                                                                           |
+| `docs/testing/`         | The manual checklist, the verification log and the count of covered criteria                              |
+| `docs/research/`        | What was measured, and what vendors publish about their services. Evidence, not rules                     |
+| `docs/plan/`            | How the work was split up. History                                                                        |
+
+Where a screen document and a logic document differ, the logic one is right. Start with
+[L00](https://github.com/OpenKodaAI/koda/blob/main/docs/spec/logic/L00-overview.md): it has the conventions, the ids, the
+risk classes and the words every other document uses.
+
+## The logic documents
+
+Each one owns its tables, procedures, limits and errors. No other document defines them again.
+
+| Document | Subject                                                                                                    |
+| -------- | ---------------------------------------------------------------------------------------------------------- |
+| L00      | Conventions, ids, errors, principals, risk classes, glossary                                               |
+| L01      | The Core as a process: start, stop, crash, the connection with the windows, the change feed                |
+| L02      | Storage: folders, database, blobs, migrations, backup, export, deleting everything                         |
+| L03      | The vault, secret references, redaction, the security of the app itself                                    |
+| L04      | Provider connections, the model catalogue, effort, roles and fallbacks                                     |
+| L05      | What runs an agent's turn: Koda's own loop, and agent CLIs                                                 |
+| L06      | Conversations, sessions, runs and steps, the queue, holds, recovery after a crash                          |
+| L07      | What a model sees on each call, and how a long conversation is compacted                                   |
+| L08      | The tool registry, the life of a tool call, the catalogue of built-in tools                                |
+| L09      | Guardrails: modes, rules, approvals, sandbox, network lists, budgets, taint                                |
+| L10      | Agents: identity, instructions, limits, creation, import and export                                        |
+| L11      | Memory: scopes, kinds, writing, retrieval, consolidation                                                   |
+| L12      | Skills: format, scopes, versions, import and review                                                        |
+| L13      | Knowledge: sources, indexing, search, citations                                                            |
+| L14      | Files: uploads, voice, artifacts, their versions and frames                                                |
+| L15      | MCP servers: transports, consent, OAuth, which tools an agent gets                                         |
+| L16      | The integration catalogue, accounts, grants, native connectors                                             |
+| L17      | Tasks, the workflow and its rules, trackers outside Koda                                                   |
+| L18      | Automations and routines: schedules, events, webhooks, messengers                                          |
+| L19      | Channels, the lead, workers, and who may hand work to whom                                                 |
+| L20      | Projects, Git, worktrees, pull requests, pipelines, terminals                                              |
+| L21      | The usage ledger, cost, reports                                                                            |
+| L22      | Where each number of the status bar comes from                                                             |
+| L23      | The browser and the screen: tools, approval, take-over, the stop key                                       |
+| L24      | Phones and browsers that control this Koda: reach, pairing, encryption, relay                              |
+| L24b     | Computers over SSH that work for this Koda                                                                 |
+| L25      | Search, the inbox, needs you, notifications                                                                |
+| L26      | Every setting key, the profile, the first run, shortcuts                                                   |
+| L27      | Budgets for speed and memory, and how they are measured                                                    |
+| L28      | How Koda is tested, and the gates of CI                                                                    |
+| L29      | Packages, signatures, updates, the release workflow                                                        |
+| L30      | How the interface reads and writes: cache, streams, reconnecting                                           |
+
+They share a shape, so you can open any of them in the middle: 1 purpose, 2 data model, 3 contract, 4 state machines, 5 rules and
+limits, 6 failure and recovery, 7 security, 8 performance, 9 what the interface shows, 10 acceptance criteria. Section 5
+answers most questions. Section 10 says when you are done.
+
+## How a rule gets its number
+
+You will meet an R with a number all over the documents and the tests. It points to a decision in
+[`RECONCILIATION.md`](https://github.com/OpenKodaAI/koda/blob/main/docs/spec/logic/RECONCILIATION.md), which is one long
+table: number, topic, decision. It began as the list of points where two documents contradicted each other, and it became the place
+for every ruling too small for an ADR.
+
+1. Take the number after the highest one in the table and write one row.
+2. Edit the document that owns the subject so that it says the same.
+3. Put the number in brackets where you wrote it, and in the comment or the name of the test that holds it.
+
+Numbers are never used again. If a document and a decision disagree, the decision wins and the document needs an edit.
+
+## Decisions of structure
+
+`docs/adr/` has 167 records, numbered from 0001 to 0205 with gaps. Most fit on a page: context, decision, consequences,
+alternatives considered. You do not read them in order. Search them when something looks odd, because somebody probably had to choose.
+
+Worth reading before you need them:
+
+| Record                                                                                                                         | Why                                                                              |
+| ------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| [0001 Foundations](https://github.com/OpenKodaAI/koda/blob/main/docs/adr/0001-foundations.md)                                 | The stack of the interface and the layers                                        |
+| [0002 Stack of the logic layer](https://github.com/OpenKodaAI/koda/blob/main/docs/adr/0002-logic-stack.md)                    | Why the Core is a process, and what it is made of                                |
+| [0004 Migrations](https://github.com/OpenKodaAI/koda/blob/main/docs/adr/0004-hand-written-migrations.md)                      | Why SQL is written by hand, and never down                                       |
+| [0186 The work module](https://github.com/OpenKodaAI/koda/blob/main/docs/adr/0186-work-module-and-event-consumers.md)         | How tasks and automations react to events                                        |
+| [0196 The relay and the phone](https://github.com/OpenKodaAI/koda/blob/main/docs/adr/0196-the-relay-and-the-phone.md)         | What sits between a phone and your computer                                      |
+| [0197 The encrypted channel](https://github.com/OpenKodaAI/koda/blob/main/docs/adr/0197-an-encrypted-channel-inside-the-connection.md) | Why there is encryption inside the encryption                            |
+| [0199 The Core of a host](https://github.com/OpenKodaAI/koda/blob/main/docs/adr/0199-the-core-of-a-host.md)                   | A server over SSH runs the same program as your desktop                          |
+| [0201 The design system of Nocthly](https://github.com/OpenKodaAI/koda/blob/main/docs/adr/0201-the-design-system-of-nocthly.md) | Where the present look comes from                                              |
+
+Write one when you move a border between modules, add a dependency, change a format on disk or on the wire, or give up something a
+reader would expect. Take the next number, use the four headings, and include the alternative you liked second best.
+
+## From a criterion to a test
+
+Section 10 of a logic document is a numbered list, and a test names the line it proves:
+
+```ts
+it('L04 AC 9: sends the effort to the fake provider', async () => {
+```
+
+A script reads the documents and the names of the tests and compares them. Of 1,371 criteria, 1,369 are named by a test. The other two
+need a person and stand in the [manual checklist](https://github.com/OpenKodaAI/koda/blob/main/docs/testing/manual-checklist.md).
+
+```bash
+pnpm spec:coverage --report
+```
+
+`pnpm check` runs the same script with `--ratchet`: the count may go up, never down. When you add tests, `--tighten` writes the new count
+to `docs/testing/spec-coverage.json`, and you commit it with them. A name proves that a test exists, not that it is a good one. That part
+is still up to you.

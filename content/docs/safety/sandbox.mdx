@@ -1,0 +1,132 @@
+---
+title: The sandbox
+summary: On macOS and Linux every command of an agent runs in a closed space with its own folders and its own way to the network. On Windows there is none, and Koda says so on the card.
+live: /settings/safety
+source: docs/linux-sandbox.md
+---
+
+A command can do everything that you can do. The sandbox is there so that a command of an agent cannot.
+
+## Is it on
+
+Open **Settings → Safety** and look at **Where commands run**. The kill switch in the status bar shows the same.
+
+| State | Means |
+| --- | --- |
+| **On** | Commands stay inside the folders and hosts you allow |
+| **Cannot start** | Something is missing. Commands are refused until it starts |
+| **No sandbox** | Commands run with your full rights, after the usual questions |
+
+| System | What Koda uses | You need |
+| --- | --- | --- |
+| macOS | Seatbelt, which is part of the system | Nothing |
+| Linux | bubblewrap and socat | Both programs, and user namespaces |
+| Windows | No sandbox | |
+| A [host over SSH](/docs/remote/hosts) | What its own system offers | See below |
+
+Koda tests the sandbox by starting one, so **On** means that it works, not that the programs are there.
+
+## What a command can reach
+
+| | Inside the sandbox |
+| --- | --- |
+| Write | The folders of the agent, the worktree of a code session, and a temporary folder |
+| Read | The same, plus the system, your toolchains (`~/.nvm`, `~/.cargo/bin`, `~/go/bin` and others), your Git configuration and package caches |
+| The rest of your home folder | Closed. So are other repositories, `/tmp`, other disks and network drives |
+| [Protected paths](/docs/safety/permissions) | Closed, also inside a folder that is open |
+| Variables | A clean set. No token from your shell is passed on |
+| Network | Only through Koda's filter |
+
+Package caches can be read and not written, so a command cannot plant something that your own shell runs later. Each worktree gets its own cache for what it downloads.
+
+In a repository a command can commit, and it cannot change Git's configuration or hooks. It can change files that instruct agents or your CI, such as `AGENTS.md` or `.github/workflows`. Agents do not read the new version until you approve it: a card says how many files changed.
+
+Add a folder with **More folders commands may read**. Close one with **More protected paths**. Both are in **Settings → Safety**.
+
+## Which hosts it can reach
+
+Commands have no direct network. Koda runs a small proxy that lets them reach a list of hosts, in two classes.
+
+| Class | At first | Who may use it |
+| --- | --- | --- |
+| **Download only** | `pypi.org`, `files.pythonhosted.org`, `static.crates.io`, `index.crates.io`, `repo.maven.apache.org`, `codeload.github.com`, `objects.githubusercontent.com` | Every command |
+| **Can receive data** | `registry.npmjs.org`, `registry.yarnpkg.com`, `crates.io`, `rubygems.org`, `github.com`, `gitlab.com`, `proxy.golang.org`, `sum.golang.org`, and the remotes of your project | Commands while you are there. In an automation, or after the conversation has read untrusted content, a card asks first |
+
+The second class exists because a place that takes uploads can also take your secrets.
+
+When a command tries another host, the connection is refused and a card asks **Allow network access?** **Allow once** opens the host for this run, and **Always allow** for this agent. Change the list under **Hosts that commands may reach**.
+
+Addresses of your own network and of this computer are refused, whatever the list says. The list is for commands only. Fetching a page, an app or a model goes another way.
+
+## Linux
+
+Install the two programs:
+
+```bash
+sudo apt install bubblewrap socat
+```
+
+Ubuntu 23.10 and later give user namespaces only to programs with an AppArmor profile. Without one, **Settings → Safety** says: "This system does not allow the user namespaces the sandbox needs." There are three ways out.
+
+### 1. Use the deb package
+
+It installs the profile `/etc/apparmor.d/dev.koda.app`, and `apt` installs both programs with it. Nothing else is needed.
+
+### 2. Give the AppImage a profile
+
+An AppImage cannot install one. Keep the file in one place that no other program writes to, and save this as `/etc/apparmor.d/dev.koda.appimage`, with your own path:
+
+```text
+abi <abi/4.0>,
+include <tunables/global>
+
+profile dev.koda.appimage "/home/you/Applications/Koda*.AppImage" flags=(unconfined) {
+  userns,
+
+  include if exists <local/dev.koda.appimage>
+}
+```
+
+Load it, and start Koda again:
+
+```bash
+sudo apparmor_parser -r /etc/apparmor.d/dev.koda.appimage
+```
+
+### 3. Lift the limit for the whole computer
+
+This gives user namespaces back to every program, which is what Ubuntu wanted to avoid. Koda never does it by itself.
+
+```bash
+echo 'kernel.apparmor_restrict_unprivileged_userns=0' | sudo tee /etc/sysctl.d/60-koda-userns.conf
+```
+
+```bash
+sudo sysctl --system
+```
+
+The [full guide](https://github.com/OpenKodaAI/koda/blob/main/docs/linux-sandbox.md) also covers Chromium's own sandbox, which needs the same permission.
+
+## Windows
+
+There is no sandbox, so what holds commands is the questions. Every command counts as a change, also `dir`. Every card carries the line **No sandbox**. **Full access** is not available until you accept what that means.
+
+## Work without one
+
+Under **Where commands run**, turn on **Run commands without a sandbox** for this computer or for one host. Koda first shows what you agree to: a command that you approve can read or change anything that your account can, Koda's own data included. The button says **I understand, allow it**, and it means it.
+
+From then on:
+
+- Commands that only read ask like any other command.
+- The list of hosts does nothing.
+- The conversation counts as having read untrusted content after each command.
+
+When the sandbox works again, Koda uses it again, whatever this switch says. A sandboxed command that fails to start is never repeated without the sandbox.
+
+## On a host
+
+A Linux or macOS host uses its own sandbox, with the same rules, and the network goes back through Koda on your computer. A profile for Koda does not help there, because commands start from your login: use the third way above on that host. A Windows host has no sandbox, and commands run there only after you allow it.
+
+## Agent CLIs
+
+Claude Code, Codex and the others run their own commands in their own way. Koda's sandbox covers what Koda's tools do, and a card says **No sandbox** when a command of a CLI will run outside it. The shield in the chat shows how much is covered.

@@ -1,73 +1,122 @@
 ---
 title: Chat
-summary: One screen serves direct messages, channels with several agents and coding sessions. Work folds into one line, answers come as rich blocks, and decisions wait for you above the composer.
-live: /chat/launch
+summary: Write to an agent as you would to a colleague. You can correct it while it works, stop it, or go back to an earlier message. What it did folds into one line, and what it needs from you waits above the line where you write.
+live: /chat/dm-rune
 source: docs/spec/04-chat.md
 ---
 
-## Three kinds of conversation
+There are three kinds of conversation, and they work the same way:
 
-- **Direct message**: you and one agent.
-- **Channel**: several agents and a topic, such as `#launch`. One of them is the lead and decides who
-  picks up a request that names nobody.
-- **Coding session**: a conversation inside one branch of a project, with its changed files at hand.
+- A **direct chat** is you and one agent. Every agent has exactly one.
+- A **channel** has several agents and a lead. It has [its own page](/docs/work/channels).
+- A **coding session** is one agent in one branch of a project, with the changed files in the side panel. It begins when you give an agent a branch, an
+  issue or a failing check in [Code](/docs/work/code). Its `⋯` menu has **Finish session**.
 
-<Shot name="channel" alt="The #launch channel with four agents, attachments and a composer">
-A channel. Members and shared files are on the right.
-</Shot>
+<Shot name="chat" alt="Rune's chat: rich blocks, a running answer with Working for 6s, a request to merge above the composer, and the side panel with files and tasks" />
 
-## Mention someone
+The side panel of a direct chat is the agent's desk. **Home** has the files made here, its work, routines, context and tools. **Tasks**, **Files** and
+**Settings** have the rest. <Keys of="mod ." /> opens and closes it.
 
-Type `@` and pick a name. The mention turns into a tiny mascot and a name. If the agent was not in the
-conversation, it joins, and everyone sees a line saying so. `@everyone` reaches a whole channel.
+## Write a message
 
-## Watch the work, or do not
+<Keys of="enter" /> sends and <Keys of="shift enter" /> adds a line. **Settings → General → Send messages with** swaps them.
 
-Reasoning and tool calls fold into one line, such as *Worked for 38s · 8 steps*. Open it to see each
-step, with the file or command and its output. While the agent is busy the line shows the current step.
+| In the composer           | What it does                                                                                                         |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `+`                       | **Upload file**, **Add image**, **Add link**, **Insert knowledge reference**. You can also drop files or paste a picture |
+| `@`                       | Names an agent. One that is not in the chat joins it. In a coding session it also finds files                        |
+| `/`                       | Commands and [skills](/docs/team/skills)                                                                             |
+| The hand, pencil, shield or eye | What the agent may do without asking, for this conversation. See [Permissions](/docs/safety/permissions)       |
+| The model                 | Another model and effort, for this conversation only                                                                 |
+| The ring                  | How full the context is                                                                                              |
+| The microphone            | **Dictate**. Your words become text for you to check and send. It needs a connected model that can transcribe        |
 
-If you write while it works, your message waits in a queue above the composer and you can still remove
-it. The send button becomes **Stop**.
+| Command                | What it does                                                     |
+| ---------------------- | ---------------------------------------------------------------- |
+| `/plan`                | The agent makes a plan for this message and changes nothing      |
+| `/review`              | Reviews the current changes                                      |
+| `/remember`            | Saves the text after it to memory                                |
+| `/task`                | Turns this into a task                                           |
+| `/fork`                | Goes on in a new conversation with the same history              |
+| `/compact`             | Summarises the conversation to free up context                   |
+| `/clear`               | Starts over with an empty context. The old messages stay readable |
+| `/model`               | Changes the model of this conversation                           |
+| `/export`              | Saves the conversation as Markdown. The file is not encrypted    |
+| `/help`                | Shows what this agent can do                                     |
 
-## Answers with structure
+Agent CLIs have commands of their own, which appear in the same list. Some of these may be missing there.
 
-Agents answer with blocks when text is not the best form:
+## While the agent works
 
-- **Code and changes**: code, diffs, pull requests, pipelines, issues.
-- **Data**: tables, charts, key figures.
-- **Files and links**: images, audio, documents, link previews, artifacts.
-- **Work**: tasks, plans with progress, sub-agents and their state.
-- **Questions**: decisions and forms.
-- **Trust**: numbered sources, and a note when something was saved to memory.
+| You want to             | Do this                                                                                                            |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Add something for later | Send it. It waits above the composer, where you can remove it. Up to 20 messages can wait                          |
+| Change its course now   | Press <Keys of="mod enter" />, or **Send now** on a message that waits. It reads it before its next step            |
+| Stop                    | <Keys of="esc" /> or **Stop**. What it wrote stays. Messages that wait are sent next                               |
 
-[Rune's chat](/live/index.html#/chat/dm-rune) in the live app shows every one of them.
+Some models cannot be corrected in the middle of a reply. Then your message waits, and Koda says so. If a run fails, the queue stops until you
+press **Continue**, because the next message may no longer make sense.
 
-## When an agent needs you
+A run that cannot go on says why in a line that begins with **On hold**: a limit of the provider, a budget, a missing sign-in, no connection. If Koda was
+closed in the middle of one, it may show **This run was interrupted** with a **Resume**.
 
-A decision or a form appears in the conversation, and also as one row pinned above the composer, so it
-cannot scroll away. Press <Keys of="up" /> in an empty composer to reach it, then a number key to
-choose an option. You can undo for five seconds.
+Commands that run in the background, such as a development server, are under **Background jobs**, each with its output and a **Stop**.
 
-## The composer
+## How much you see
 
-- `+` attaches files, images, links or something from an agent's knowledge. You can also paste a
-  screenshot or drop files.
-- `/` opens commands such as `/plan`, `/clear`, `/compact` and `/fork`.
-- **Permission mode** sets how much the agent may do in this conversation. See
-  [Permissions and approvals](/docs/safety/permissions).
-- **Model and effort** change both for this conversation only.
-- **The ring** shows how full the context is.
+The steps of an answer fold into a line such as *Worked for 12s*. Press it to see each file, command and result. **Agent activity**, in the `⋯` menu and in
+**Settings → Appearance**, sets how much is folded:
 
-<Keys of="enter" /> sends and <Keys of="shift enter" /> adds a line. You can swap that in settings.
+- **Compact**: one line for the whole answer.
+- **Normal**: one line for each stretch of work. This is the default.
+- **Verbose**: every step, with reasoning and output.
 
-## Context, made visible
+It changes what you see on this device, never what the agent does.
 
-A model can hold a limited amount of text. Click the ring to see what fills it: messages, files, tool
-definitions, skills, knowledge, memory and the system prompt, each with its share.
+## Answers that are not text
 
-<Shot name="chat" alt="A direct conversation with Nova, with decisions and attachments" />
+| Group            | Blocks                                                                                |
+| ---------------- | ------------------------------------------------------------------------------------- |
+| Code             | Code, changes, pull requests, pipelines, issues                                       |
+| Data             | Tables, charts, key figures, lists                                                    |
+| Files and links  | Images, sound, files, [artifacts](/docs/team/files), previews of links                |
+| Work             | Tasks, plans with their progress, other agents at work, a browser or a screen in use  |
+| Questions        | Decisions and forms                                                                   |
+| Trust            | Sources, and a line when something was saved to memory                                |
 
-Near the limit, Koda replaces older messages with a summary, which is called compacting. Leave
-**Auto-compact** on and choose the point, or press **Compact now** when a topic is finished. When a
-conversation has drifted across five topics, start a new one instead. It is cheaper and the answers are
-better.
+## When it needs an answer
+
+A question stays in the conversation and also as a row above the composer, so it cannot scroll away. **Answer** opens it there. With nothing written,
+<Keys of="up" /> goes to it, and a number chooses an option. You have five seconds to undo. Some requests expire, and the row says when.
+
+For a secret, such as a password, a form opens that sends it to its destination and not to the model.
+
+## Go back
+
+Point at a message for its actions. They are **Reply**, **Add reaction**, **Copy**, **Retry**, and in its menu:
+
+- **Fork from here** copies the conversation up to that message into a new one. The first stays as it was.
+- **Rewind to here** puts your message back in the composer and folds away what came after. **Restore files** also undoes the changes the agent made
+  to files since. It is off unless you choose it, and it warns you before it overwrites something you changed yourself. Outside a Git project it covers only
+  what the agent changed with its file tools.
+
+An answer that you retried keeps its earlier versions, with arrows to compare them. **Read aloud** speaks an answer, when a connected model has a voice.
+
+## Context, and making room
+
+A model reads a limited amount of text at once. The ring opens what fills it: messages, files, tools, skills, knowledge, memory and the system prompt. It
+warns at 80% and at 95%.
+
+Near the limit, Koda replaces older messages with a summary. That is called compacting, and **Auto-compact** is on. **Compact at** chooses when:
+**Auto**, 50%, 75% or 90%. You can also **Compact now**, at the end of a topic. The messages themselves stay in the chat. When a conversation has wandered across
+five topics, `/clear` is cheaper and gets better answers.
+
+An agent that runs on an agent CLI manages its own context, so the ring says **Managed by** and the name of the CLI.
+
+## Keep the sidebar in order
+
+Conversations are in **Agents**, **Channels** and **Projects**, or in sections of your own. **New section** makes one, and you drag rows and sections
+where you want them. A section sorts by **Manual**, **Recent**, **Unread first** or **Name**. Each row has **Pin**, **Mute**, **Mark as unread**, **Move
+to section** and **Archive**. The filter **Unread only** hides the rest. <Keys of="mod B" /> hides the sidebar.
+
+**Delete conversation** is in the `⋯` menu of the chat. Messages and files are erased after 30 days, and what the agent remembered stays.

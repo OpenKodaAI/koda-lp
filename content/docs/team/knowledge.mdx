@@ -1,0 +1,111 @@
+---
+title: Knowledge
+summary: Knowledge is what an agent can look things up in. Give it files, links, folders, repositories or a folder of your Google Drive. It searches them while it works, and its answers list where each fact came from.
+live: /agents/nova?section=knowledge
+source: docs/spec/logic/L13-knowledge.md
+---
+
+Memory is what an agent learned. Knowledge is the shelf of documents you put next to it. Each agent has its own, on its page under
+**Knowledge**, in the section **Documents**.
+
+<Shot name="agent-knowledge" alt="The Documents section: a drop zone, an address field, nine sources from Google Drive to Bitbucket, and the switch Use on its own" />
+
+## Add documents
+
+| To add                        | Do this                                                                                                   |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Files                         | Drop them, or click the drop zone                                                                         |
+| A page on the web             | Paste its address, then **Add link**                                                                      |
+| A Git repository on the web   | Paste its `https` address, then **Add repository**. You can name a **Branch or tag**                      |
+| A folder on this computer     | The menu next to the address field, then **Add folder**                                                   |
+| A repository on this computer | The same menu, then **Local repository**                                                                  |
+| A service you use             | **Connect a source**: Google Drive, OneDrive, SharePoint, Dropbox, Notion, Confluence, GitHub, GitLab, Bitbucket, or **More sources** |
+
+For a service, you choose the folders, pages or repositories. Only what you pick is shared, and Koda only reads it. The accounts are
+the ones in [Integrations](/docs/connect/integrations).
+
+Koda reads PDF, Word, PowerPoint, Excel and OpenDocument files, web pages, Markdown, text, code, CSV, JSON, YAML, TOML, XML, and the
+contents of zip and tar archives. A folder leaves out what its `.gitignore` or a `.kodaignore` excludes, hidden files, `node_modules`, and
+files that usually hold secrets.
+
+### Scans, images, audio and video
+
+These have no text to index until something reads them. The window **Read files** asks when you add them:
+
+- **Read text in images**: off, on this computer, or with a model. On this computer is free, and works for English and Portuguese after a
+  download that you agree to once in **Settings → Agents → Text recognition**.
+- **Transcribe audio and video**: with a transcription model of a provider, up to four hours per file.
+
+Both start off.
+
+## How the agent uses it
+
+With **Use on its own** turned on, which is the default, the passages that fit your message go along with it: up to six. Turned off, the
+agent looks only when it decides to search. It can search up to 20 times in one run.
+
+An answer that used documents lists its **Sources**. Press one to see where it comes from.
+
+You can also point at a document yourself: in the composer, `+` and then **Insert knowledge reference**.
+
+## Progress, errors and updates
+
+A row shows a percentage while Koda reads, then **Ready**. **Failed** has a **Retry**. **Skipped** means that there was nothing to index, for
+instance an image that nobody was asked to read. Open the details of a row for its warnings, its list of documents and its options.
+
+| What you added                          | When Koda reads it again                                                                        |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Links, repositories and connected sources | Once a day, or after the next start if Koda was closed                                         |
+| Folders                                 | The same, and before the agent starts a run if the last look was more than an hour ago           |
+| Uploaded files                          | Never. Upload the new version                                                                   |
+
+**Sync now** does it at once. Only what changed is indexed again, and the old text stays searchable meanwhile.
+
+## What leaves your computer
+
+Indexing happens on your computer. By default nothing is sent anywhere, and the search finds exact words. What is sent depends on
+three choices:
+
+| Choice                                                                        | What is sent                                                         |
+| ----------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| **Provider search**, in [the memory settings](/docs/team/memory)              | Every passage once, to be indexed by meaning, and then each search    |
+| Reading images with a model                                                   | The pictures of the pages                                            |
+| Transcription                                                                 | The sound                                                            |
+
+And of course the passages that the agent uses go to its own model, as part of the conversation.
+
+Koda stops and shows an estimate when more than a million tokens would be sent for indexing, or when a model would read
+more than 200 pages. **Confirm this estimate** goes on. It also pauses when the month's budget is used up.
+
+<Note title="Choose folders with care">
+Files with well-known secret names are skipped, but a password in the middle of a normal document is not. What is in
+knowledge can end up in an answer.
+</Note>
+
+## Documents you do not trust
+
+A document can contain sentences written to trick an agent. Links, repositories and connected sources are therefore always treated
+as written by strangers: after reading them, the agent asks before things it could otherwise do alone. Your own uploads and folders
+are trusted until you turn on **Treat as untrusted** in their details.
+
+There is one exception. When an agent wrote a file after it had read something from outside, that file is not trusted either,
+even in your own folder. The details say how many there are, and **Clear mark** removes it from a file that you checked. The rules are
+on [Permissions and approvals](/docs/safety/permissions).
+
+## On another computer
+
+Knowledge stays on this computer. An agent that works on a [computer over SSH](/docs/remote/hosts) asks this one for what it needs.
+An automation that runs there on its own cannot do that while this computer is off. For those, **Keep a host copy** puts the text of a
+row on that computer. Whoever uses that account there can read it.
+
+## Limits
+
+| Limit                             | Value                                                                     |
+| --------------------------------- | ------------------------------------------------------------------------- |
+| Rows per agent                    | 200                                                                       |
+| One uploaded file                 | 100 MB                                                                    |
+| One web page                      | 10 MB                                                                     |
+| One folder                        | 5,000 files and 2 GB. Files over 20 MB are skipped                        |
+| One repository                    | 5,000 files. Files over 1 MB are skipped                                  |
+| One connected source              | 2,000 documents                                                           |
+| Passages (pieces of text)         | 100,000 per agent, 500,000 in the workspace                               |
+| JSON, YAML, TOML and XML files    | 1 MB                                                                      |

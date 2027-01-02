@@ -9,14 +9,16 @@ const moved: Record<string, string> = {
   "concepts/platform-capabilities": "start/what-is-koda",
   "start/status": "start/what-is-koda",
   "concepts/runtime": "inside/runs",
-  "concepts/memory": "team/memory-knowledge",
+  "concepts/memory": "team/memory",
+  "team/memory-knowledge": "team/memory",
+  "contribute/glossary": "reference/glossary",
   "skills/:page": "team/skills",
   "deployment/local": "start/run",
   "integrations/providers": "connect/providers",
   "operations/security": "safety/permissions",
-  "operations/troubleshooting": "start/run",
+  "operations/troubleshooting": "care/troubleshooting",
   "contributing/development-setup": "contribute/setup",
-  "contributing/submitting-changes": "contribute/setup",
+  "contributing/submitting-changes": "contribute/rules",
 };
 
 const oldSections = "concepts|deployment|integrations|api-reference|operations|governance";

@@ -1,0 +1,118 @@
+---
+title: Ways to reach your computer
+summary: Tailscale is the easiest way that also gives you notifications. Your local network works with nothing to install, at home only. Changing the way means a new address, so choose first and pair after.
+live: /settings/remote
+source: docs/spec/logic/L24-remote-access.md
+---
+
+A paired phone needs an address at which it finds your computer. **Settings → Devices**, under **Reach this Koda via**,
+has five. Pairing, permissions and encryption are the same on all of them.
+
+| Way                    | From where                       | You need                                | Notifications, biometrics, home screen app |
+| ---------------------- | -------------------------------- | --------------------------------------- | ------------------------------------------ |
+| **This computer only** | This computer                    | Nothing                                 | No                                         |
+| **Local network**      | The same network                 | Nothing                                 | No                                         |
+| **Tailscale**          | Anywhere                         | Tailscale on the computer and the phone | Yes                                        |
+| **Tunnel**             | Anywhere                         | A tunnel of yours with an https address | Yes                                        |
+| **Relay**              | Anywhere                         | A server that runs the relay of Koda    | Yes                                        |
+
+- At home only, to try it: **Local network**.
+- For one person, on the road: **Tailscale**. Nobody in the middle serves the page to your phone.
+- You already run a tunnel, or cannot install Tailscale on the phone: **Tunnel**.
+- Your computer cannot use either, or a team shares one server: **Relay**.
+
+<Shot name="remote" alt="Settings, Devices: remote access is on, the address of a tailnet is shown, Tailscale is chosen, and two devices are listed">
+  The line under the switch shows the address and how many devices are connected.
+</Shot>
+
+## This computer only
+
+The default. Koda answers at `http://localhost:7319`, and no other device can connect. It is there to look at Koda
+in a browser on the same computer.
+
+## Local network
+
+1. Choose **Local network**. Koda makes a certificate for the name of your computer and shows its fingerprint under
+   **Certificate**.
+2. Pair the phone. The address is `https://<name of the computer>.local:7319`.
+3. The browser warns that it does not know the certificate. Compare the fingerprint it shows with the one in Koda.
+   If they are equal, go on.
+
+Limits:
+
+- Phones do not allow notifications, biometrics or a home screen app on an address with such a certificate.
+- The name of the computer may have letters, digits and hyphens only.
+- The certificate is valid for 397 days. Koda makes a new one 30 days before the end, and the browser warns once more.
+- If you rename the computer, its address changes.
+- The firewall of your computer may ask whether Koda may accept connections. It has to.
+
+## Tailscale
+
+1. Install Tailscale on the computer and the phone, and sign in to the same tailnet.
+2. In the settings of your tailnet, turn on HTTPS certificates.
+3. In Koda, choose **Tailscale**.
+
+Koda asks Tailscale to serve it at `https://<computer>.<tailnet>.ts.net`, with Tailscale's own certificate. Only
+devices of your tailnet reach that address. When you turn remote access off, Koda takes away what it
+added and leaves your other Tailscale settings alone.
+
+If it does not start:
+
+| Cause                                            | What to do                                                       |
+| ------------------------------------------------ | ---------------------------------------------------------------- |
+| Tailscale is not installed, closed or signed out | Start it and sign in, then select **Retry**                      |
+| The tailnet has no HTTPS certificates            | Turn them on in the settings of the tailnet                      |
+| Another program is served at the same address    | Remove it from `tailscale serve`, or use another way             |
+| Funnel is on for this address                    | Turn it off. Koda refuses to be open to the whole internet there |
+
+## Tunnel
+
+Use a tunnel program of your choice, such as Cloudflare Tunnel, with an address that belongs to you.
+
+1. Point the tunnel at `http://127.0.0.1:7319`. It has to pass on the host name and WebSockets.
+2. In Koda, choose **Tunnel** and enter the https address in **Public address**, without a path, for example
+   `https://koda.example.com`.
+3. If your tunnel names the device in a header, enter it in **Client address header**, for example
+   `CF-Connecting-IP`. Koda then counts failed attempts for each device and not for all of them together.
+
+<Note title="Whoever serves the address also serves the page">
+With a tunnel or a relay, somebody else's server can stand between you and your phone. It cannot read the connection, but a
+changed page could read what you see and act for you. Use only an address that you control.
+</Note>
+
+## Relay
+
+The relay is a small program of Koda for a server with a public name. Your computer calls it, so no port
+is open at home. Choose **Relay**, enter the **Relay URL** and start the relay with the command that Koda shows.
+[Run your own relay](/docs/remote/relay) has every step. There is no relay that Koda runs for you.
+
+## Port
+
+Koda listens on port 7319. You can choose any other from 1024 to 65535 in **Port**. A relay needs none, so the field is not there.
+
+Without a certificate Koda listens on this computer only. It never offers an unprotected address to
+your network, and there is no setting for that.
+
+## When the address changes
+
+A phone trusts one address. If you choose another way, another port on your local network, a new public address or a
+new name for the computer, the devices in the list say **The address of Koda changed. Pair this device again.** They stay
+there, and if you go back to the old address, they work again.
+
+Moving to another Wi-Fi does not change the address. On a new network the phone finds the computer
+by the same name, as long as both are in it.
+
+## Messages under the switch
+
+| Message                                                                  | What it means                                                                   |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| **Ready · 1 device connected**                                           | Everything works                                                                |
+| **Another program uses this port. Choose another one.**                  | Change **Port**                                                                 |
+| **This public address is not valid. Use an https address without a path.** | Change **Public address**                                                     |
+| **The relay did not answer. Check its address.**                         | The relay is off, or the address is wrong                                       |
+| **The relay does not accept this computer. Add its room to the list of the relay.** | Start the relay with the room id of this computer                    |
+
+With an error there is also **Retry**. If your [vault](/docs/safety/secrets) is locked, remote access starts when you
+unlock it, because its key is in there.
+
+These settings can be changed only on the computer that runs Koda, never from a paired device.

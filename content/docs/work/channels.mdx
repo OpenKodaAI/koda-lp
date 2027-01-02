@@ -1,0 +1,108 @@
+---
+title: Channels and teamwork
+summary: A channel is a room with several agents and you. Everyone reads what you write, and only those it concerns answer. You do not have to name anybody, but an @ always works.
+live: /chat/launch
+source: docs/spec/logic/L19-channels-multi-agent.md
+---
+
+## Make a channel
+
+1. In the sidebar, select `+`, then **New channel**.
+2. Write a **Channel name**, such as `pricing-launch`.
+3. Tick the **Agents**, up to 12.
+4. Choose the **Lead**, and select **Create**.
+
+You can also ask an agent for a channel, and [answer its card](/docs/team/create#ask-an-agent-to-do-it).
+
+<Shot name="channel" alt="The channel #launch: you mention Rune, and Rune, Juno and Echo answer. Members and shared files are in the side panel, with Nova marked as Lead" />
+
+**Members**, in the side panel, shows who is there and what each one does now. **Add an agent** is the button beside the title. The menu of a member has **Make lead** and
+**Remove from channel**. The lead cannot be removed: make another one lead first. Removing an agent cancels its work in the channel.
+
+## Who answers
+
+| You write                                   | Who answers                                                                     |
+| ------------------------------------------- | ------------------------------------------------------------------------------- |
+| A message that names nobody                 | The agents whose role fits, or else the lead                                    |
+| `@Rune` and `@Juno`                         | Rune, then Juno. The lead stays out of it                                       |
+| `@everyone`                                 | Every member, in the order of the list                                          |
+| `@Pixel`, who is not in the channel         | Pixel joins, and a line says so. Then Pixel answers                             |
+| A command, such as `/review`                | The lead                                                                        |
+
+They answer one after another, and each reads the answers before its own. So the second one can add or disagree, and does not repeat. If one fails, the next
+still answers.
+
+### How Koda chooses
+
+When you name nobody, one short call to your fast model reads the message for the whole team. It gets the name, the role and the description of
+each member, the last six messages and your new one. It says who should speak, and in which order. You see **The team is reading…**, and then **Up next** with the
+names.
+
+The ones who stay silent read the message too. They know about it on their next turn.
+
+So write good descriptions. "Reviews pull requests in acme/web and watches CI" gets a message about a red pipeline to the right agent. "Helpful assistant"
+does not.
+
+If the call fails, or takes more than 15 seconds, Koda stops waiting. Members whose name is in your message answer, even without an `@`. Without any name, the
+lead does. The lead also answers when nobody fits, when you send files without a word, and in conversations that run on
+[another computer](/docs/remote/hosts).
+
+To have the lead answer everything that names nobody, turn off **Settings → Agents → Everyone reads the channel**. That also saves the small call on each message.
+
+## The lead gives out work
+
+The lead is there for requests that need more than one pair of hands. Ask for a launch plan, and Nova can:
+
+- **assign** parts of it to members, each with its own instruction;
+- **pass the whole request** to the one member who should answer, once per request;
+- answer itself.
+
+An assigned agent works in a conversation of its own, so the channel stays readable. In the channel you see a card with its state: **Working**, **Update**,
+**Done**, **Failed**, **Stopped** or **Cancelled**. Press it to read the whole work. That record is read-only.
+
+When the parts are done, the lead comes back with one answer.
+
+The menu of a card:
+
+| Action               | What happens                                                                       |
+| -------------------- | ---------------------------------------------------------------------------------- |
+| **Stop**             | The agent stops. It can go on later                                                |
+| **Continue**         | It goes on, with a note from you if you write one                                  |
+| **Reassign**         | This work ends. Another member starts with a summary of what was done              |
+| **Cancel this work** | It ends for good. What was written stays                                           |
+
+**Stop** in the composer stops the whole request, with everybody who works on it.
+
+## Help in any conversation
+
+An agent does not need a channel to get help. In any conversation it can hand a part of its work to a helper: a second copy of itself, or another agent in the
+same conversation. You see the same cards.
+
+Agents do not start each other by mention. If Rune writes `@Juno` in an answer, that is only a name, and Juno does not wake up. Otherwise two polite agents
+could thank each other until the budget is gone.
+
+`@you`, in an answer, calls you. It lands in your [Inbox](/docs/work/home#inbox).
+
+## What a helper may do
+
+- It uses its own instructions, memory, tools and accounts.
+- It has the narrower permissions of the two. An agent on **Ask first** does not get more freedom by asking one on **Full access**.
+- If the first agent had read something from outside, the helper is as careful from the start.
+- The cost counts on the day budget of the agent that does the work. The budget of the run covers the whole tree.
+
+An agent that answers somebody outside Koda, through a [messenger](/docs/connect/messengers), cannot give out work.
+
+## Limits
+
+These are in **Settings → Agents**, under **Channel limits**:
+
+| Setting                          | Default | Range   |
+| -------------------------------- | ------- | ------- |
+| **Assignments per request**      | 8       | 1 to 20 |
+| **Agents working in one channel** | 2      | 1 to 8  |
+| **Levels of delegation**         | 2       | 1 to 3  |
+| **Helpers per run**              | 8       | 1 to 20 |
+
+Work past the second limit waits for its turn. Past the others, the agent is told to do it itself.
+
+More agents at once are faster, and cost more at once. Start with the defaults and look at [Usage and cost](/docs/connect/usage) after a week.

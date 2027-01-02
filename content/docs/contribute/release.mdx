@@ -1,0 +1,123 @@
+---
+title: Packages and releases
+summary: A tag starts a workflow that builds six packages, starts each one on a real machine, signs the list and leaves a draft. A person reads it, and a tenth of the computers get it first. There is no published release yet, so for now the package is the one you build.
+source: docs/release.md
+---
+
+## Build a package for yourself
+
+Koda has no published release yet. To get an installer for the computer you sit at:
+
+```bash
+KODA_PACKAGE_WITHOUT=all pnpm package
+```
+
+It lands in `release/`, with `-unsigned` in its name on macOS and Windows. The variable says that parts may be missing: a complete package
+carries small native helpers for every system a host can have, and no single computer builds all of them. Without the variable a package with a
+gap is refused. `pnpm helpers` builds the ones of your own system, into `out/helpers/`.
+
+Then let Koda judge the result. This checks the files and the size, and starts the app once in a home folder of its own.
+
+```bash
+pnpm package:smoke
+```
+
+[Install and update](/docs/care/install) has the same thing from the side of the person who opens it.
+
+## The six packages
+
+| System  | Processor  | Files               | Runs on                                       |
+| ------- | ---------- | ------------------- | --------------------------------------------- |
+| macOS   | arm64, x64 | `.dmg`, `.zip`      | macOS 13 or newer                             |
+| Windows | x64, arm64 | `.exe`, for one user, without an administrator | Windows 10 22H2 or newer |
+| Linux   | x64, arm64 | `.AppImage`, `.deb` | The libraries of Ubuntu 22.04 (glibc 2.35) or newer |
+
+Each is built on a machine with its own processor, and no file may pass 200 MB. Inside, Electron's fuses are set so that the app cannot be
+used as a plain Node, cannot be opened by a debugger from outside, and loads nothing but its own archive.
+
+Two more things travel with a version:
+
+- **The Core for a host.** Nine archives for Linux, macOS and Windows, x64 and ARM64, with glibc and with musl, and one
+  portable without Node. The desktop knows the hash of each and refuses another. `pnpm bundle:host` builds one into `out/host/`; it
+  needs Docker and `pnpm build`. [The Core on a host](/docs/remote/host-service) says what it does there.
+- **The relay.** `pnpm build:relay` packs it into `release/`. A release also puts it on GitHub's registry as a container image. See
+  [Run your own relay](/docs/remote/relay).
+
+## Signatures
+
+Every release is signed with a key of the project, made with [minisign](https://jedisct1.github.io/minisign/). The signatures of Apple and
+Microsoft are extra, one system at a time, and depend on accounts that cost money.
+
+| Signature         | Covers                                                        | Without it                                                                              |
+| ----------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| The project's key | `SHA256SUMS`, the hashes of the host archives, each AppImage and each feed | There is no release: the first job stops                                   |
+| Apple             | The `.dmg` and `.zip`, with notarisation                      | macOS refuses the first start until you allow it, and Koda cannot install updates itself |
+| Azure             | The `.exe`                                                    | SmartScreen warns, and Koda cannot install updates itself                               |
+
+A set of secrets is complete or empty. With half of one the workflow stops and names what is absent. The secrets live in a GitHub
+environment named `release`, which needs the approval of a person, so a tag alone cannot use a key.
+
+## Channels, feeds and updates
+
+There are two channels. **Stable** gets versions such as `1.2.3`. **Beta** gets those and `1.2.3-beta.4`.
+
+A feed is a small signed file that says which version is current: `latest.yml`, `latest-mac.yml`, `latest-linux.yml` and
+`latest-linux-arm64.yml`. Koda looks 30 seconds after it starts and then every 6 hours. It refuses a feed older than the one it knows, and after
+45 days without a fresh signature it tells the person that its information may be out of date. So the feeds are signed again each month, release or
+not.
+
+| How Koda updates | On                                                                 |
+| ---------------- | ------------------------------------------------------------------ |
+| Installs it      | A signed app on macOS or Windows, and the AppImage                 |
+| Tells you        | An unsigned app on macOS or Windows, and the `.deb`                |
+| Does nothing     | A build from source that is not packaged                           |
+
+Before an update Koda saves the database, and if the new version does not work out it can go back.
+
+## A release, step by step
+
+The long version, with each account and each secret, is
+[`docs/release.md`](https://github.com/OpenKodaAI/koda/blob/main/docs/release.md). Once, before the first one: make the key, make the
+environment, put the public key into the `README`, and protect `main` and the tags.
+
+Then, each time:
+
+1. On `main` with green CI, compare the services in the catalogue with their vendors.
+
+   ```bash
+   pnpm check:integrations --release --live --candidate=/tmp/integrations.json
+   ```
+
+2. Go through the [manual checklist](https://github.com/OpenKodaAI/koda/blob/main/docs/testing/manual-checklist.md). It holds what no workflow
+   can see: a real keychain, a real phone, a screen reader. A blocking line without evidence stops the release.
+3. Set the version in `package.json`, commit, and tag that commit. A tag that differs from the file stops the first job.
+
+   ```bash
+   git tag v1.2.3 && git push origin v1.2.3
+   ```
+
+4. Approve the run `release`. It builds the helpers, the host archives, the phone's app and the relay, then the packages, and starts each
+   package. One that does not start is left out, and the page of the release says so.
+5. Read the draft. Download a package for each system you have, check its signature, and install it over the version before.
+6. Publish the draft and approve the run `rollout`. One copy in ten sees the version.
+7. After 48 hours without a bad report, run `rollout` with `100`. For a security fix, do it at once.
+8. Keep a database of this version for the tests of later ones, and commit the file.
+
+   ```bash
+   node scripts/db-fixture.mjs
+   ```
+
+<Note title="There is no undo">
+To stop a version, run `rollout` with `0`. Whoever has it keeps it, and nobody else gets it. Then publish a higher number: a version is never
+replaced, and a feed never goes back.
+</Note>
+
+## The workflows
+
+| Workflow       | Starts                                                        | Does                                                              |
+| -------------- | ------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `release`      | On a tag `v*.*.*`                                             | Everything up to a draft                                          |
+| `rollout`      | When a release is published, by hand, and monthly on the 3rd | Signs the feeds and sets the share of computers                   |
+| `integrations` | Each Monday, or by hand                                       | Opens an issue when a vendor changed something                    |
+
+They have been tested with made-up files and have not run on GitHub for a real version, so the first release is also their first.

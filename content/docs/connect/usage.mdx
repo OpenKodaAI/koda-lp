@@ -1,55 +1,85 @@
 ---
 title: Usage and cost
-summary: Every model call is recorded with its tokens and cost. Reports add them up by model, agent and project, and keep money you were charged apart from work a plan covered.
+summary: Koda writes down every model call. Money that somebody charged you and work that a plan covered are two numbers, and Reports never adds them up.
 live: /reports
 source: docs/spec/12-reports.md
 ---
 
-<Shot name="reports" alt="Reports: plans and API spend by provider, total cost and a daily cost chart" />
+Open **Reports** in the navigation at the bottom of the window.
 
-## Read the report
+<Shot name="reports" alt="The Overview tab: a large billed total with a line for work at API prices, the providers in a list, and a bar chart of what was billed each day" />
 
-Pick a range (24 hours, 7, 30 or 90 days) and filter by agent, model or project.
+## Four words to know
 
-| Tab          | Answers                                                             |
-| ------------ | ------------------------------------------------------------------- |
-| **Overview** | What did this cost, and is it going up?                             |
-| **Models**   | Which model is worth its price?                                     |
-| **Agents**   | Who spends the most, and on how many requests?                      |
-| **Sessions** | Which single piece of work was expensive?                           |
-| **Limits**   | How close am I to a provider's limit, and when does it reset?       |
+| On the screen | Means |
+| --- | --- |
+| **Billed** | Money a provider charges to one of your API keys |
+| **API price**, "at API prices" | What the work done on a plan would have cost with a key. Nobody charged you that. It is always an estimate |
+| **≥** before an amount | At least this much. Some calls have no known price and are left out |
+| **estimated** | The provider did not report the tokens of a call, so Koda worked them out |
 
-Export the report as CSV for your own analysis, or as an image.
+**Billed** and **API price** are never in one sum, because that total would mean nothing. An amount that is not known says **Unknown**, not zero. Models on your own computer cost $0. Prices are the public list prices, unless you [changed them](/docs/connect/providers); a provider that reports the cost of a call itself wins over the list.
 
-## Two kinds of money
+A turn of an agent CLI, such as Claude Code, counts as one request, whatever it did inside.
 
-- **Billed** is money charged to an API key.
-- **API-equivalent** is what work done on a subscription would have cost at API prices. Nobody charged
-  you that.
+## The five tabs
 
-Koda keeps them apart and never adds them together, because a total that mixes them would mean nothing.
+Pick a range (**24h**, **7d**, **30d**, **90d**) and filter by agent, model or project.
 
-## Where the numbers come from
+| Tab | Answers |
+| --- | --- |
+| **Overview** | What did this cost, and is it going up? Spend per provider and day, tokens, requests, **Cache hit rate**, your plans, cost by model and by agent, the busy hours of the week, the monthly budget |
+| **Models** | Which model is worth its price? Sort the table, and select a row to see only that model in the chart |
+| **Agents** | The same, for each agent |
+| **Sessions** | Which piece of work was expensive? Search by title, filter by status, and open one to see the tokens of each step |
+| **Limits** | How much of a plan is used, and when does it reset? |
 
-Every model call writes one row to a ledger that is only ever added to: model, tokens in, out and
-cached, cost, and what the call was for. Chat, titles, summaries and automations all count. When a
-provider does not report usage, Koda estimates it and marks the row as estimated. When there is no
-price, the cost is *unknown*, not zero.
+The panel on the right adds **By project** and **Most expensive recent sessions**.
+
+Titles, summaries, memory upkeep and search indexes count too, not only the chat. Work that belongs to no agent appears as **Koda (no agent)**.
+
+## Plans and their limits
+
+<Shot name="reports-limits" alt="The Limits tab for a Max 20x plan: three bars for 5 hours, a week and a week of Opus, each with the time of its reset and a small line of earlier periods, and an alert at 80 percent" />
+
+Each limit has a bar, the time until it resets and how full the last periods were. **Notify me at** tells you once per period, at 50, 70, 80 or 90%. It starts on, at 80%.
+
+Koda shows only what the vendor's program says. Claude Code reports while it works, so a number can be old, and then reads **As of …**. Codex answers when asked. A program that reports nothing says **Usage not reported**, never 0%.
+
+What you pay for a plan per month is something only you know. Enter it in [Models](/docs/connect/providers), and Overview can set the price next to the work.
 
 ## Budgets
 
-Budgets stop work before it gets expensive.
+Budgets stop work before it gets expensive. They hold for local time, and do not count models on your own computer.
 
-| Budget            | Default                  | When it is reached                          |
-| ----------------- | ------------------------ | ------------------------------------------- |
-| One run           | $5, or 2 million tokens  | The agent asks whether to continue          |
-| One agent, one day | $25                     | Its work waits until tomorrow, or until you raise it |
-| The whole month   | Off until you set it     | Everything waits                            |
+| Budget | At first | At the limit | Where |
+| --- | --- | --- | --- |
+| **Budget of a run** | $5 or 2 million tokens, at API prices | The agent asks **Go past the budget?** with **Raise the limit** and **Stop** | **Settings → Safety** |
+| **Budget of an agent per day** | $25, billed cost | Its work waits until midnight, or until you raise it | The same place |
+| **Budgets for one agent** | None | They replace the two above for that agent | The same place, or the agent's own page |
+| **Monthly budget** | Off | New work waits until next month, or until you raise it | Overview, **Set budget** |
+
+Koda warns you at 80%. **Raise the limit** gives the run its whole budget once more. The run budget covers the run and every helper it started, and it counts work on a plan at API prices, so a plan does not make an endless loop free.
+
+Before each call Koda works out what it can cost at most. If that does not fit, it asks for a shorter answer, and only then asks you. An agent CLI is different: it reports after the turn, so it can pass the limit before Koda can stop it.
+
+**What counts** decides the kind of money of a budget: **Billed by API keys** or **Subscriptions at API prices**. The card also shows **Projected this month**, from the last seven days.
+
+## In the status bar
+
+- One chip per plan, with the limit that is closest to full. The bar turns amber at 80% and red at 95%.
+- Today: what was billed, or the tokens while nothing was. `~` means that it includes estimates. Click for cached tokens and the top three models.
+
+**Settings → Appearance → Usage shown as** turns "used" into "left".
+
+## Export
+
+**Export as CSV** writes one line per call: time, model, agent, project, session, what the call was for, tokens, both kinds of money and whether it is an estimate. **Export chart as PNG** saves the chart you see. Single calls are kept for 400 days (**Settings → Privacy & data → Maintenance**); after that only hourly totals stay, and the old calls are no longer in the file.
 
 ## Spend less
 
-- Lower the **effort** before you change the model. It is often the bigger saving.
-- Use a small model for **titles and summaries**.
-- **Start new conversations.** A long one sends its whole history with every message.
-- Look at **cache hit rate**. Cached text is much cheaper, and it drops when instructions change often.
-- Look at **Sessions** once a week. One runaway task usually explains the month.
+- Lower the **effort** before you change the model.
+- Give **Titles & summaries** and **Fast tasks** a small model.
+- Start new conversations. A long one sends its history with every message.
+- Watch **Cache hit rate**. Text that is read from the cache costs less, and the rate falls when instructions change often.
+- Open **Sessions** once a week. One runaway task usually explains the month.

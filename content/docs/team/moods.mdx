@@ -1,7 +1,7 @@
 ---
 title: Faces and moods
-summary: Every agent is a small plush character, and its face tells you what it is doing. Two eyes and a posture are enough to read a room of seven from across the screen.
-live: /_ds
+summary: Every agent is a small plush character, and its face tells you what it is doing. Two eyes and a posture are enough to read the whole team from across the room. If one looks straight at you, it is waiting for you.
+live: /agents
 source: docs/design-system.md
 ---
 
@@ -11,43 +11,82 @@ Pick a mood and the team acts it out.
 
 ## What the moods mean
 
-| Mood          | When                                                | What you should do          |
-| ------------- | --------------------------------------------------- | --------------------------- |
-| **Idle**      | Nothing to do                                        | Nothing, or give it a task  |
-| **Thinking**  | The model is reasoning                               | Nothing                     |
-| **Working**   | A tool is running: reading, editing, testing         | Nothing                     |
-| **Replying**  | The answer is streaming in                           | Read                        |
-| **Needs you** | A decision, a form or a sign-in is waiting           | Answer. The agent is blocked |
-| **Done**      | The work just finished                               | Review it                   |
-| **Failed**    | A run stopped with an error                          | Open it and read why        |
-| **Asleep**    | Quiet for a long time                                | Nothing. It wakes on its own |
+| Mood          | When                                                                     | What you do                               |
+| ------------- | ------------------------------------------------------------------------ | ----------------------------------------- |
+| **Idle**      | Nothing to do                                                            | Nothing, or give it work                  |
+| **Thinking**  | The model is reasoning                                                   | Nothing                                   |
+| **Working**   | A tool is running: reading, editing, testing                             | Nothing                                   |
+| **Replying**  | The answer is being written                                              | Read                                      |
+| **Needs you** | A decision, a form or a sign-in is waiting                               | Answer. The agent is blocked until you do |
+| **Done**      | The work ended a few seconds ago                                         | Look at it                                |
+| **Failed**    | A run ended with an error in the last ten minutes and you have not read it | Open it and read why                      |
+| **Asleep**    | The agent is paused, or all of its work is on hold                       | Resume it, or see what holds it           |
 
-You never set a mood. It follows the agent's real state, everywhere the agent appears: sidebar, chat,
-board, automations, status bar.
+Nobody sets a mood. It comes from the runs of the agent, and it is the same one everywhere at the same moment: the sidebar,
+the chat, Home, the Agents page and your phone.
 
-At small sizes the mood is also a mark in the corner. Three moving dots in the agent's colour mean
-busy, an amber dot means it needs you, red means it failed. Colour is never the only sign: every list
-writes the state in words as well.
+The order matters when several things are true. Paused comes before everything, then a request for you, then what the
+agent does now. So an agent with two conversations, one working and one with a question, shows the question.
+
+## Small faces
+
+In a list the character is too small for a performance, so the mood becomes a mark in the corner:
+
+| Mark                                     | Meaning                                |
+| ---------------------------------------- | -------------------------------------- |
+| Three moving dots in the agent's colour  | Thinking, working or replying          |
+| An amber dot                             | It needs you                           |
+| A red dot                                | It failed                              |
+| A green dot that fades                   | It is done                             |
+| A paler character                        | Asleep or paused                       |
+| No mark                                  | Idle                                   |
+
+Colour is never the only sign. Lists and headers also write the state in words, and a screen reader gets the words.
+
+The same drawing is used from 18 pixels, in a line of text, to 184 pixels, on the page where you choose the look. The
+fur gets simpler as it gets smaller, and the eyes get bigger. At the smallest size there is no mark.
+
+## Small gestures
+
+Besides moods, a character can play one short gesture over what it is doing. It is the answer to something *you* did, it
+lasts less than a second, and it never repeats by itself.
+
+| Gesture     | When you see it, for example                            |
+| ----------- | ------------------------------------------------------ |
+| A happy hop | You turned on a tool for the agent                     |
+| A nod       | You chose another model                                |
+| A head tilt | You changed its look                                   |
+| A sinking lean | You tried to create it with something missing       |
+
+The last one is an apology. The character that shakes and turns sad is a failed run, which is a different matter.
 
 ## How a character is made
 
-Every character is drawn in code from four values:
+Each one is drawn in code from four values. There are no image files:
 
 ```json
 { "seed": "rune", "shape": "square", "hue": "moss", "accessory": "beanie" }
 ```
 
 - **Shape**: circle, square, diamond, cloud, drop, capsule, star or bean.
-- **Hue**: coral, tangerine, honey, moss, mint, lagoon, sky, iris, orchid, cocoa or fog.
-- **Accessory**: one of fourteen, or none.
-- **Seed**: decides the fur pattern and the blinking rhythm, so two agents with the same look are
-  still two characters.
+- **Color**: Coral, Tangerine, Honey, Moss, Mint, Lagoon, Sky, Iris, Orchid, Cocoa or Fog.
+- **Accessory**: a cap, a beanie, a top hat, a crown, a hair tuft, headphones, glasses, sunglasses, a monocle, a
+  moustache, a cigar, an earring, a bow tie, a scarf, or none. One at a time, which is a matter of dignity.
+- **Seed**: decides the fur and the rhythm of the blinking. Two agents with the same look are still two characters, and
+  they never move in step.
 
-The same four values always draw the same character, on any machine. There are no image files
-involved, and all the art is original to the project.
+The same four values draw the same character on every computer and phone. To change a look, press the character on the
+[agent's page](/docs/team/agents). You cannot upload a picture.
 
-## If you prefer stillness
+## When they move, and when they rest
 
-**Settings → Appearance** has two switches. **Animate agents** freezes the characters and keeps the
-moods. **Reduce motion** calms the whole interface. If your system already asks for less motion, Koda
-follows it without being told.
+Calm characters stop moving after six seconds without your pointer, and wake when it comes back. Those that think,
+work or reply go on, so movement means activity. Nothing moves off screen, and long lists and menus keep the
+characters still.
+
+**Settings → Appearance** has two switches:
+
+- **Animate agents** stops the characters. The mood stays visible as a pose and as a mark.
+- **Reduce motion** calms the whole app, characters included.
+
+If your system already asks apps for less motion, Koda follows it without being told.

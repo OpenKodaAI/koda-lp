@@ -1,0 +1,140 @@
+---
+title: Workflow and task sources
+summary: You decide which statuses a task goes through, and Koda moves it there when an agent or a pull request does something. Issues from GitHub, GitLab, Linear and Jira can be tasks too.
+live: /tasks/workflow
+source: docs/spec/06-tasks-workflow.md
+---
+
+Open **Tasks**, then **Filter → Workflow**. The page has three tabs: **Statuses**, **Labels** and
+**Automations**. Every change is saved as you make it.
+
+## Statuses
+
+A status belongs to one of seven kinds. You can name the status; the kind tells Koda what it means, and
+its mark fills up as the work advances.
+
+| Kind on the page    | Status you start with                                                 | What it is for                                       |
+| ------------------- | --------------------------------------------------------------------- | ---------------------------------------------------- |
+| **Set by agents**   | <State kind="needs-you" hue={75}>Needs you</State>                    | Agents move a task here when they are blocked on you |
+| **Backlog**         | <State kind="backlog">Backlog</State>                                 | Ideas and requests nobody has committed to yet       |
+| **Unstarted**       | <State kind="planned">Planned</State>                                 | Committed work that has not started                  |
+| **Started**         | <State kind="in-progress" hue={85}>In progress</State>                | Somebody is working on it                            |
+| **In review**       | <State kind="in-review" hue={245}>In review</State>                   | The work is done and waits for a check               |
+| **Completed**       | <State kind="done" hue={155}>Done</State>                             | Finished                                             |
+| **Cancelled**       | <State kind="cancelled">Cancelled</State>                             | Will not happen                                      |
+
+<Shot name="workflow" alt="The Statuses tab: seven kinds on a line, with Staging added under In review and Duplicate under Cancelled">
+The sample team added Staging and Duplicate.
+</Shot>
+
+Point at a kind and press `+` to add a status with a name, a description and a colour. Double-click a status to edit
+it, drag its handle to reorder it inside its kind, or use its `⋯` menu. There is room for 50 statuses, 20 of one
+kind.
+
+When you delete a status, Koda asks where its tasks go and turns off the rules that pointed at it. Each kind keeps at least
+one status. **Needs you** cannot be edited or removed.
+
+## Labels
+
+A label has a name, a colour, a description and, if you like, a group. Names are saved in lowercase with dashes. Renaming a
+label renames it on every task, and deleting one removes it from them. You can also create a label while you
+write a task.
+
+## Automations of the workflow
+
+Each row is one event and the status it leads to, or **Do nothing**. This is how Koda starts:
+
+| When this happens                              | Move the task to |
+| ---------------------------------------------- | ---------------- |
+| **Agent starts working**                       | In progress      |
+| **Agent needs your answer**                    | Needs you        |
+| **Agent finishes the work**                    | In review        |
+| **Agent run fails**                            | Needs you        |
+| **Branch is created**                          | In progress      |
+| **Draft pull request is opened**               | Do nothing       |
+| **Pull request is opened**                     | In review        |
+| **Review is requested**                        | In review        |
+| **Changes are requested**                      | In progress      |
+| **Pull request is approved**                   | Do nothing       |
+| **Checks fail**                                | Do nothing       |
+| **Pull request is merged**                     | Done             |
+| **Pull request is closed without merging**     | Cancelled        |
+
+To have an approved pull request finish its task, set that row to Done. The sample team sends merged work to Staging
+instead.
+
+<Shot name="workflow-automations" alt="The Automations tab: a chain of statuses with the events that lead to each, then one row per event" />
+
+Events of Git count only for branches and pull requests that belong to the task. They do when you or an agent made them for
+it, or when the branch, the title or the text of your pull request names its key, such as `KODA-41`. A match in the work of
+somebody else becomes a suggestion in the task. The rules are the same for GitHub and GitLab.
+
+A move by a rule never starts an agent and never fires another rule. You can undo the newest one for ten
+minutes. For anything larger than moving a task, use [automations](/docs/work/automations).
+
+## Where tasks can come from
+
+| Source         | How it comes in                                                      | What comes in                                                  | Can Koda write back? |
+| -------------- | -------------------------------------------------------------------- | -------------------------------------------------------------- | -------------------- |
+| GitHub, GitLab | You import one issue from a [project](/docs/work/code)               | Title, text, labels, and whether it is open                    | No                   |
+| Linear, Jira   | You import one issue, or link a whole team or project                | Also status, priority, due date, assignee and comments         | Yes, if you allow it |
+
+To import one, select **New task → Import**, choose where it is **From**, and search by title, number, key or link. An
+issue that is already a task offers to open it. The task starts unassigned, and the newest comments come with it.
+
+An imported text was written by somebody else, so Koda treats it as data and not as orders. An agent that works on such
+a task cannot run with more than **Auto-edit**, even if you gave it [full access](/docs/safety/permissions).
+
+## Issues from Linear and Jira
+
+To follow a whole team or project, go to **Settings → Integrations → Issues as tasks** and select **Add a source**.
+Connect the account in [Integrations](/docs/connect/integrations) first.
+
+1. Choose the account, and then the team or project. You can also type its id or key.
+2. Select **Find it**. Koda reads the statuses there.
+3. Check the fields below and select **Add**.
+
+| Field                       | What it decides                                                                                       |
+| --------------------------- | ----------------------------------------------------------------------------------------------------- |
+| **Import**                  | **New issues become tasks**, or **You choose the issues**. Older issues come in only when you import them |
+| **Filter**                  | Only issues that match become tasks. For Jira it is JQL                                               |
+| **Status in … → status in Koda** | Starts as **By its type**: an unstarted issue is Planned, a started one In progress, and so on   |
+| **People and agents**       | When an issue belongs to one of these people, their agent gets the task                               |
+| **Agent for new tasks**     | Who gets the rest. The agent is assigned but does not start by itself                                 |
+
+A source is **Syncing**, **Paused** or **Disconnected**, and says why. Its menu has **Sync now**, **Pause** and **Remove**. Removing it
+changes nothing in Linear or Jira, and the tasks stay in Koda.
+
+Without an API key on the account, Koda reads the source every 15 minutes and cannot write to it.
+
+## Write back
+
+A new source is **Read only**. Open it and look under **What Koda may change**. The first three switches change only on the
+computer that runs Koda.
+
+| Switch                                            | When it is on                                                                                    |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| **Sync both ways**                                | Changes to tasks are also made there, as your account. Everyone with access there can see them   |
+| **Post comments by agents**                       | Agents' comments are posted, each with the name of the agent. Your own are always posted         |
+| **Send agents’ text without asking**              | Text written after an agent read something from outside is sent without your check              |
+| **Assign issues to me when an agent takes them**  | The issue there is assigned to your account                                                      |
+
+Subtasks, links and Needs you stay in Koda.
+
+## Changes that wait for you
+
+Some changes are made in Koda but held before they leave:
+
+- text that an agent wrote after it read content from outside;
+- a change by an agent that was working on another task;
+- a comment by an agent, while those are not posted.
+
+The task then shows **Waiting for you to send**, with each text as it will be sent and what the agent had read. Choose
+**Send**, **Edit and send** or **Discard**, or **Send all**.
+
+If both sides changed the title or the description, the task takes the value from the other service and keeps yours next to
+it. Choose **Push mine** or **Keep theirs**. For status, priority, due date and assignee the later change wins. Labels are merged,
+and comments are all kept.
+
+What cannot be sent waits for 30 days while an account is disconnected. **Unlink** ends the sync of one task and keeps the
+task.

@@ -1,61 +1,109 @@
 ---
-title: Integrations and MCP
-summary: Integrations let agents use the services you work in. Each one can hold several accounts, and you decide which agent may read, which may write and when to ask you first.
+title: Integrations
+summary: An integration lets your agents use a service you already work in, such as GitHub, Gmail or Linear. A new connection gives no agent anything until you choose who may use it, and whether it may only read.
 live: /integrations
 source: docs/spec/09-integrations.md
 ---
 
-<Shot name="integrations" alt="The integrations catalogue with search, category filters and rows for each service" />
-
-The catalogue covers code (GitHub, GitLab), communication (Slack, Discord, Gmail, Telegram), planning
-(Linear, Jira, Google Calendar), documents (Google Drive, Notion), design (Figma), data and operations
-(Postgres, Sentry, Vercel, Stripe), and plain webhooks.
-
 ## Connect a service
 
-1. Find it and choose **Connect**.
-2. Read what Koda may do there, then sign in with the service or paste a key.
-3. Choose which agents may use it.
+1. Open **Integrations** in the sidebar.
+2. Find the service with **Search apps and MCP servers**, or pick its logo from a group such as **Code** or **Communication**.
+3. Read what stands under **Koda will be able to**. The permissions marked **Risky** change things at the service.
+4. If there is more than one **Connection method**, choose one. The rest of the form follows that choice.
+5. Choose **Continue with** and the name of the service. Sign in in the browser window that opens, or paste the key.
+6. Under **Choose which agents can use it**, turn on the agents that need it.
 
-Nobody gets access by default. A new connection does nothing until you give it to an agent.
+An agent you choose starts with read access and asks before every change.
 
-## Several accounts
+<Shot name="integrations" alt="The Integrations page: connected services on top, each with its account and a button, then MCP servers, then the logos of services you can add">
+What is connected comes first. A row opens the service.
+</Shot>
 
-Work and personal email can both be connected. One account is the default, and each can be given to
-different agents. When a sign-in expires, only that account stops, and the row offers **Reconnect**.
+Connect, reconnect and add accounts on the computer that runs Koda. A paired phone shows the page, but it cannot sign in for you.
 
-## What an agent may do with it
+If a service is missing, **Add as MCP server** under an empty search plugs it in another way. See [MCP servers](/docs/connect/mcp). The whole list, with the ways to connect each one, is in [the integration catalogue](/docs/reference/integrations).
 
-For each agent and each integration you set two things:
+## Ways to sign in
 
-- **Access**: Off, Read, or Read and write.
-- **Ask before acting**: every change waits for your approval.
+| Method | What you do |
+| --- | --- |
+| **MCP sign-in**, **Browser sign-in** | Approve Koda in your browser. You have ten minutes |
+| **Device code** | Type a short code on the page of the service |
+| **Your OAuth app** | Register an app at the service once, then sign in through it |
+| **API token**, **Client credentials** | Paste keys that you made at the service |
+| **Local CLI** | Nothing. Koda uses the sign-in of `gh` or `glab` on this computer, and never stores its token |
+| **Local connection** | Nothing. Koda talks to a program on this computer |
+| **Private URL**, **Connection string** | Paste an address that holds its own secret |
 
-A sensible start is *Read* for most agents, and *Read and write* with *Ask before acting* for the one
-that needs it. The integration's **Activity** list shows the last calls: which agent, what, when and
-whether it worked.
+Keys and tokens go to Koda's encrypted vault. [Secrets](/docs/safety/secrets) says how it is closed.
 
-## MCP servers
+Two notes can stand under a method. "This sign-in method needs an app registration" means that Koda has no app of its own at that service, so choose another method there. "This connection method has not been verified" stands under all of them today: read the page behind **Open setup guide** before you paste a key with wide rights.
 
-The Model Context Protocol is an open standard for giving tools to models. If a service has an MCP
-server, Koda can use it even when it is not in the catalogue.
+### An app you register yourself
 
-Choose **Add MCP server** and give it a name, then:
+Gmail, Slack, Asana and some others work only through an app of yours. You make it in the developer settings of the service and paste its **App client ID**, and where the service wants one, the **Client secret**. When the service asks for a redirect address, enter all three, because Koda uses the first one that is free. Bitbucket takes only the first:
 
-- **On this computer**: a command and its arguments, such as `npx -y @example/server`.
-- **Remote**: a web address.
+```text
+http://127.0.0.1:47613/oauth/callback
+http://127.0.0.1:47614/oauth/callback
+http://127.0.0.1:47615/oauth/callback
+```
 
-**Test connection** starts the server and lists the tools it offers. Variables you add, such as a token,
-are stored in the vault.
+For Slack, **Copy Slack manifest** gives you the whole description of the app to paste there.
 
-<Note title="An MCP server is a program you run">
-Its tools can do whatever that program can do, and its descriptions are read by a model. Install the
-ones you trust. You approve a server before it starts for the first time, and Koda asks again if its
-tools change afterwards.
-</Note>
+For a GitLab or GitHub of your company, fill in **Server or site URL**.
 
-## Tools and the context
+## Choose what agents may do
 
-Every tool takes some room in the model's context, and a service with sixty tools takes a lot. Koda
-loads tool definitions when they are needed instead of all at once. You can see their share by clicking
-the ring in the [composer](/docs/work/chat#context-made-visible).
+Open the service from its row. Three settings work together, and the strictest one wins.
+
+| Setting | For | What it does |
+| --- | --- | --- |
+| **Off**, **Read**, **Read & write** | One agent | What it may use at all. **Off** hides the service from it |
+| **Ask before acting** | One agent, in the shield menu | On: every call that changes something waits for you. Off: the [permission mode](/docs/safety/permissions) of the agent decides |
+| **Permissions** | Every agent | Switches for each thing Koda may do there, such as **Merge pull requests** |
+
+Reading is on from the start. Permissions that write are off, and if you turn on one that your sign-in does not cover, Koda asks you to sign in again with it.
+
+Some services offer tools that no permission describes. They are listed under **Tools outside these permissions**, and no agent gets them.
+
+The shield menu has one exception to **Ask before acting**: the agent may answer the thread that wrote to it without asking you each time. Everything else still asks.
+
+**Recent activity** shows the last five calls: the agent, the action, the time and how it ended.
+
+## Use several accounts
+
+Choose **Add account** in the same panel. A service holds up to ten, except a few that hold one, such as Figma, Docker, MongoDB and Redis.
+
+The first account is the **Default**. Change that with **Make default** in the `⋯` menu of an account. **Choose agents…** in that menu says who may use it, so Nova can have your work mail and nobody your private one. An agent with two accounts names the one it means, and without a name the default is used.
+
+## Use it on another computer
+
+If your agents also work on a [host](/docs/remote/hosts), each account has the switch **Allow on hosts**. It is off. When you turn it on, the host may receive a copy of the credential, and somebody who takes over that computer could use it until you revoke it. PostgreSQL accounts and `gh` or `glab` sign-ins never leave this computer.
+
+## Let it start work
+
+GitHub, GitLab, Bitbucket, Linear, Slack, Sentry, Gmail and Stripe can start an [automation](/docs/work/automations) when something happens there. Linear, Sentry and Stripe need a second key for that: fill in **API key for events** in the panel. Agents do not get that key. Linear and Jira also use it to write changes of [your tasks](/docs/work/workflow) back.
+
+## When a connection breaks
+
+Koda renews sign-ins by itself. While an account with a key is idle, it checks the key every six hours, and it notices at once when the service refuses a call.
+
+Then the row says that the account needs attention, and your [Inbox](/docs/work/home) gets an item. Choose **Reconnect**. Only that account stops, and the others go on. A run that needs it waits up to ten minutes for you. Koda does not send the failed call again by itself.
+
+| What you read | What to do |
+| --- | --- |
+| **Sign-in expired** | **Reconnect** |
+| **Rejected by the service** | Make a new key there, then reconnect |
+| The account is missing a required permission | Reconnect and grant it, or give the key that right |
+| Your organization requires single sign-on | Approve the key for the organization at the service |
+| Sign in again with the command-line tool | Run the sign-in of `gh` or `glab` in a terminal |
+
+**Check connection** in the menu of the account looks right now.
+
+## Disconnect
+
+**Disconnect account** removes one, **Disconnect all accounts** removes them all. Agents lose access at once, automations that use it are paused, and tasks that were linked to it stay in Koda without the link.
+
+Koda also revokes its access at the service, where the service allows that. Where it does not, or where the attempt failed, an item in your Inbox names the page to do it yourself. GitHub is one of those: revoke the app or the token in GitHub's settings. Your `gh` sign-in stays as it was.

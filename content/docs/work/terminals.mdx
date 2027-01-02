@@ -1,0 +1,125 @@
+---
+title: Terminals and agent CLIs
+summary: A terminal tab is your own shell in the project's folder, and agents do not read it. An agent CLI, such as Claude Code or Codex, is an agent that runs in the vendor's program with your plan, and Koda controls less of what it does.
+live: /code/acme-web/terminal
+source: docs/spec/logic/L05-agent-runtimes.md
+---
+
+Two things on this page sound alike. The **Terminal** tab of a [project](/docs/work/code) is for you. An agent CLI is a program from
+Anthropic, OpenAI, GitHub or xAI that does an agent's thinking, started by Koda in the background.
+
+## Your terminal
+
+Open a project, then the **Terminal** tab, and select `+`. Your login shell starts in the folder of the worktree at the top of the page.
+
+<Shot name="terminal" alt="The Terminal tab of acme/web with three tabs, pnpm test, git and dev server, and the output of a failed test run" />
+
+- Each tab is one shell, with a dot while it runs. **Split** puts two side by side, and each has **Clear**, **Rename terminal**, **End process** and **Restart terminal**.
+- Leaving the page, or reloading the window, does not stop anything. Closing a tab that runs asks first, because it ends the commands in it,
+  the ones in the background too.
+- When Koda quits, local shells end. The last 2,000 lines stay, and **Restart terminal** opens a fresh shell in the same folder.
+- A tab keeps 10,000 lines. Change it with **Terminal scrollback** in **Settings → Integrations**, from 1,000 to 100,000.
+- There can be 20 terminals in a worktree and 64 in total.
+- A link that a program prints shows its full address before it opens.
+
+A server that you start here, such as `localhost:5173`, appears among the ports in the status bar.
+
+### Rights
+
+The terminal is yours, with your rights. The [sandbox](/docs/safety/sandbox) and the permissions of agents are not about it. Koda puts no keys in its
+environment, and agents do not read it. They run commands with a tool of their own, which you see in the conversation.
+
+### On another computer
+
+A project that lives on a host has its terminals there. If that computer has `tmux`, the shell survives a lost connection and the tab picks it
+up again. Without `tmux` it ends with the connection.
+
+### From a phone
+
+A paired device can watch a terminal if it has the right to. Opening one, restarting one and typing always need a yes **on the computer**; the
+phone cannot confirm these itself. One yes lets that device type in that terminal for eight hours. It ends earlier when the
+shell ends, when the device disconnects, or when you select **Stop remote input**, which stands above the terminal with the device's name.
+
+## Agent CLIs
+
+With an agent CLI you use a plan you already pay for, in the vendor's own program. All of them are off until you turn them on in
+**Settings → Providers**, under **Agent CLIs**.
+
+| CLI                 | Its program | Lowest version | Reports usage |
+| ------------------- | ----------- | -------------- | ------------- |
+| **Claude Code**     | `claude`    | 2.1.351        | Yes           |
+| **ChatGPT (Codex)** | `codex`     | 0.178.0        | Yes           |
+| **GitHub Copilot**  | `copilot`   | 1.0.128        | No            |
+| **Grok Build**      | `grok`      | Any            | No            |
+| **ACP agents**      | The command you give | Any   | No            |
+
+### Turn one on
+
+1. Install the program. **Install** opens a terminal with the vendor's command typed in, and you press <Keys of="enter" />. If Koda does not find a program you have, use
+   **Choose executable**.
+2. Turn on its switch. **Enable Claude Code?** says what Koda cannot guarantee with it. Select **Accept and enable**.
+3. Select **Add account**, then **Sign in**. The vendor's own login opens in a terminal. Koda never reads, copies or moves that login.
+4. Choose one of its models for an agent, or in the conversation. The model says **via Claude Code**.
+
+Google does not let other apps use a Gemini login. For Google, use an [API key](/docs/connect/providers).
+
+### Several accounts
+
+**Separate login** gives the account a folder of its own, so a work plan and a personal plan can live side by side. Your own hooks, servers and
+settings for that CLI do not load there.
+
+**System login** is the one you already use outside Koda. It brings your own settings for the CLI, and they can override Koda's limits. There can be one
+per CLI.
+
+Some CLIs keep one login for the whole computer. If a separate account turns out to be the same one, Koda says so.
+
+### ACP agents
+
+ACP is an open protocol that other agent programs speak. Select **Add ACP agent** and enter the command, its arguments and the names of the
+environment variables it needs. Secrets go in protected fields, never in the command. Koda shows you the exact command and starts it only after
+**Trust and check**. If the command changes, you review it again.
+
+## What Koda can and cannot approve
+
+Koda sits outside these programs. It answers when they ask, and some things they do without asking.
+
+| Guardrail                                  | Koda's own agents | Claude Code             | Codex                          | Copilot                 | Grok, ACP                |
+| ------------------------------------------ | ----------------- | ----------------------- | ------------------------------ | ----------------------- | ------------------------ |
+| Asks before sensitive actions              | Yes               | Yes                     | In **Ask first**; not for everything in **Auto-edit** | Yes | Only what the agent asks |
+| Keeps files inside the folders             | Yes               | File tools; not its shell | Writes; not reads            | File tools; not its shell | No                     |
+| Limits the network                         | Yes               | Web tools; not its shell | Yes, by its own sandbox       | Web requests; not its shell | No                   |
+| Checks budgets and repeated actions        | Before the step   | After the step          | After the step                 | After the step          | After the step           |
+| Hides secrets from the model               | Yes               | No                      | No                             | No                      | No                       |
+| Stops with the kill switch                 | At once           | Interrupted, then ended | Interrupted, then ended        | Interrupted, then ended | Interrupted, then ended  |
+
+Read it as: an agent with Koda's own loop is the strict choice. The others trade some control for the plan you already have. A budget stops a CLI
+after the turn that crosses it. A CLI that does not report usage has a time limit per turn instead, 30 minutes at first.
+
+**Full access** for a CLI asks once more, per program and computer, and lists in plain sentences what nobody will enforce. The
+conversation then says so for as long as the mode lasts. **Revoke full access** in the row's menu takes it back. Runs without you never get it.
+
+<Note title="Automations on Codex and ACP agents">
+In a run that nobody watches, these two stay in **Ask first**, even if the agent is allowed more. Plan for approvals, or give the night shift to an agent
+with Koda's own loop.
+</Note>
+
+## Switching
+
+Choose another model in the conversation at any time. If the new model belongs to another program, or to a key, the next message starts there with a
+summary of what happened so far. The old program's own session does not move along.
+
+When a plan reaches its limit, the run waits **On hold** or continues with the fallback you chose under
+[model providers](/docs/connect/providers). If the program had already run a command or changed a file in that step, Koda stops the run there, so that
+nothing happens twice, and you decide how to go on.
+
+## On hosts
+
+An agent that works [on another computer](/docs/remote/hosts) uses the CLI of that computer and a login made there. Your login here is not
+sent over. Sign in from **Settings → Devices**: the vendor's page opens in your browser as usual.
+
+If the SSH server there refuses forwarding, the CLI works without Koda's tools, and the host says which modes are left.
+
+## Process limits
+
+At most 8 CLI processes run at once, and one that does nothing ends after 10 minutes. Both are under **Process limits** in the same place, with the
+maximum time per turn.

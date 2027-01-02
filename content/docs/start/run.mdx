@@ -1,21 +1,39 @@
 ---
 title: Run it
-summary: Koda is open source and runs from its repository. You need Node 22 or newer and pnpm 10 or newer, and about two minutes.
+summary: Koda runs from its source code today, because there is no published release yet. You need Node 22 and pnpm 10 or newer. Two commands later it is open in your browser with a sample team, and a third one opens the desktop app.
 live: /home
 source: README.md
 ---
 
-If you only want to look around, you do not need to install anything: open the
-[live app](/live/index.html). It is Koda in your browser, with a sample team inside.
+To look around without installing anything, open the [live app](/live/index.html#/home). It is the real
+interface with a sample team inside, and it forgets everything when you reload.
+
+## What you need
+
+| To use Koda | You need                                                                |
+| ----------- | ----------------------------------------------------------------------- |
+| macOS       | macOS 13 or newer, on Apple silicon or Intel                            |
+| Windows     | Windows 10 22H2 or newer, x64 or ARM64                                  |
+| Linux       | The libraries of Ubuntu 22.04 or newer (glibc 2.35), x64 or ARM64       |
+| To build it | Git, [Node](https://nodejs.org) 22 or newer and [pnpm](https://pnpm.io) 10 or newer |
+
+Commands that agents run stay in a sandbox on macOS and Linux. On Linux it uses two programs, `bubblewrap`
+and `socat`. Without them Koda refuses such commands until you decide otherwise. Windows has no sandbox for
+them: a command you approve there has your own rights, and the card that asks says so. The
+[sandbox page](/docs/safety/sandbox) has the details.
 
 ## Get the code
 
 ```bash
-git clone https://github.com/ryan-mf-eloy/koda
+git clone https://github.com/OpenKodaAI/koda
 ```
 
 ```bash
-cd koda && pnpm install
+cd koda
+```
+
+```bash
+pnpm install
 ```
 
 ## In the browser
@@ -24,22 +42,32 @@ cd koda && pnpm install
 pnpm dev:web
 ```
 
-This opens Koda at `http://localhost:5173` with the sample team inside. It is the fastest way to look
-around, and the usual way to work on the interface.
+Open `http://localhost:5173`. This is the interface with sample data and no Core behind it. Nothing you type
+reaches a model, so it costs nothing and needs no key. It is the fastest way to look around and the usual way
+to work on the interface.
 
-A few switches in the address change how it starts:
+Switches in the address change how the sample starts. They go before the `#`, for example
+`http://localhost:5173/?theme=light&lang=pt-BR#/tasks`.
 
-| Switch            | What it does                                                       |
-| ----------------- | ------------------------------------------------------------------ |
-| `?theme=light`    | Starts in the light theme                                          |
-| `?lang=pt-BR`     | Starts in Brazilian Portuguese                                     |
-| `?platform=mac`   | Draws the macOS window controls (`win` for Windows)                |
-| `?live=off`       | Freezes the activity simulator and the clocks                      |
-| `?seed=empty`     | Starts with no agents, conversations or providers                  |
-| `?latency=`       | Adds delay to every call, to see the loading states                |
-| `?fail=`          | Makes calls fail, to see the error states                          |
+| Switch                    | What it does                                                                                     |
+| ------------------------- | ------------------------------------------------------------------------------------------------ |
+| `theme=light`             | Starts in the light theme. Also `dark` and `system`                                              |
+| `lang=pt-BR`              | Starts in Brazilian Portuguese. Also `en`                                                        |
+| `platform=mac`            | Shows the window controls and the keys of a Mac. `win` is for Windows                            |
+| `live=off`                | Freezes the activity of the agents and the clocks                                                |
+| `seed=empty`              | Starts with an empty workspace, to see the empty states                                          |
+| `latency=800`             | Adds that many milliseconds to each answer, up to 5000                                           |
+| `fail=core`               | The Core never answers. With names of procedures, separated by commas, only those fail           |
+| `vault=locked`            | Starts with the vault in that state. Also `uninitialized`, `unavailable` and `unreadable`        |
+| `update=available`        | Shows an update. Also `up-to-date`, `notify`, `ready`, `error`, `stale` and `rolled-back`        |
+| `safe=1`                  | Starts in safe mode                                                                              |
+| `imported=1`, `wiped=1`   | Shows what you see after an import, and after you delete all data                                |
 
-They go before the `#`, for example `http://localhost:5173/?theme=light&lang=pt-BR#/tasks`.
+They work in the live app on this site too.
+
+Some places worth opening: `#/home`, `#/chat/launch` (a channel), `#/chat/dm-rune` (every kind of block an
+agent can answer with), `#/agents/new`, `#/tasks`, `#/code/acme-web/pulls`, `#/reports`, `#/welcome` (the
+first run) and `#/_ds` (the gallery of the [design system](/docs/contribute/design-system)).
 
 ## As a desktop app
 
@@ -47,33 +75,42 @@ They go before the `#`, for example `http://localhost:5173/?theme=light&lang=pt-
 pnpm dev
 ```
 
-This starts the real thing: an Electron window talking to the Koda Core, which keeps its data in a
-database on your machine. A development build uses its own folder, `Koda Dev`, so it never touches
-the data of an installed copy.
+This is the real thing: a window, and the Koda Core behind it with a database on your disk. It starts with an
+empty workspace and the [first run](/docs/start/first-run), and calls to a cloud model can cost money.
 
-<Note title="The Electron download">
-The Electron binary downloads the first time it is needed. To fetch it up front, run
-`node node_modules/electron/install.js`.
-</Note>
+A development run keeps its data in its own folder, `Koda Dev`, so it does not touch the data of an installed
+copy. Electron fetches its program the first time it is needed. To fetch it before, run this:
 
-## The Core on its own
+```bash
+node node_modules/electron/install.js
+```
 
-The Core also runs without a window, which is useful when you work on it:
+To have Koda among your programs instead of in a terminal, build an
+[installer for your computer](/docs/care/install).
+
+## The Core alone
+
+The Core is the part that runs agents and keeps the data. It also runs without a window:
 
 ```bash
 pnpm dev:core
 ```
 
-It listens on `127.0.0.1:7317` and keeps its data in `.koda-dev-data/`. With `pnpm dev:web` running
-as well, open `http://localhost:5173/?core=attach` and the browser interface uses that Core.
+It builds first, then listens on `127.0.0.1:7317` and keeps its data in `.koda-dev-data/` inside the
+repository. With `pnpm dev:web` running too, open `http://localhost:5173/?core=attach`, and the page in the
+browser uses that Core instead of the sample.
 
-## Something went wrong
+What you add to the command goes to the `serve` command of the Core. The [commands of the
+Core](/docs/reference/commands) are a page of their own, and [Set up and commands](/docs/contribute/setup) has
+the rest of the scripts.
 
-| You see                                   | Try                                                                   |
-| ----------------------------------------- | --------------------------------------------------------------------- |
-| `Unsupported engine` during install       | Update Node to 22 or newer                                            |
-| Port 5173 is in use                       | Stop the other server; the port is fixed on purpose                   |
-| The desktop window never opens            | Run `node node_modules/electron/install.js`, then `pnpm dev` again    |
-| Keys cannot be saved on Linux             | Set a passphrase during the first run, or install a keyring           |
+## If it does not start
 
-Next, take the [ten-minute tour](/docs/start/tour).
+| You see                                    | Do this                                                                                   |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| An error about the version of Node or pnpm | Update them: Node 22 or newer, pnpm 10 or newer                                           |
+| Port 5173 is in use                        | Stop the other server. The port is fixed on purpose                                       |
+| The desktop window never opens             | Fetch Electron with the command above, then run `pnpm dev` again                          |
+| Koda asks for a passphrase on Linux        | That is expected when the system has no keyring. Your keys are then protected by it       |
+
+The rest is in [Troubleshooting](/docs/care/troubleshooting).

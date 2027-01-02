@@ -1,57 +1,131 @@
 ---
 title: The Core
-summary: The Core is about eighty thousand lines of plain Node, split into small modules that meet only through interfaces. This is the map.
+summary: The Core is about 350,000 lines of plain Node, split into 45 folders that meet only through interfaces. This is the map, the shape of a module, and how to start one without a window.
 source: docs/spec/logic/L00-overview.md
 ---
 
-## Modules
+Nearly everything Koda does happens in `src/core`. It has no idea that Electron exists, which is why the
+same code runs in the app, on a Linux server over SSH and in a test that is over in a second.
 
-Each folder in `src/core` is one module with one job.
+## The folders
 
-| Group             | Modules                                                                                  |
-| ----------------- | ---------------------------------------------------------------------------------------- |
-| **Foundation**    | `kernel` (clock, ids, logger, events), `db` (connection, migrations, change feed), `storage` (files, backups, export), `settings` |
-| **Models**        | `catalogue` (models and prices), `providers`, `provider-net` (the only way out to a vendor), `model-policy` (defaults and fallbacks), `usage` (the ledger) |
-| **Agents at work** | `agents`, `engine` (sessions and runs), `context` (what the model sees), `runtimes`, `tools`, `workspace` (files and shell) |
-| **Safety**        | `secrets` (the vault), `guardrails`, `sandbox`, `egress-proxy`, `processes`               |
-| **What you see**  | `status`, `inbox`, `search`, `media`                                                     |
-| **Edges**         | `api` (wiring and handlers), `host` (how the Core starts, in Electron or alone)          |
+Each folder is one module with one job. `work` and `host-side` are the exceptions: every folder inside
+them is a module of its own.
+
+| Group                   | Folders |
+| ----------------------- | ------- |
+| **Foundation**          | `kernel` (clock, ids, logger, event bus, paths, configuration), `db` (connection, migrations, change feed), `storage` (jobs, blobs, backups, export and import), `settings` |
+| **Models**              | `catalogue` (models, prices, effort), `providers` (connections and credentials), `provider-net` (the way out to a vendor), `model-policy` (defaults, roles, fallbacks), `usage` (the ledger and reports) |
+| **Agents at work**      | `agents`, `engine` (conversations, sessions, runs, recovery, channels), `context` (what the model sees), `runtimes` (Koda's own loop and agent CLIs), `tools`, `workspace` (files and commands, here or over SSH) |
+| **What agents know**    | `memory`, `knowledge`, `skills`, `uploads`, `artifacts` |
+| **Work**                | `work/board` (tasks and workflow), `work/task-runs`, `work/development` (branches and pull requests of a task), `work/sources` (Linear, Jira), `work/automations`, `work/routines`, `work/intake` (events of connected apps), `work/listener` (webhooks), `work/bridges` (messengers), `work/team`, `work/hosts` |
+| **Code**                | `code` (projects, worktrees, Git profiles), `forge` (GitHub and GitLab), `terminals` |
+| **Connections**         | `mcp`, `integrations` |
+| **Safety**              | `secrets` (the vault, redaction, signatures on rows), `guardrails`, `sandbox`, `egress-proxy`, `processes` (the only place that starts a program) |
+| **Browser and screen**  | `computer` |
+| **What waits for you**  | `inbox`, `notifications`, `search`, `status`, `media` (remote images in a chat) |
+| **Away from your desk** | `remote` (phones), `hosts`, `link` and `host-side` (computers over SSH) |
+| **Care**                | `diagnostics`, `updates` |
+| **Edges**               | `api` (the router, the checks around every call, and the wiring), `host` (the programs that start a Core) |
 
 ## The shape of a module
 
 ```text
 src/core/usage/
-  index.ts      the only file others may import
-  ports.ts      what it needs from others, as interfaces
-  *.ts          one responsibility per file, under about 250 lines
-  *.test.ts     next to what they test
+  index.ts           what other modules may import
+  ports.ts           interfaces: what it offers, and what it needs from others
+  reads.ts           heavy reads that run on a reader thread (only some modules)
+  recorder.ts        one responsibility per file
+  recorder.test.ts   next to what it tests
 ```
 
-A module never imports another module's implementation. It declares what it needs in `ports.ts`, and
-`core/api/compose.ts` plugs the real one in at startup. Tests plug in a small fake. The linter enforces
-the borders.
+A module imports the `kernel`, the contracts, and the `index.ts` or `ports.ts` of another module. Nothing
+else: the lint stops at the door. What it needs at run time comes in as an argument, and
+[`src/core/api/compose.ts`](https://github.com/OpenKodaAI/koda/blob/main/src/core/api/compose.ts), with the
+folder `compose/` beside it, plugs the real one in at startup. A test plugs in a small fake. To see
+how two modules meet, read the file in `compose/`, not the modules.
+
+Files aim at 250 lines or less. Of almost 3,000, fewer than 200 are longer, and the composition root is the
+worst offender.
+
+A few things exist in one place only, and the lint holds that too:
+
+| Only here                           | Happens                                                      |
+| ----------------------------------- | ------------------------------------------------------------ |
+| `processes`                         | Starting a child process                                     |
+| `provider-net`                      | `fetch`, sockets and model SDKs. Servers and the proxy for commands have their own folders: `egress-proxy`, `remote`, `host-side/link` |
+| `computer`                          | Driving a browser                                            |
+| `hosts/ssh`                         | Opening an SSH connection                                    |
+| `kernel`                            | `Date.now()`, `Math.random()`, `setTimeout`                  |
 
 ## Conventions
 
-- **Ids** are ULIDs with a prefix that says what they are: `agt_` for an agent, `run_` for a run, `tsk_`
-  for a task.
-- **Time** comes from `kernel/clock`, never from `Date.now()`, so tests can move it.
-- **Money** is an integer in millionths of a dollar. Floating point and invoices do not mix.
-- **Errors** are always a `KodaError` with a code from a catalogue, such as `provider.auth_failed`.
-- **No sentences.** The Core sends message keys with values, and the interface translates them. That is
-  how one Core serves two languages.
+- **Ids** are ULIDs with a prefix: `agt_` for an agent, `run_` for a run, `tsk_` for a task. The list of 68
+  is in [`ids.ts`](https://github.com/OpenKodaAI/koda/blob/main/src/contracts/ids.ts). Two ids are
+  fixed: `hst_local`, this computer, and `usr_local`, you.
+- **Time** comes from an injected `Clock`: `now()` for a moment, `monotonic()` for a duration, `setTimer()`
+  for later. Stored as UTC milliseconds, sent as ISO 8601. Tests use `FakeClock` and turn it by hand.
+- **Money** is an integer in millionths of a dollar. A price nobody knows is `null`, never zero.
+- **Errors** are a `KodaError` with a code from a catalogue of about 620, such as `provider.auth_failed`.
+  The catalogue says whether the same call may be tried again.
+- **No sentences.** The Core sends a message key with values, and whoever shows it translates it. That is how one Core
+  serves two languages. What a person or a model wrote is the exception.
+- **Who is asking** travels with every call as a *principal*. See [The contract](/docs/inside/contract#who-is-asking).
+- **Background work** goes through `inBackground`, or handles its own failure. A promise nobody catches ends the process.
+- **Every border parses.** Input from the interface, a model, a file, a webhook or another process goes through Zod before use.
 
-## The database
+## Start one without a window
 
-One SQLite file. Migrations are written by hand, numbered by time, checked by checksum, and never edited
-after they ship. The database is copied before they run. A database newer than the program refuses to
-open instead of guessing.
-
-## Run it alone
+Build, print what the Core knows about itself, and stop:
 
 ```bash
 pnpm core:info
 ```
 
-This builds the Core, starts it without a window, prints what it is and stops. Use `pnpm dev:core` to
-keep one running and connect the browser interface to it.
+Keep one running, for the browser interface to attach to:
+
+```bash
+pnpm dev:core
+```
+
+It builds in development mode, keeps its data in `.koda-dev-data/` and listens on `127.0.0.1:7317`. What follows is
+in [The contract](/docs/inside/contract#call-it-while-you-develop).
+
+Underneath is one program, `out/main/core-cli.js`, with four commands:
+
+| Command                       | Does                                                    |
+| ----------------------------- | ------------------------------------------------------- |
+| none                          | Opens the Core, prints `system.info` as JSON, exits      |
+| `serve`                       | Runs until `SIGINT` or `SIGTERM`, then drains for up to 15 seconds |
+| `version`                     | Prints the versions of the Core, the contract and Node  |
+| `vault init`, `vault change-passphrase` | Sets the passphrase of the vault from a prompt without echo |
+
+| Flag                                | Meaning                                                                   |
+| ----------------------------------- | ------------------------------------------------------------------------- |
+| `--data-dir`                        | Where the data is. `KODA_DATA_DIR` does the same and loses to the flag     |
+| `--log-level`                       | `debug`, `info`, `warn` or `error`. Default `info`                        |
+| `--safe-mode`                       | Start without scheduler, automations, MCP servers and remote access       |
+| `--dev-attach`, `--listen`, `--dev-origin`, `--i-know` | With `serve`: let the development browser in. Refused outside the loopback, and on a folder without a `.koda-dev` marker unless you add `--i-know` |
+| `--socket`, `--loopback`, `--detach` | With `serve`: how a desktop starts the Core of a host                    |
+
+It answers with its exit code:
+
+| Code | Meaning                                                    |
+| ---- | ---------------------------------------------------------- |
+| 0    | Done                                                       |
+| 2    | Wrong arguments or configuration                           |
+| 3    | Another Core holds the data folder                         |
+| 4    | The database is from a newer Koda                          |
+| 5    | A migration failed                                         |
+| 70   | Anything else                                              |
+| 75   | Please start me again, normally this time                  |
+| 76   | The database of an older version was put back              |
+
+Without `--data-dir` the headless Core uses a folder of its own (`~/.local/share/koda-core` on Linux), so an experiment
+cannot touch the data of your app. All the folders are in [Storage](/docs/inside/storage#the-folders).
+
+## In a test
+
+`openTestCore()` in `src/core/api/testing.ts` opens a whole Core on a temporary folder, with a fake clock
+and a model address where nobody answers. A test of one module asks `migratedTestDb()` in `src/core/db/testing.ts`
+for a real database and brings its own fakes for the rest. [Testing](/docs/inside/testing) has the suites.

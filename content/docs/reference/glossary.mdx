@@ -1,0 +1,136 @@
+---
+title: Glossary
+summary: The words Koda uses, each with one meaning. Two are easy to mix up. A device controls this Koda, and a host works for it.
+source: docs/spec/logic/L00-overview.md
+---
+
+The interface, the code and the specification share these words. Where a word has a page, the link goes there.
+
+## People and places
+
+| Word             | Meaning                                                                                                                   |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| **Workspace**    | Everything one person has in Koda on one computer: agents, conversations, tasks, settings                                 |
+| **Agent**        | A named teammate with instructions, a model, memory, knowledge, skills, tools and permissions. See [Agents](/docs/team/agents) |
+| **Lead**         | The agent of a channel that answers when nobody else fits, and can hand out work. The workspace has one too               |
+| **Worker**       | An agent doing a piece of work that another agent gave it                                                                 |
+| **Conversation** | Any place where you talk: a direct message, a channel or a coding session                                                 |
+| **Direct message** | You and one agent                                                                                                       |
+| **Channel**      | Several agents and you. See [Channels](/docs/work/channels)                                                               |
+| **Session**      | What a model remembers of one conversation. Also the short name of a coding session, a conversation tied to a worktree    |
+| **Project**      | A folder with a Git repository that you trust. See [Code and pull requests](/docs/work/code)                     |
+| **Worktree**     | A branch checked out in a folder of its own, next to the others                                                           |
+
+## Work
+
+| Word            | Meaning                                                                                                                     |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| **Run**         | One turn of work, from a message or a trigger to an end. See [Runs and recovery](/docs/inside/runs)                                       |
+| **Step**        | One call to a model or to a tool, inside a run                                                                              |
+| **Queue**       | Messages and runs that wait for their turn                                                                                  |
+| **On hold**     | A run that waits for something other than a person: a limit, a budget, the network, a busy worktree. It says which          |
+| **Needs you**   | Anything that waits for a decision by a person. Always amber                                                                |
+| **Approval**    | Your answer to one action an agent wants to take                                                                            |
+| **Task**        | A piece of work with a state, an assignee and a history. Its key looks like `KODA-12`. See [Tasks](/docs/work/tasks)         |
+| **Workflow**    | The states a task goes through, and the rules between them                                                                  |
+| **Automation**  | An instruction of the workspace that runs on a trigger. See [Automations](/docs/work/automations)                            |
+| **Routine**     | The same, belonging to one agent                                                                                            |
+| **Trigger**     | What starts one: a schedule, an event or a webhook                                                                          |
+| **Artifact**    | A file an agent made, kept with its versions and its origin                                                                 |
+| **Plan**        | The list of steps an agent writes before or while it works. Not the one you pay a vendor for, which is a *subscription* here |
+| **Chat block**  | A part of an answer that is more than text: a diff, a table, a form, a pull request                                         |
+
+## What agents know
+
+| Word            | Meaning                                                                                                     |
+| --------------- | ----------------------------------------------------------------------------------------------------------- |
+| **Instructions**| What you tell an agent once, for every conversation                                                         |
+| **Memory**      | Short notes that stay between conversations. See [Memory](/docs/team/memory)                                |
+| **Knowledge**   | Documents, links, folders and connected sources an agent can search. See [Knowledge](/docs/team/knowledge)   |
+| **Skill**       | A folder with a `SKILL.md`: how to do one kind of work, read when it is needed. See [Skills](/docs/team/skills) |
+| **Context**     | Everything a model sees in one call                                                                         |
+| **Compaction**  | Older messages replaced by a summary, to make room                                                          |
+| **Upload**      | A file that you attached                                                                                    |
+
+## Models and money
+
+| Word                | Meaning                                                                                                        |
+| ------------------- | -------------------------------------------------------------------------------------------------------------- |
+| **Provider connection** | One way to reach models: a key, an agent CLI that is signed in, a server on your computer, or an address of your own |
+| **Runtime**         | What runs an agent's turns: Koda's own loop, or an agent CLI such as Claude Code                               |
+| **Role**            | A job that has a default model, such as titles of conversations                                                |
+| **Fallback**        | The model that takes over when the first one fails                                                             |
+| **Effort**          | How much a model thinks before it answers, from **None** to **Max**. Each model has its own levels              |
+| **Ledger**          | The record of every call to a model, with its tokens and cost. Rows are added and never changed                |
+| **Budget**          | A limit of money that stops work or asks you. See [Usage and cost](/docs/connect/usage)                       |
+| **Estimated**       | A number Koda worked out because nobody reported it. It carries a `~`                                          |
+
+## Services
+
+| Word            | Meaning                                                                                                          |
+| --------------- | ---------------------------------------------------------------------------------------------------------------- |
+| **Integration** | A service you can connect, such as GitHub. See [Integrations](/docs/connect/integrations)                        |
+| **Account**     | One sign-in at a service. An integration can have several                                                        |
+| **MCP server**  | A program or an address that offers tools in the format of the Model Context Protocol                            |
+| **Tool**        | One thing an agent can do: read a file, run a command, comment on an issue                                       |
+| **Bridge**      | The connection of an agent to a messenger, such as Telegram                                                      |
+| **Forge**       | The specification's word for GitHub, GitLab and Bitbucket                                                        |
+
+## Safety
+
+| Word                | Meaning                                                                                                       |
+| ------------------- | ------------------------------------------------------------------------------------------------------------- |
+| **Permission mode** | How much an agent may do without asking. See [Permissions and approvals](/docs/safety/permissions)                           |
+| **Risk class**      | What kind of thing a tool does: read, write, execute, network, send, spend, delete, publish, computer          |
+| **Guardrails**      | The part of Koda that looks at each tool call and allows it, asks you or refuses                               |
+| **Taint**           | A mark on a run that has read text by strangers. Sensitive actions then need more                              |
+| **Sandbox**         | The closed space in which an agent's commands run, on macOS and Linux                                          |
+| **Vault**           | Where secrets are kept, encrypted                                                                              |
+| **Secret reference**| `secret://…`, a name that stands for a secret, so that the secret itself never reaches a model                 |
+| **Kill switch**     | The button that stops every agent                                                                              |
+| **Principal**       | Who makes a call: you at this computer, a device, a host, an agent                                             |
+
+## Away from your desk
+
+| Word                | Meaning                                                                                                                   |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| **Device**          | A phone or another browser that you paired. It controls this Koda. See [Koda on your phone](/docs/remote/phone)           |
+| **Pairing**         | Making a device known: a QR code there, the same digits on both sides, and **Allow** here                                 |
+| **Scope**           | What a device may do: **Read**, **Chat**, **Approve**, **Manage**, **Watch the screen**                                    |
+| **Reach**           | The way a device gets to this computer: **Tailscale**, **Tunnel**, **Local network** or **Relay**                          |
+| **Relay**           | A small server of your own between a device and Koda. It passes on what it cannot read. See [Run your own relay](/docs/remote/relay) |
+| **Room**            | The place at a relay where one Koda waits for its devices. Its id has 43 characters. Nothing to do with a channel          |
+| **Host**            | A computer where agents can work: this one, or another over SSH. See [Computers over SSH](/docs/remote/hosts)              |
+| **Service**         | Koda on a host, without a window, which keeps working when your computer is closed                                         |
+| **Run on its own**  | The choice that lets a host start automations while this computer is off                                                   |
+| **Host key**        | The signature of an SSH server. Koda shows it before the first connection, and stops when it changes                       |
+
+## The interface
+
+| Word               | Meaning                                                                                                                 |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| **Mascot**         | The face of an agent: a shape, a fur and perhaps an accessory                                                           |
+| **Mood**           | What the face says: idle, thinking, working, replying, done, needs you, failed, asleep. See [Faces and moods](/docs/team/moods) |
+| **Inbox**          | The list of what happened and what waits for you                                                                        |
+| **Quick search**   | The box that opens with <Keys of="mod K" />                                                                             |
+| **Navigation**     | The pill at the bottom with the places of the workspace                                                                 |
+| **Status bar**     | The line at the bottom: what runs, what needs you, limits, today's cost                                                 |
+| **Composer**       | The field where you write a message                                                                                     |
+| **Fold**           | A closed part of a page, often named **Advanced**, for what few people change                                           |
+| **Surface**        | In the design system: what lies on the page with a fill of its own. Most things have none                               |
+| **Token**          | Two meanings. For a model, a piece of a word, which is what you pay for. In the design system, a named value such as `fg-muted` |
+| **Density**        | How close the rows of a list are: comfortable or compact                                                                |
+
+## Machinery
+
+| Word             | Meaning                                                                                                               |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------- |
+| **Core**         | The process that owns all data and does all work. See [The Core](/docs/inside/core)                                   |
+| **Renderer**     | The process that draws the window. It asks the Core for everything                                                    |
+| **Contract**     | The list of what a screen can ask the Core, with the shape of each answer. See [The contract](/docs/inside/contract)   |
+| **Procedure**    | One entry of it: a query, a command or a stream                                                                       |
+| **Change feed**  | The numbered list of what changed, which tells each screen when to read again                                         |
+| **Blob**         | The content of a file as Koda stores it, named by its hash                                                            |
+| **Headless**     | The Core without a window                                                                                             |
+| **Mock Core**    | The stand-in with sample data behind the browser preview                                                              |
+| **ADR**          | A record of one decision and its reasons. See [Specs and decisions](/docs/contribute/specs)                            |

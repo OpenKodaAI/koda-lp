@@ -1,0 +1,149 @@
+---
+title: The guardrail engine
+summary: One pure function looks at every tool call before it runs and answers allow, ask or deny. Here is what it reads, in what order it thinks, and what stands behind it when the model does not listen.
+live: /settings/safety
+source: docs/spec/logic/L09-guardrails.md
+---
+
+Nothing on this page depends on a model that behaves well. What you can set, and what each mode does, is in
+[Permissions and approvals](/docs/safety/permissions). This page is about the code in `src/core/guardrails`.
+
+## One function
+
+`evaluate` in [`decide/steps.ts`](https://github.com/OpenKodaAI/koda/blob/main/src/core/guardrails/decide/steps.ts) takes the facts
+of a call and the policy around it, and returns a decision with its reasons. It is synchronous, it reads no
+file, and it asks nobody. Everything it needs is collected before:
+
+| From         | Facts                                                                                                 |
+| ------------ | ----------------------------------------------------------------------------------------------------- |
+| The tool     | Its classes, whether it changes memory, skills or routines, and who runs it: Koda or an agent CLI     |
+| The input    | Real paths with links followed, addresses, the recipient, the command line taken apart                |
+| The run      | Who started it, whose instructions it follows, whether anybody watches, [taint](/docs/inside/guardrails#taint) |
+| The agent    | Its mode, its switches, its access to integrations, its folders                                       |
+| You          | Rules, protected paths, the kill switch                                                               |
+
+A class says what kind of effect a tool has: `read`, `write`, `execute`, `network`, `send`, `spend`, `delete`, `publish` or `computer`.
+A call can have several, and the strictest counts.
+
+The pipeline asks when the call arrives, again when you have answered, and again right before it runs. So a rule that you delete while a card is open no
+longer helps, and neither does an old yes after the kill switch.
+
+## The order
+
+The first step that says no ends it. Reasons to ask add up, so a card can show more than one.
+
+1. **Refuse**, in this order: the kill switch is on; the tool is not available to this agent; the other agent may not be given this work; a protected path; a write inside `.git`; a write outside
+   the agent's folders while it is kept to them; a switch that is off; an integration with read access only; no storage left; no sandbox for a command; the
+   mode forbids it.
+2. **Ask**, and collect every reason: a rule of yours that says ask; an integration that asks before acting; money; taint and a sensitive class; a write
+   that would outlive the conversation; a sensitive file such as `.env`; a new recipient; a delete of more than 50 entries; a dangerous command;
+   nobody watching; a new address in a tainted session.
+3. **Allow**, if one of your rules covers all of it.
+4. **Ask the first time** that this agent sends, deletes, publishes or uses the screen with this tool.
+5. **The table of the mode** decides the rest. A cell exists for each mode and class.
+
+So a rule that allows never wins against a rule that asks, and neither wins against a no.
+
+## The mode that counts
+
+The mode in the composer is a wish. What counts is the strictest of it and every limit that applies:
+
+| The run                                                            | Goes no further than                          |
+| ------------------------------------------------------------------ | --------------------------------------------- |
+| Any                                                                | The agent's own mode                          |
+| Nobody watches: automations, routines                              | **Auto-edit**                                 |
+| Started from a phone                                               | **Auto-edit**                                 |
+| Follows instructions of someone outside, such as a chat message    | **Ask first**                                 |
+| Was started by another agent                                       | The mode of that agent                        |
+| Has no sandbox on this machine, until you accept that              | **Auto-edit**                                 |
+| The vault is locked, or the signature of a permission does not verify | **Ask first**                              |
+| Uses an agent CLI that does not show its tool calls to Koda        | **Plan only** in all the cases above          |
+
+## Commands are read, not compared
+
+A rule for `npm test` must not let `npm test; rm -rf ~` through. So `argv/` reads a command line with a grammar of what it
+understands, and nothing else. Chains, pipes and redirections are split and judged one by one. Wrappers such as `sudo`, `env` and `timeout` are opened to see
+what is inside.
+
+A line with anything outside that grammar is **opaque**: a substitution, a here-document, `eval`, a string handed to `sh -c`. An opaque line matches no rule
+that allows and always asks, in **Full access** too. You can still allow it once. No command is impossible, some are only never automatic.
+
+Two tables sit on top. Commands that only read, with a list of the options known to only read, count as `read` while a sandbox is active. Dangerous
+ones ask in every mode: forced pushes, `git reset --hard`, recursive deletes outside the folders, `chmod -R`, disk tools, a download piped into
+a shell. PowerShell has a stricter grammar of its own.
+
+## Taint
+
+Text that nobody checked can carry orders for the model. Koda cannot tell a good page from a bad one, so it remembers that
+something came in.
+
+| State     | How a session gets there                                                                                                     |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `clean`   | It starts like that                                                                                                          |
+| `exposed` | Files that you attached, or knowledge from your own folders                                                                  |
+| `tainted` | A web page, a search, an event, a result from outside, a command that used the network or had no sandbox, a screenshot, a file that a tainted run wrote |
+
+It only goes up. **Clear conversation** is the way back. It follows the text: to a fork, a summary, a worker and back, and to a message that one run delivers
+into another conversation. Files that a tainted run writes are marked by path and hash, and reading one later taints the reader.
+
+What changes in a tainted session:
+
+- Commands, and everything that sends, spends, deletes, publishes or uses the screen, ask every time. **Always allow** is not offered.
+- So does everything that would outlive the conversation: memories, skills, routines, `AGENTS.md` and its relatives. In an `exposed` session too.
+- A web address is free only if you wrote it or a search returned it, letter by letter. A made-up address is a good way to
+  carry a secret out.
+- Commands reach only hosts that serve fixed content, such as `pypi.org`.
+- The form that asks you for a secret is gone.
+- Images from the web load only when you click.
+
+## Approvals
+
+An *ask* becomes a row in `approvals`, a card in the chat and an item in the inbox. The run waits, and nothing about it is in memory only: the card survives a restart.
+It expires after 24 hours, or 30 minutes where nobody watches. What you see is what runs. The arguments are kept with a hash, and a call that no longer matches
+is not the call you approved.
+
+A card never makes a rule wider than it says. For a command the proposed rule is the program and its first argument, for a file the folder, for a message the
+recipient. Some questions never offer a rule: money, a mass delete, a dangerous command, and whatever a tainted session asks.
+
+Limits and budgets ask through the same rows. They are in [Runs and recovery](/docs/inside/runs#limits-and-budgets).
+
+## The walls behind the decision
+
+A decision is about one call. What a program does after it has started needs something that does not think.
+
+| Wall              | In the code                | Holds                                                                                                                      |
+| ----------------- | -------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Path checks       | `guardrails/paths`         | Real paths against the agent's folders and a list of protected places: Koda's data, `~/.ssh`, cloud and CLI logins, shell histories, browser profiles. Nobody can take a built-in entry off the list |
+| The sandbox       | `core/sandbox`             | Seatbelt on macOS and bubblewrap on Linux. Commands see the agent's folders, the tool chains read-only, and not your home folder |
+| The egress proxy  | `core/egress-proxy`        | The one way out for a command in the sandbox. Each command has a token of its own, and each host is on a list or asks      |
+| The environment   | `core/processes`           | A child process gets a short list of variables, not your whole shell                                                       |
+| The redactor      | `core/secrets`             | Values in the vault are replaced wherever they show up in logs, output and transcripts                                     |
+
+If the sandbox cannot start on macOS or Linux, commands are refused, with the reason, until you allow that machine to go without.
+On Windows there is no sandbox by default, and the app says so. Instruction files and CI files that a command changed are held back: agents do not read the new
+version before you have seen it. More in [Commands and the sandbox](/docs/safety/sandbox).
+
+The proxy knows two kinds of hosts. Those that only serve fixed content are open to everyone. Those that also accept uploads, such as `github.com` or
+`registry.npmjs.org`, are closed to tainted runs and to runs that nobody watches, until you say yes for that run. Addresses of your own network are refused, whatever name they hide behind.
+
+## The log
+
+Every decision is a row in `guardrail_decisions`, written in the same transaction that admits the call. If the log cannot be written, the call does not run. It holds who started the run,
+the classes, the answer and the reasons, and a hash in place of the arguments. You read it under **Decision log** in the settings. Rows live 90 days
+(`guardrails.auditRetentionDays`).
+
+Rows that give permission are signed with a key from the vault, as [Storage](/docs/inside/storage#the-vault) explains.
+
+## Agent CLIs
+
+When a tool runs inside Claude Code, Codex or Copilot, Koda answers the CLI's own question with the same function. It can refuse a call and cannot confine it. What holds for
+each CLI is a table in `runtimes/policy`, and the agent's page shows it. **Full access** on a CLI asks you to accept that list first.
+
+## Tests that hold it
+
+- The steps and the table have a case for each row, in `decide/steps.test.ts`.
+- The command parser is compared with real bash on generated lines, and with a table of lines that are meant to fool it.
+- On macOS and Linux, tests start real confined commands that try to read a key, leave their folder or reach a host.
+- The end-to-end scenarios plant secrets and then look for them in the logs, the database and the files.
+
+A change here comes with a test that fails without it. "The model would not do that" is not a test.

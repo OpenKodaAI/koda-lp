@@ -1,0 +1,104 @@
+---
+title: MCP servers
+summary: An MCP server adds tools that Koda does not have. Paste a link, a command or JSON to add one. No server starts for an agent until you have read what it runs and approved its tools.
+live: /integrations
+source: docs/spec/logic/L15-mcp.md
+---
+
+The Model Context Protocol (MCP) is a standard for programs that offer tools to a model. A server runs on your computer as a command, or somewhere else behind a web address. Koda works with both.
+
+## Add a server
+
+On the **Integrations** page, choose `+` and then **Add MCP server**. Paste what the documentation of the server gives you into **Link, command or JSON** and choose **Continue**.
+
+| You paste | Koda reads |
+| --- | --- |
+| `https://mcp.example.com/mcp` | A remote server |
+| `npx -y @example/server` | A package from npm. `uvx` and `docker run` work the same way |
+| `./bin/server --stdio` | A program on this computer |
+| A block with `mcpServers` | The first server in it. Koda takes the names of variables and headers, and you enter their values yourself |
+
+There are three other ways in: **Find one in the registry** searches the public MCP registry, **Bring from Claude, Codex or Cursor** takes over what you already have, and **Fill in by hand** opens the empty form.
+
+Check the form, choose **Test connection** and then **Add server**. For a command, Koda first shows what would run and waits for **Allow one test**. If the test fails, **The server's last lines** tell you what the program said.
+
+<Note title="A local server is a program you run">
+It can do whatever your user account can do, unless you close it in. Its descriptions are read by a model. Install the ones you trust.
+</Note>
+
+## Review it before agents use it
+
+A server you added is off. Open it with **Review**:
+
+1. Read the command, the folder, the names of the variables, the hosts and the warnings, such as **Runs a shell** or **No sandbox**. Then choose **Allow this configuration**.
+2. If the server asks for a sign-in, sign in.
+3. Choose **Preview tools**. Koda starts the server once and lists what it offers.
+4. Choose **Enable**. That approves the tools you see.
+
+Your approval covers exactly this configuration. If the command, a setting or a file of it changes, Koda asks again. A package gets a fixed version during the review, so an update never arrives by surprise, and its installation scripts do not run unless you allow them.
+
+## Decide about its tools
+
+Each tool has its own switch and a state: **Pending**, **Approved**, **Changed**, **Rejected** or **Removed**.
+
+Koda compares the tools when the server starts, when the server reports a change, and every 30 minutes. A new tool waits for you. A changed tool is off until you have compared **Previously approved** with **Current definition**. A server cannot turn a harmless tool into another one behind your back.
+
+Under **What this tool does**, marks such as **Read**, **Write**, **Send** or **Delete** decide when an agent asks you first. Use **Change** if the server described a tool badly. What the server itself admits to stays marked.
+
+**Available to** limits a server to one agent or one project. Otherwise every agent may use it, within its [permissions](/docs/safety/permissions). What a tool returns is treated as text from outside, which makes Koda more careful for the rest of the run.
+
+A model does not read fifty definitions it will not use: when the tools take too much room, it searches for the one it needs. Koda reads at most 200 tools from one server.
+
+## Settings of a server
+
+The ones under **Advanced** have sensible values already.
+
+| Setting | What it does | At the start |
+| --- | --- | --- |
+| **Runs on** | This computer, or one of your [hosts](/docs/remote/hosts) | This computer |
+| **Launch with** | **Binary**, **npm**, **PyPI** or **Docker** | What the command says |
+| **Run in a sandbox** | Closes a local server in | Off |
+| **Allowed hosts** | What it may reach from inside the sandbox | Nothing |
+| **Time for one call (seconds)** | Ends a call that takes longer. 5 to 1800 | 120 |
+| **Stop when unused (minutes)** | The next call starts it again. 0 to 120, and 0 keeps it running | 15 |
+| **Calls at the same time** | More calls wait. 1 to 32 | 8 |
+| **Run installation scripts** | Some packages need them | Off |
+| **Accept changed tool descriptions** | Takes over a new wording. Koda still asks when a tool can do more than before | Off |
+| **App origins** | What interactive pages of the server may reach | Nothing |
+
+Values of **Environment variables** and headers go to the vault. Use one field for each argument, and mark the ones that hold a **Secret**.
+
+### The sandbox
+
+Inside the sandbox, a server can write only to its own folder and a temporary one. It cannot read Koda's data, your SSH keys or the stores of other credentials, and it reaches only the **Allowed hosts**.
+
+It works on macOS and on Linux. Koda has no sandbox for Windows. A Docker image is closed in on every system.
+
+## Programs a server needs
+
+Packages from npm need Node.js 20 or newer, and packages from PyPI need `uv`. Koda uses yours. If you have none, install a copy for Koda alone in **Settings → Integrations → Programs for MCP servers**. Koda does not install Docker or Podman.
+
+## Sign in to a remote server
+
+Choose **Sign in** on its row and finish in the browser. When the server hands you to another site, **Confirm the sign-in site** shows both addresses first. Some sites want an app of your own: enter its **OAuth client ID**.
+
+A remote server needs an `https` address. Plain `http` works only for this computer, and the older kind of server that answers over SSE alone is not supported.
+
+## Take over servers from other programs
+
+**Bring from Claude, Codex or Cursor** reads the settings of Claude Code, Claude Desktop, Codex and Cursor, and those in the project folder. It never changes them. Mark the servers you want and choose **Import selected**. They stay off until you have reviewed them. Turn on **Import values into the vault** to bring their keys along.
+
+## In a chat
+
+Agents use the tools by themselves. You can use two more things a server offers:
+
+- **From MCP**, in the attachment menu of the [message field](/docs/work/chat), lists its **Prompts** and **Resources**. A prompt is put into your draft, a resource is attached. Nothing is sent until you send it.
+- A server can ask you something in the middle of a call. You see "A server needs your input", with a form or a link, and have ten minutes. Koda refuses fields that ask for a password.
+
+Some servers answer with a small app instead of text, such as a form or a map. That is off. Turn on **MCP Apps (Labs)** in **Settings → Integrations** to see them. An app runs closed in, reaches only the **App origins**, and can call a tool of its own server only right after you clicked.
+
+## Look after a server
+
+The `⋯` menu of a row has **Restart**, **View log**, **Edit server**, **Disable** and **Remove**. You do not need **Start** in daily work: the first call starts a server.
+
+Servers that belong to an [integration](/docs/connect/integrations) have **Manage account** there instead. From a paired phone with the **Manage** role you can start, stop and disable servers, but adding and approving happen on the computer.

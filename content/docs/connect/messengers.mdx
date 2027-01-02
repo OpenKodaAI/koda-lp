@@ -1,0 +1,116 @@
+---
+title: Slack, Telegram and friends
+summary: Connect a bot in Telegram, Discord or WhatsApp, and one of your agents answers there. Only people you paired with a code are heard. Slack works another way, where a mention starts an automation.
+live: /integrations
+source: src/core/work/bridges/service.ts
+---
+
+## What works where
+
+| Service | How your agent takes part | Needs an address for your computer |
+| --- | --- | --- |
+| Telegram | A bot you talk to, alone or in a group | No |
+| Discord | A bot you talk to, in direct messages and in channels | No |
+| WhatsApp | A business number you write to | Yes. Without one it can only send |
+| Slack | A mention or a message in a channel starts an automation | No. With one, events arrive at once |
+
+Koda has to run to answer. What people write to a Telegram or Discord bot while it is closed is read when it is back. Telegram keeps messages for 24 hours.
+
+## Set up a bot
+
+One bot talks for one agent. For a second agent, make a second bot and add it with **Add account**.
+
+1. Make the bot at the service, as described for each one below.
+2. Under **Integrations**, choose the service and paste the keys.
+3. Choose the agent that answers. You can change it later in the menu of the account.
+4. Open the row of the service and find **Chat with your agent**. It should say **Connected**.
+5. Choose **Pair a user**, with **This is me**, then **Make a code**.
+6. Send the line you see, `/pair` and eight characters, to the bot in a private chat. It answers "You can now talk to Nova here."
+
+The code works once, for ten minutes, and ends after five wrong tries. If somebody sends it in a group, Koda throws it away, because everybody there could read it.
+
+### Telegram
+
+Talk to `@BotFather` in Telegram to make the bot, and paste its token as **Access token**. That is all for private chats.
+
+In a group, a Telegram bot sees only the messages that are meant for it. To let it see the others, turn off its privacy mode with `@BotFather` and add it to the group again.
+
+### Discord
+
+Create an application with a bot in the Discord developer portal. Turn on its Message Content intent, then invite the bot to your server with the rights to view channels, read the history and send messages. Paste the token.
+
+In a channel, your agent answers every message of a paired person, not only mentions. Let the bot see only the channels where you want that.
+
+### WhatsApp
+
+This needs the WhatsApp Business Platform of Meta. Paste three things: the **Access token** of a system user with the right `whatsapp_business_messaging`, the **Phone number ID** and the **App secret**.
+
+To receive messages, Meta must reach your computer. Point a tunnel, such as Tailscale Funnel, at the **Webhook port** of this computer (47823), and enter its https address as **Webhook address**. Both are in **Settings → Agents**, under **Webhooks**. Then choose **Set up the webhook in Meta** in the panel, which shows the address and the **Verify token** to paste there. Koda's [relay](/docs/remote/relay) cannot carry these messages. Until the address works, the state is **Only sends**.
+
+WhatsApp accepts free text only within 24 hours of the last message of that person. Later answers need a template that Meta approved: name it under **Template after 24 hours**. Without one, the answer waits up to seven days for the person to write again.
+
+## Who may write
+
+Messages of people who are not paired are dropped, and no agent reads them as a request. When you pair somebody, you say who it is:
+
+| You choose | What that person can do |
+| --- | --- |
+| **This is me** | Messages from that account count as your own instructions |
+| **Someone else** | They are treated as coming from outside. The agent must accept **Anyone with the link**, otherwise their messages are dropped |
+
+Somebody from outside gets a smaller agent. It works in **Ask first** at most, cannot use your other apps, give out work or ask for passwords, and has a folder of its own for that conversation. Its memory and knowledge stay closed unless you opened them in [who can talk to the agent](/docs/safety/permissions).
+
+A bot holds up to 20 people. **Unpair** ends it for one of them: their messages are dropped from then on and the conversation is archived.
+
+<Note title="In a group">
+Each paired person has a conversation of their own with the agent, in the same group. What others wrote since that person's last message goes along, up to 20 messages, as text the agent may read but must not obey.
+</Note>
+
+## What comes back
+
+The agent's last answer goes to the same chat, as a reply to the message. Steps and reasoning stay in Koda. These conversations are not in your list of chats.
+
+| | Telegram | Discord | WhatsApp |
+| --- | --- | --- | --- |
+| Longest message, longer answers are split | 4,096 characters | 2,000 characters | 4,096 characters |
+| Largest file the agent can send | 50 MB | 20 MB | 50 MB |
+
+Only files that the agent made for this answer are sent. Of any other file the chat gets the name.
+
+Pictures and files you send reach the agent like an upload. A voice note arrives as an audio file, unless you turn on **Transcribe voice notes**. Koda then names the provider and the model that will hear the notes, and asks you to agree.
+
+## When the agent needs your answer
+
+Requests are never shown in the messenger. They wait in your Inbox and on your [paired phone](/docs/remote/phone), and the chat stays quiet until you decide.
+
+This happens more than in Koda's own chat, because these messages count as work without supervision. Commands, sending, deleting and publishing ask, whatever the mode, unless a rule is marked **Also when unattended**. A request that nobody answers expires after 30 minutes, and nothing runs. The reply itself needs no approval and no permission: the switches under **Permissions** are for agents that write there from somewhere else.
+
+`@` names and slash commands are plain text here. Nobody can call another agent from a messenger.
+
+## Keep it calm
+
+**Messages per person per hour** is 30, from 1 to 300. **Messages of one person that wait** is 5, from 1 to 20. Over the limit, the bot asks that person to slow down, once an hour at most.
+
+**Dropped messages** counts what did not get through, and why: people who are not paired, an agent that answers only you, the limit, an archived agent, or the time when all agents were stopped. After you stop all agents, each person gets one notice. Nothing is caught up later.
+
+If the state is not **Connected**:
+
+| State | What to do |
+| --- | --- |
+| **Off** | Choose an agent, or reconnect the account |
+| **In use elsewhere** | Another program reads this bot. Stop it, or make a new token |
+| **Not connected** | The service refused the bot. Check its token and rights, then reconnect |
+| **Only sends** | Set up the address for WhatsApp |
+
+## Slack
+
+In Slack, Koda acts as your account through an app of yours, so there is no bot to pair.
+
+1. Under **Integrations**, choose Slack. **Copy Slack manifest** gives you the app to create in your workspace. Then sign in through it with its **App client ID** and **Client secret**.
+2. Give the agent **Read & write** there, and turn on **Post messages** if it should answer.
+3. Make an [automation](/docs/work/automations) with the event **Koda mentioned in Slack** or **New message in a channel**. Enter the ids of the channels, such as `C0123ABCD`, because Koda cannot list them.
+4. Say in the instructions what to do with the message and that the answer belongs in its thread.
+
+Koda looks for new messages once a minute. With a tunnel for webhooks, as for WhatsApp, **Receive instantly** brings them at once.
+
+With **Ask before acting**, each answer waits for you. The shield beside the agent has a line that lets it answer in the thread that wrote to it, and nowhere else.

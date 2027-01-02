@@ -6,7 +6,7 @@ import { sections } from "@/lib/docs/nav";
 import { shareCard } from "@/lib/docs/share";
 
 const DESCRIPTION =
-  "How Koda works, screen by screen and process by process: agents, chat, tasks, automations, code, providers, safety and the Core.";
+  "How Koda works, screen by screen and process by process: agents, chat, tasks, automations, code, remote access, providers, safety and the Core.";
 
 export const metadata: Metadata = {
   title: { absolute: "Koda docs" },

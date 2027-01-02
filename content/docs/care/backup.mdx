@@ -1,0 +1,129 @@
+---
+title: Back up and move
+summary: Koda copies its database every day and keeps the last seven copies, on the same disk. A backup brings this computer back to an earlier day. To move to another computer, or to survive a dead disk, make an export instead.
+live: /settings/privacy
+source: docs/spec/logic/L02-storage.md
+---
+
+Backup and export answer two different questions.
+
+|                       | Backup                                                   | Export                                                        |
+| --------------------- | -------------------------------------------------------- | ------------------------------------------------------------- |
+| For                   | Going back to an earlier state on this computer          | Another computer, or a copy kept elsewhere                    |
+| Made                  | Every day by itself, and when you ask                    | When you ask                                                  |
+| Where                 | In the data folder of Koda                               | In a folder you choose, as one zip                            |
+| Saved keys            | Inside, encrypted. This computer can open them           | Not inside                                                    |
+| Attached and generated files | Not inside                                        | Inside                                                        |
+| Folder of your agents | Not inside                                               | Inside if you tick **Include workspace files**                |
+
+Both are in **Settings → Privacy & data**, on the computer that runs Koda. A paired phone can look, and not
+touch.
+
+## Automatic backups
+
+They are on from the start. Koda writes one backup per day while it runs, and deletes the oldest when there are
+more than you want to keep.
+
+| Row                         | Default | What it does                                                                  |
+| --------------------------- | ------- | ----------------------------------------------------------------------------- |
+| **Automatic backups**       | On      | One backup for each day on which Koda runs                                    |
+| **Daily backups to keep**   | 7       | From 1 to 30. What you delete in Koda stays in a backup until that backup expires |
+| **Local backups**           |         | **Back up now**, and the list of what there is, with date and size            |
+
+Koda also makes a copy by itself before anything risky: before a restore, before an import that replaces
+everything, and before an update that changes the database. These stand in the same list. Backups you made, and
+copies from before a restore or an import, stay until you press **Delete backup**.
+
+When the daily backup fails, the Inbox says **Koda could not make its daily backup**. The usual reason is a full
+disk: below 500 MB of free space Koda writes no backup.
+
+<Note title="Same disk">
+Backups live in the folder `backups/` inside Koda's data folder. They help against a mistake, not against a lost
+laptop. Let your system's own backup cover the data folder, or make an export now and then.
+</Note>
+
+## Restore one
+
+1. Find it under **Local backups** and press **Restore**.
+2. Read the dialog **Restore this backup?** It says whether permissions change, and names devices that have to be
+   paired again.
+3. Confirm. Koda copies the current data first, puts the backup in its place and restarts.
+
+You lose what changed since the backup: messages, tasks, settings. The copy Koda made first is your way back.
+
+On the same computer, with the vault open, permissions return to what they were on that day. In any other case you
+grant them again: trusted folders, "Always allow" and the risks you accepted. After the restart **Last import or
+restore** lists what was turned off.
+
+A backup holds the database and no files. An attachment you deleted long ago can be named in a restored
+conversation and no longer open.
+
+## Export everything
+
+1. Go to **Storage → Export all data**.
+2. Tick **Include workspace files** if the folder with your agents' files should come along.
+3. Press **Export**, choose a folder and confirm.
+
+You get `Koda-<date>.koda.zip` with conversations, agents, memory, tasks, settings and attached files. It does not
+hold saved keys, the vault, paired devices or the settings that belong to this computer. Damaged files are left out,
+and Koda says how many.
+
+The zip is **not encrypted**. It has every conversation in it, and maybe a password somebody pasted into one. Keep
+it as you would keep a diary.
+
+One archive can hold up to 4 GB and 65,535 files. If yours would be larger, leave the workspace files out and copy
+that folder yourself.
+
+## Move to another computer
+
+1. On the old computer, pause your automations and export with **Include workspace files**.
+2. Install the same or a newer version of Koda on the new one. An older Koda refuses an archive from a newer one.
+3. Skip the first run. Go to **Settings → Privacy & data → Backups** and press **Import data…**.
+4. Choose the zip, then **Replace everything**. Koda backs up what is there, imports and restarts.
+5. Open **Last import or restore** and go through the list.
+
+An archive cannot give permissions, so some things wait for you.
+
+| What                          | After the import                                                             |
+| ----------------------------- | ---------------------------------------------------------------------------- |
+| Keys of providers             | Enter them again. Check addresses of your own servers first                  |
+| Accounts of apps              | Connect them again. Agents have no access to them until you give it          |
+| MCP servers                   | Off. Review each one and turn it on                                          |
+| Automations and routines      | Paused                                                                       |
+| Trusted folders and "Always allow" | Gone. Trust the folders again                                           |
+| Hosts                         | Not trusted. Connect and compare the key                                     |
+| Phones                        | Pair them again                                                              |
+| Remote access, webhooks, updates, crash reports | At their defaults                                          |
+| Git projects                  | Not in the archive. Clone them again                                         |
+
+Do not let both computers run the same automations. Koda on the old one does not know that you moved.
+
+Copying the data folder by hand works only partly: another computer cannot open the vault with its own keychain. It
+can if you set a recovery passphrase before.
+
+## Add only some agents
+
+**Import data…** has a second way, **Add agents**. What you have stays.
+
+1. Choose the agents, and whether their **Memories**, **Knowledge files** and **Conversations** come along.
+   Conversations arrive as history you can read and not continue.
+2. Press **Prepare reviews**. Nothing is added yet.
+3. Review each agent. The reviews wait in this window for one hour, under **Review pending agents**.
+
+Imported agents start with restricted permissions, and their routines are paused.
+
+## What opens the vault
+
+Saved keys are encrypted in the vault, and a backup is only as good as your way to open it. Under **Vault**:
+
+- **Protection of the vault** is the **System keychain**, which opens it by itself, or a **Passphrase** you enter
+  each time Koda starts.
+- **Recovery passphrase** opens it when this computer no longer can, for example after you moved a backup to another
+  machine or your system account was made again. It has at least 12 characters. Write it down and keep it away from
+  the computer.
+
+Without a recovery passphrase, a broken keychain means entering every key again. Nobody can recover them, and that
+includes the people who write Koda. More about it in [Secrets and the vault](/docs/safety/secrets).
+
+On a server without a window, `koda-core backup` makes the same copy. See [Commands of the
+Core](/docs/reference/commands).

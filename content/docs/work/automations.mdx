@@ -1,67 +1,134 @@
 ---
 title: Automations
-summary: An automation is an instruction, an agent and a trigger. It runs on a schedule, on an event or when a webhook is called, and leaves a record of every run.
+summary: An automation is an instruction that runs without you, on a schedule, on an event or when something calls its address. A schedule needs Koda to be open, and what it missed runs once when you are back.
 live: /automations
 source: docs/spec/07-automations.md
 ---
 
-<Shot name="automations" alt="The Automations page: totals, upcoming runs and the list with each automation's last runs">
-The strip under the totals shows what runs next.
-</Shot>
-
 ## Make one
 
-**New automation** offers starting points such as *Morning digest*, *Triage new issues* and *Watch CI*,
-or a blank one. Then answer four questions.
+Select **New automation** and start from a template (Morning digest, Triage new issues, Weekly report, Watch
+CI, Dependency updates) or from **Blank**. The form asks four questions and has one line more for the rest. An automation without a
+name takes one from its first words.
+
+<Shot name="automation" alt="The Morning digest automation: a schedule on weekdays at 9:00 AM, the agent Nova, instructions with a variable and mentions, and its last runs on the right">
+The form on the left, the runs on the right.
+</Shot>
 
 ### When
 
-- **Schedule**: every hour, daily, weekdays, weekly, or a cron expression. A sentence repeats it back
-  to you: *Runs on weekdays at 9:00 AM (São Paulo)*.
-- **Event**: something in a connected tool, such as *CI fails on main* or *New GitHub issue*.
-- **Webhook**: an address another system calls.
+| Trigger      | It runs                                                                                                 |
+| ------------ | ------------------------------------------------------------------------------------------------------- |
+| **Schedule** | **Every hour**, **Daily**, **Weekdays**, **Weekly**, **Custom** days or **Cron**, in a time zone you choose. The next three times stand under it |
+| **Event**    | When something happens in Koda or in a connected service, such as a new issue or a failed CI run         |
+| **Webhook**  | When a program sends JSON to its address. The address and its secret exist once you save                 |
+
+A cron expression has five fields and can run every five minutes at most. An event can have a **Filter**, and **What to
+watch** limits it to some repositories, projects or channels.
+
+Koda looks for events by itself at short intervals, or a webhook of the service tells it at once: choose **Receive instantly**. The
+events of every service, the filters, the signatures and the variables are in
+[Events, webhooks and variables](/docs/reference/events).
 
 ### Who
 
-The agent that does the work. It uses its own model, tools and permissions.
+One agent. It works with its own tools, memory and [skills](/docs/team/skills).
 
 ### What
 
-The instruction. Write it as you would brief a person who was not in the meeting:
+The instructions, in your words. Type `@` to mention an agent this run may ask for help, or `@/` to add a skill. **Insert variable** puts in
+a value that changes on each run, such as `{{last_run}}` or `{{event.title}}`.
 
-```text
-Good morning. Summarize what changed since {{last_run}} across #launch, open pull
-requests and the task board. Start with anything that needs Maya today, then flag
-what @Rune or @Juno still owe. Keep it under 150 words.
-```
-
-- `@Name` mentions another agent.
-- `@/skill-name` asks the agent to load a [skill](/docs/team/skills).
-- `{{date}}`, `{{last_run}}` and `{{event.title}}` are variables, filled in at run time.
+Each run gets a note of what the last one did. To leave that behind, select **Start fresh** above the runs.
 
 ### Where
 
-Where the result goes: a conversation, the Inbox, or nowhere.
+**A conversation**, your **Inbox**, or **Nowhere (silent)**. Silent results stay in the history. A failed run always reaches
+the Inbox.
 
-Under **Advanced** you can use another model, limit the run time, and skip the run when nothing
-changed.
+### Advanced
 
-## After it runs
+| Field                              | What it does                                                                                               | At the start                          |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| **Model**                          | Another model for this automation                                                                           | **Agent's model**                     |
+| **Max run time**                   | Ends a run that takes longer. At most the limit for unattended runs                                         | 10 min                                |
+| **Runs per hour at most**          | Later ones are skipped                                                                                      | 20                                    |
+| **If the last run is still going** | **Skip the new one**, or **Wait, then run**                                                                 | Skip for a schedule, wait for the rest |
+| **If a time was missed**           | **Run once when back**, **Run each missed time** up to a number, or **Skip it**                              | Run once when back                    |
+| **Host**                           | The [computer](/docs/remote/hosts) the work runs on                                                         | This computer                         |
+| **Check before running**           | A command that decides. Exit code 0 starts the agent, and its output is `{{precheck}}` in the instructions   | None                                  |
+| **Skip if nothing changed**        | Does not run when the check prints the same as last time                                                    | Off                                   |
 
-Each run records its state, duration, tokens, cost and a one-line summary. Open it for the full output.
-**Run now** tests a change without waiting for the schedule, and the switch pauses the automation and
-keeps its history.
+The check is the cheap way to run often: a command costs no tokens. You can write it only on the computer that
+runs Koda.
 
-<Shot name="automation" alt="One automation: its trigger, agent and instructions on the left, run history on the right" />
+## Try it
 
-## Automation or routine?
+**Run now** does the real thing and delivers the result. **Test**, in the `⋯` menu, runs the agent too, with the last event that
+arrived or a sample, and keeps the result in the history. For a webhook, **Send test** sends a signed sample to the address and says how it
+was answered, without starting a run.
 
-They work the same way. A **routine** belongs to one agent and lives on its page, like a habit. An
-**automation** belongs to the workspace.
+## The list
 
-## Nobody is watching at 3 AM
+<Shot name="automations" alt="The list of automations with the numbers of the week, the next five runs on a line, and one row per automation" />
 
-Unattended runs are held to stricter rules. They can never use Full access, an action that would need
-your approval waits for a short time and is then refused, and the text of an event is treated as data,
-never as instructions. Write automations that read and report first. Give
-them power later, one tool at a time.
+The page has the numbers of the last seven days, the next runs, and one row per automation with its
+last runs as bars (a red one failed). A row that Koda paused says why.
+
+Open an automation to see its runs, with time, tokens, cost and result. A run that did not happen gives its reason too: the check said
+no, nothing changed, the last one was still going, too many in the last hour, or the agent was paused.
+
+## When this computer is off
+
+A schedule fires only while Koda is open and the computer is awake. There are three ways around that:
+
+- **Launch at login**, in **Settings → General**. Koda offers it when you turn on your first schedule. With a schedule on,
+  closing the window leaves Koda running next to the clock.
+- **Wake this computer to run**, in **Settings → Agents**. It works on Windows. It does not work on macOS and Linux, and a
+  closed lid always wins.
+- Run it on a host, which can go on [while this computer is off](/docs/remote/host-service).
+
+Koda looks back seven days at most for missed times.
+
+## Nobody is there to answer
+
+This is the part to read before the first night.
+
+- An automation never has more than **Auto-edit**, even if the agent has full access.
+- Running a command, sending something, deleting, publishing and controlling a computer always ask. The question goes to your
+  Inbox and waits for 30 minutes, then the run stops waiting.
+- To let something through, use **Allowed without asking** on the automation's page. Allow one exact **Command** or one **Recipient**, such as
+  a channel. Your phone cannot add these.
+- What an event brings is data. **Treat the event as the request** turns it into orders. Then anyone who can write there can give this agent
+  orders, so leave it off for anything public.
+- An automation does not start itself again, and a chain of automations that trigger each other is cut.
+
+After five failures in a row Koda pauses the automation. Across all of them, at most 100 runs start per hour. Both numbers, and how
+long a run without you may take, are in [Settings](/docs/reference/settings).
+
+## When Koda pauses it
+
+| The row says        | What to do                                                          |
+| ------------------- | ------------------------------------------------------------------- |
+| **Failing**         | Fix the cause, then turn it on                                      |
+| **No agent**        | Choose another agent                                                |
+| **Agent archived**  | Restore the agent or choose another one                             |
+| **To review**       | An agent wrote it. Read it, then **Confirm as mine**                |
+| **Account**         | Connect the account again                                           |
+| **No secret**       | Make a new signing secret                                           |
+| **Imported**        | Read its instructions and its check on this computer, then turn it on |
+
+## Routines
+
+A routine belongs to one agent and lives on the agent's page, under **Routines**. It is the smaller sibling: it always answers in the
+agent's own conversation, uses the agent's model, and stops after ten minutes.
+
+|                         | Routine                            | Automation                                   |
+| ----------------------- | ---------------------------------- | -------------------------------------------- |
+| Who can write it        | You, or the agent itself           | You                                          |
+| Result goes to          | The conversation with the agent    | A conversation, the Inbox or nowhere         |
+| Most of them            | 20 per agent                       | 500                                          |
+| Runs kept               | 50                                 | 1,000                                        |
+
+An agent can set up a schedule for itself when you ask in chat, for example "remind me every Friday". If its routine
+listens to an event or a webhook, it stays off until you have read and confirmed it.

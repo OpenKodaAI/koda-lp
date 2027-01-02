@@ -1,0 +1,188 @@
+---
+title: Troubleshooting
+summary: Find what you see in a table and do what stands beside it. Most problems are a missing key, a missing program or a permission Koda waits for. If everything stands still, look first whether the kill switch is on.
+live: /inbox
+source: src/renderer/src/shared/i18n/errors/en.json
+---
+
+The texts in quotes are the ones Koda shows. Three places say more than a message does: the Inbox, the conversation
+where the agent stopped, and [the logs](/docs/care/diagnostics#logs).
+
+## Install and start
+
+| You see                                                              | Do this                                                                                          |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| macOS refuses to open Koda                                           | The build is not signed. System Settings, **Privacy & Security**, **Open Anyway**                |
+| Windows warns at the first start                                     | **More info**, then **Run anyway**                                                               |
+| "Koda cannot start safely here" (AppImage on Ubuntu)                 | Install the `deb`, or give the file an AppArmor profile. See [Linux](/docs/care/install#linux)   |
+| "The package is missing" while building                              | Run `KODA_PACKAGE_WITHOUT=all pnpm package`. See [Install and update](/docs/care/install)        |
+| `pnpm dev:web` says port 5173 is in use                              | Stop the other server                                                                            |
+| `pnpm dev` opens no window                                           | `node node_modules/electron/install.js`, then again                                              |
+| "This data folder is in use"                                         | A `koda-core` runs with the same data. Press **Stop koda-core**, or stop it yourself and **Retry** |
+| "Your data was saved by a newer version of Koda"                     | Install that version or a newer one. An older Koda does not touch the data                       |
+| "Koda could not start"                                               | **Restart** once. Then **Open logs**, and **Restore backup** if they speak of the database       |
+| "The window of Koda keeps closing by itself"                         | Agents and data are fine. Press **Open again**. If it goes on, restart the computer              |
+| "Koda is in safe mode"                                               | See [Safe mode](/docs/care/diagnostics#safe-mode)                                                |
+| "The disk is almost full, so Koda can only read"                     | Free some space on the disk with the data folder                                                 |
+| "Reconnecting to Koda…" that does not go away                        | Quit Koda, also from its icon beside the clock, and open it again                                |
+
+### Keys and the vault
+
+| You see                                            | Do this                                                                                          |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| "The vault is locked"                              | Press **Unlock** and enter the passphrase. Work that waited for a key goes on                    |
+| "Koda has nowhere safe to keep keys yet"           | The system has no keychain Koda can trust. **Choose a passphrase**                               |
+| "Koda cannot read the vault"                       | Press **Fix**. **Try again**, then **Use the recovery passphrase**. **Reset the vault** is the last way: every key has to be entered again |
+| "Too many attempts"                                | Wait. After five wrong passphrases the pause grows with each try, up to 15 minutes               |
+| macOS asks for the keychain after a new build      | Allow it. To macOS, each unsigned build is another app                                           |
+
+## Models
+
+| You see                                                          | Do this                                                                                     |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| "Connect a model provider first."                                | [Connect one](/docs/connect/providers)                                                      |
+| "Choose a model for this agent first."                           | Open the agent and choose a **Model**                                                       |
+| "Invalid API key."                                               | Make a new key at the provider and enter it under **Settings → Providers**                   |
+| "Out of credit at the provider."                                 | Add credit there. A subscription to a chat app is not credit for its API                    |
+| "You have reached your plan limit at the provider."              | Wait for the reset (the bar at the bottom shows when), or give the agent another model      |
+| "The provider is limiting requests right now."                   | Nothing. Koda tries again by itself                                                         |
+| "Can't reach the provider."                                      | Check the connection, a proxy or a VPN                                                      |
+| "The local model server is not running."                         | Start Ollama or your server                                                                 |
+| "Use https: a key would travel unencrypted over this address."   | Use the `https` address of the server                                                       |
+| "This model is no longer available."                             | Choose another model for the agent                                                          |
+| "This provider has a saved API key for its current address."     | Remove the key, change the address, enter the key again                                     |
+| "The conversation is too long for this model."                   | Press the ring under the field, then **Compact now**. Or choose a model with a larger context       |
+| "This message is too long for the model."                        | Attach the text as a file                                                                   |
+
+### Command-line agents
+
+| You see                                                          | Do this                                                                      |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| "Install the command-line tool to use this agent."               | Install it from its maker                                                    |
+| "Update the command-line tool to a supported version."           | Update it                                                                    |
+| "Sign in again using the command-line tool."                     | Its sign-in ended. Sign in there, or from **Settings → Providers**           |
+| "The sign-in port is in use."                                    | Another sign-in is open. Finish or close it                                  |
+| "Review how this runtime handles requests before enabling it."   | Read the notice and accept it once                                           |
+
+## An agent that stops
+
+| You see                                                          | Do this                                                                                          |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| "Agents are stopped while the kill switch is on."                | Press **Kill switch** at the right end of the bottom strip, then **Release**. Resume each run you want back |
+| **On hold**: a sign-in or key is missing                         | Unlock the vault, or connect the provider or the app again                                       |
+| **On hold**: a budget was reached                                | Raise it under **Settings → Safety → Budgets**, or answer the question in the chat               |
+| **On hold**: the provider's usage limit was reached              | It goes on after the reset                                                                       |
+| **On hold**: the agent is busy, or too many runs are going at once | It waits for its turn. **Settings → Agents** has **Runs at the same time**                     |
+| **On hold**: another run is using this worktree                  | Start the work in a worktree of its own                                                          |
+| **On hold**: a request expired before anyone answered            | Resume the run. It asks again                                                                    |
+| "This run was interrupted"                                       | Koda closed while it worked. Press **Resume**                                                    |
+| "Koda does not know whether the last action finished."           | Look whether it happened, for example whether the mail is in the outbox. Then answer **It happened**, **Run it again** or **Skip it** |
+| "The agent repeated the same action too many times."             | It goes in circles. Write what it should do differently                                          |
+| "This run stopped at a limit."                                   | The limits are under **Settings → Safety → Run limits**                                          |
+| "Your guardrails blocked this action."                           | The reason is in **Settings → Safety → Decision log**                                            |
+| "The agent has reached its storage limit."                       | Delete files of the agent, or raise its limit                                                    |
+| An automation did not run                                        | Koda was closed or the computer asleep. See [Automations](/docs/work/automations)                |
+
+## Commands, folders and the sandbox
+
+The state is in **Settings → Safety → Sandbox → Where commands run**. The group is folded.
+
+| You see                                                          | Do this                                                                                          |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| **Cannot start**, and "The sandbox needs bubblewrap"             | `sudo apt install bubblewrap socat`, or the same with your package manager                       |
+| **Cannot start**, and "Ubuntu restricts the user namespaces"     | Install the `deb`, or press **Show the ways to allow it**                                        |
+| **Cannot start** on macOS                                        | Restart Koda                                                                                     |
+| **Not available here**                                           | Koda has no sandbox for Windows. A command you approve has your own rights                       |
+| You accept the risk and want commands anyway                     | **Run commands without a sandbox**, then **I understand, allow it**                              |
+| "Trust this folder first."                                       | Add it under **Trusted folders**, if you know what is in it                                      |
+| "This path is outside the folders the agent may use."            | Move the work into the project or the agent's folder, or trust the other folder                  |
+| "Agents may never touch this path."                              | On purpose. Keys, system files and Koda's own data stay closed                                   |
+| A command cannot reach a website                                 | Add the host under **Hosts that commands may reach**                                             |
+| A permission you gave is gone                                    | See [Changes made outside Koda](/docs/care/diagnostics#changes-made-outside-koda)                |
+
+## Apps, MCP servers and automations
+
+| You see                                                          | Do this                                                                                          |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| "Reconnect the account to continue."                             | Open the app in [Integrations](/docs/connect/integrations) and sign in again                     |
+| "Reconnect using the same account."                              | You signed in as somebody else. Choose the first account, or add a second one                    |
+| "Grant the required permission to continue."                     | Connect again and allow what the app asks for                                                    |
+| The agent says it cannot see the app                             | Give it access: an account is not open to an agent until you say so                              |
+| "Free one of the local ports 47613, 47614 or 47615"              | Close what uses them. A sign-in in the browser comes back through one of them                    |
+| "This server needs Node, uv, or a Docker"                        | Install Node or uv in the list of MCP servers                                                    |
+| "The MCP server took too long to start."                         | Look at its log, and start it once by hand in a terminal                                         |
+| "The server or its tools changed. Review them again."            | Read what changed and accept it, or remove the server                                            |
+| "Webhooks need an address the internet can reach."               | Set a tunnel or a relay as the **Webhook address**                                               |
+| "No signed test arrived."                                        | Compare the address and the secret at the other service                                          |
+| "An agent wrote this text. Read and confirm it"                  | Open the automation, read the instruction and confirm                                            |
+| "This automation reached its limit of runs per hour."            | It waits. A higher limit is in **Settings → Agents**                                             |
+
+## Phone
+
+| You see                                                          | Do this                                                                                          |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| The phone cannot connect                                         | Is the computer awake and Koda open? Turn on **Keep this computer awake**. A closed lid still wins |
+| "Remote access is off."                                          | **Settings → Devices → Allow remote access**                                                     |
+| "The code expired."                                              | Press **New code**                                                                               |
+| "Too many failed attempts."                                      | Wait, then make a new code                                                                       |
+| The browser warns about the certificate                          | Normal on **Local network**. Compare the fingerprint with **Certificate** in the settings        |
+| No notifications, no biometrics                                  | They do not work on **Local network**. Use [another way](/docs/remote/reach)                     |
+| "The address of Koda changed. Pair this device again."           | Pair it again. A device belongs to one address                                                   |
+| "Another program uses this port."                                | Choose another **Port**                                                                          |
+| "Tailscale is not running on this computer."                     | Start it here, and on the phone                                                                  |
+| "The relay did not answer."                                      | Check **Relay URL** and whether the relay runs                                                   |
+| "The relay does not accept this computer."                       | Start the relay with the command that Koda shows. It names the room of this computer             |
+| "Confirm this on your computer."                                 | Some things can only be done there                                                               |
+
+## Hosts
+
+| You see                                                          | Do this                                                                                          |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| "The key of this host changed."                                  | Stop. Compare the fingerprint on the host itself. Trust the new key only if you know why it changed |
+| "Confirm the key of this host before you connect."               | **Compare key**, then **Trust and connect**                                                      |
+| "The host refused the sign-in."                                  | Check the user and the key with `ssh` in a terminal                                              |
+| "The host asks for something only you can answer."               | Press **Connect** yourself and answer, for example a code                                        |
+| "The host did not answer."                                       | Check the address and the network. **Test connection** shows which step fails                    |
+| "The SSH configuration of this host uses an option that Koda does not support." | Edit the host and choose **The ssh program of this computer** under **Connect with** |
+| "The SSH server of the host refuses port forwarding."            | Allow `AllowTcpForwarding` in the configuration of its SSH server                                |
+| "The administrator of the host blocks PowerShell."               | Koda needs it on Windows hosts. Ask for an exception                                             |
+| "Koda could not be installed on the host."                       | The details name the step: no space, a folder that runs no programs, an old system               |
+| "The host has a newer version of Koda."                          | Update Koda here                                                                                 |
+| "The password or the passphrase of this host is missing."        | Edit the host and type it again                                                                  |
+| "Another computer answers at the address of this host"           | Correct the address, or give the old computer up                                                 |
+| "This host still has work or worktrees."                         | Finish the work or remove them, then remove the host                                             |
+
+## Git and code hosts
+
+| You see                                                          | Do this                                                                                          |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| "Install Git 2.39 or later to open this project."                | Update Git                                                                                       |
+| "Git could not authenticate."                                    | Connect the account of the project again                                                         |
+| "Load the project key into your SSH agent and try again."        | `ssh-add`, with the path of the key                                                              |
+| "Set the author name and email in a Git profile."                | **Settings → Integrations → Git profiles**                                                       |
+| "Another Git operation holds a lock on this repository."         | Wait. If no Git runs, delete `index.lock` in the `.git` folder                                   |
+| "The remote branch changed."                                     | Pull, read what came, push again                                                                 |
+| "The repository protects this branch."                           | Push another branch and open a pull request                                                      |
+| "Git could not sign the commit."                                 | Check the signing key, and that its agent runs                                                   |
+| "Install Git LFS before pushing this branch."                    | Install Git LFS                                                                                  |
+| "A Git hook stopped this operation."                             | Read its output. The hook belongs to your project                                                |
+| "Review this project before running its code."                    | Look at the project and trust it, if you do                                                      |
+| "Save or stash the changes before removing this worktree."       | Commit or stash them. Koda does not delete unsaved work                                          |
+| "New commits arrived."                                           | Look at them, then merge                                                                         |
+| "You cannot approve your own pull request."                      | The rule is the service's. Another account has to approve                                        |
+
+## A browser and a screen
+
+| You see                                                          | Do this                                                                                          |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| "Computer use is off."                                           | Turn it on under **Settings → Computer use**                                                     |
+| "The screen permission must be renewed."                         | Remove Koda from the list in the settings of macOS, add it again, open Koda again                |
+| "Another app uses the stop shortcut."                            | Choose another one in the settings                                                               |
+| The browser does not install                                     | The download is about 170 MB. Press **Try again**, or choose an installed Chrome or Edge         |
+| "The control of this computer stopped several times."            | Quit Koda and open it again                                                                      |
+| "This window belongs to an app with administrator rights"        | Koda cannot control it. Do this step yourself                                                    |
+
+## Still stuck
+
+Make a [diagnostics zip](/docs/care/diagnostics#the-diagnostics-zip), look through it, and open an
+[issue](https://github.com/OpenKodaAI/koda/issues) with what you did, what you expected and what happened instead.
