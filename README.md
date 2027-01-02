@@ -1,7 +1,8 @@
 # koda-lp
 
 The website and documentation of [Koda](https://github.com/OpenKodaAI/koda), an open source desktop
-app where AI agents are teammates.
+app where AI agents are teammates. It lives at [koda.ryaneloy.dev](https://koda.ryaneloy.dev), and Vercel publishes
+what is on `main`.
 
 ```bash
 pnpm install
