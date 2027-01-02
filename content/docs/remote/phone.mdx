@@ -1,0 +1,149 @@
+---
+title: Koda on your phone
+summary: Turn on remote access, scan the code with your phone and compare six digits. Then your whole team is in your pocket, and the work still happens on your computer.
+live: /settings/remote
+source: docs/spec/logic/L24-remote-access.md
+---
+
+Your phone opens Koda in its browser. There is nothing to get from an app store and no account to make.
+Agents, files and keys stay on your computer; the phone shows them and sends what you decide.
+
+<Phones
+  shots={[
+    ["phone-home", "Home on a phone: a greeting, a field to ask Nova, the agents and the tasks that need you"],
+    ["phone-chat", "The #launch channel on a phone, with messages from Rune, Juno and Echo"],
+    ["phone-inbox", "The inbox on a phone, grouped into Needs you, Failed and New"],
+  ]}
+>
+  Home, a channel and the inbox, as a phone shows them.
+</Phones>
+
+## Pair your phone
+
+1. On your computer, open **Settings → Devices** and turn on **Allow remote access**.
+2. Under **Reach this Koda via**, choose how the phone finds your computer. If you have no preference and
+   Tailscale runs on both, take **Tailscale**. The other ways are in
+   [Ways to reach your computer](/docs/remote/reach). Do this before you pair: a device belongs to the
+   address it was paired at.
+3. Select **Pair a device**. A QR code appears. It works once, for five minutes.
+4. Scan it with the camera of the phone. Koda opens in the browser.
+5. The phone shows six digits, and so does your computer under **Is this your device?** Compare them.
+6. Choose **What it may do**, and under **Connection expires** how long it stays. Then select **Allow**.
+
+<Shot name="pairing" alt="The Pair a device dialog with a QR code, a countdown and a Copy link button">
+  Close the dialog and the code is void.
+</Shot>
+
+If the digits differ, select **Deny**: some other device used your code. **Copy link** gives you the address of the
+code as text, for a device without a camera. Whoever has that link can ask for access, and nobody gets in
+until you select **Allow**.
+
+## What the phone may do
+
+You choose this when you pair, and can change it later with **Change access** in the device's `⋯` menu.
+
+| Permission           | What it allows                                        | At first  |
+| -------------------- | ----------------------------------------------------- | --------- |
+| **Read**             | See conversations, tasks and activity                 | Always on |
+| **Chat**             | Send messages, which can start agents                 | On        |
+| **Approve**          | Answer what agents ask for                            | Off       |
+| **Manage**           | Change tasks, agents and automations                  | Off       |
+| **Watch the screen** | See the browser, the screen and the terminals that agents use | Off |
+
+Turn on **Approve** if you want to be useful from the bus. Without it you can read a question and not answer it.
+
+**Connection expires** is **Never** unless you choose a number of days, from 1 to 365. A phone with an end date
+shows a reminder in its last three days. After that it says that its access ran out, and you extend it on the
+computer with **Change expiry**. You do not have to pair again.
+
+## Put it on the home screen
+
+Add the page to the home screen with the menu of your phone's browser. Koda then opens in a window of its own, without
+the address bar.
+
+On some phones an app on the home screen has its own storage, so it does not know the pairing
+you did in the browser. It then shows **Pair this phone**. Make a new code on the computer,
+select **Copy link** and bring the link to the phone, open **Paste the address of the code** there, paste it, and select
+**Pair**.
+
+A private window cannot keep the key of the phone, so pairing does not work in one.
+
+## Notifications
+
+On the phone, open your account menu and select **Turn on notifications**. To try it, select **Send test
+notification** in the device's menu on your computer.
+
+Koda sends one when something needs you, you are away from the computer, and nobody answered for some minutes. The
+defaults are one minute without input to count as away, and three minutes of waiting. Both are in
+**Settings → Notifications**, under **When you are away**. A phone gets at most one every two minutes.
+
+A notification carries the name of the agent and what kind of thing waits, never the content. It
+needs an address with a public certificate, so it does not work over **Local network**.
+
+## Face or finger
+
+Some actions count as sensitive: merge a pull request, run an automation now, delete one, commit or push. A
+phone that has not set up biometrics can ask for these, and shows **Confirm on your computer**.
+
+With biometrics the phone confirms them itself, with the face, finger or code it uses to unlock. To set
+it up:
+
+- **While you pair**: the phone offers **Set up biometric confirmation**.
+- **Later**: on the computer, open the device's menu, select **Allow biometric setup** and then **Allow for 5 minutes**.
+  Within that time, open the account menu on the phone and select **Set up biometric confirmation**.
+
+The phone then also locks itself after 15 minutes without an action from you. **Unlock** asks for your face or finger
+again. To end it, use **Clear biometrics** on the computer.
+
+## What is where
+
+The bar at the bottom has five places.
+
+| Place     | What is there                                                                   |
+| --------- | ------------------------------------------------------------------------------- |
+| **Home**  | Your team, what needs you, and a field to ask for something                     |
+| **Chats** | All conversations. An open one uses the whole screen; the arrow takes you back  |
+| **Inbox** | Questions, failures and news. Swipe a row for its actions                        |
+| **Tasks** | A list, grouped by status. The board is for wider screens                       |
+| **More**  | Automations, Agents, Reports, **Settings** and your account                     |
+
+Tap a message to see its buttons. Dialogs come up from the bottom, and you pull them down to close them. A
+narrow window on a computer gets the same layout.
+
+When the connection drops, the phone shows **Reconnecting to Koda…** and what it had last. It does not queue messages
+for later: wait until the line is back, then send.
+
+## What only the computer can do
+
+Some things never work from a paired device, whatever you allowed. The phone then says **Do this on your computer.**
+
+- Add or change keys, secrets, model providers and accounts of integrations.
+- Add, change or approve an MCP server.
+- Change remote access, pair a device, or change what a device may do.
+- Add hosts and trust their keys.
+- Add a project, or trust its folder.
+- Change rules and budgets, or release the kill switch. A phone with **Manage** can press it.
+- Delete agents and conversations, restore a backup, update Koda.
+- Type into a terminal without your yes on the computer, even with biometrics.
+
+Agents that you start from a phone never run with **Full access**. The highest mode is **Auto-edit**. If you
+answer **Always allow** from the phone, it counts once, and the rule waits for you on the computer.
+
+## When you lose a phone
+
+On your computer, open **Settings → Devices**, then the `⋯` menu of the phone, and choose **Revoke access**. It is disconnected
+at once, and when it next reaches your computer, it deletes what it kept.
+
+Until you do that, whoever can unlock the phone can do what you allowed it to do. An end date and biometrics make
+that less. [How the connection is protected](/docs/remote/protection) says exactly what is left.
+
+To leave from the phone itself, use **Sign out** in the account menu. Both sides then forget each other.
+
+## Keep the computer awake
+
+A computer that sleeps answers nobody. Koda keeps it awake while it is open, with **Keep the computer awake** in
+the general settings, on by default. The screen still turns off. If you switch that off, the same choice
+appears under **Remote access**, only for the time that remote access is on.
+
+A closed laptop lid always wins. For work that must go on then, use
+[a computer that stays on](/docs/remote/host-service).

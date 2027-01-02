@@ -1,15 +1,16 @@
 ---
 title: Set up and commands
-summary: Clone, install, run. If you can open the design system gallery in your browser, you are ready to change something.
+summary: Clone it, install it, open the gallery in your browser. If you can see a row of small furry faces, you are ready to change something.
+live: /_ds
 source: CONTRIBUTING.md
 ---
 
 ## Set up
 
-You need Node 22 or newer, pnpm 10 or newer, and Git.
+You need Git, Node 22 or newer and pnpm 10 or newer. The repository pins pnpm 10.28.0.
 
 ```bash
-git clone https://github.com/ryan-mf-eloy/koda && cd koda
+git clone https://github.com/OpenKodaAI/koda && cd koda
 ```
 
 ```bash
@@ -20,37 +21,101 @@ pnpm install
 pnpm dev:web
 ```
 
-Open `http://localhost:5173/#/_ds`. That gallery shows every component, every mascot and every mood, and
-it is the best introduction to how Koda is put together.
+Open `http://localhost:5173/#/_ds`. That is the gallery: every component, every mascot and every mood. It is
+the best introduction to how the interface is put together. The rest
+of the app is one click away in the same window, on sample data, with no account and no key.
 
-## Commands
+The Electron binary is downloaded the first time it is needed. To get it at once, for example before a
+train ride:
 
-| Command             | What it does                                                    |
-| ------------------- | --------------------------------------------------------------- |
-| `pnpm dev:web`      | The interface in a browser, with sample data. The fastest loop  |
-| `pnpm dev`          | The desktop app, with the Core                                  |
-| `pnpm dev:core`     | The Core alone, for the browser interface to attach to          |
-| `pnpm check`        | Types, lint and unit tests                                      |
-| `pnpm e2e`          | Browser tests                                                   |
-| `pnpm screenshots`  | A picture of every screen, in `e2e/__screenshots__/`            |
-| `pnpm format`       | Prettier                                                        |
-| `pnpm build`        | Everything, for production                                      |
+```bash
+node node_modules/electron/install.js
+```
 
-The full list of tests is in [Testing](/docs/inside/testing).
+## The commands of a normal day
+
+| Command            | What it does                                                                                |
+| ------------------ | ------------------------------------------------------------------------------------------- |
+| `pnpm dev:web`     | The interface in a browser, on sample data. The fastest loop                                |
+| `pnpm dev`         | The desktop app in Electron, with the real Core                                             |
+| `pnpm dev:core`    | The Core alone, on `127.0.0.1:7317`, with its data in `.koda-dev-data/`                     |
+| `pnpm check`       | Types, lint, spec coverage and unit tests. It must pass before you send anything            |
+| `pnpm test:watch`  | Unit tests, again each time you save                                                        |
+| `pnpm e2e`         | Browser tests on the web build: smoke, accessibility and flows                              |
+| `pnpm e2e:electron`| The desktop app with a real Core and a profile that is thrown away                          |
+| `pnpm screenshots` | A picture of every screen in `e2e/__screenshots__/`                                         |
+| `pnpm format`      | Prettier, over everything                                                                   |
+
+Every other script, and the switches of the browser preview such as `?theme=light&lang=pt-BR`, are in
+[Commands and switches](/docs/reference/commands).
+
+To work on a screen with real answers and the speed of the browser, run `pnpm dev:core` in one terminal and
+`pnpm dev:web` in another, then open `http://localhost:5173/?core=attach`.
+
+<Note title="Do not develop on your own data">
+An unpackaged app and a headless Core read `KODA_DATA_DIR`. Point it at an empty folder when you try a
+migration or anything else that writes.
+</Note>
 
 ## Where to start
 
-- **Interface.** Open a screen, narrow the window, switch to Portuguese, try it with the keyboard only.
-  Something will be slightly off. Fix that.
-- **Core.** Read the [overview](https://github.com/ryan-mf-eloy/koda/blob/main/docs/spec/logic/L00-overview.md),
-  then the specification of one module, then its tests.
+- **The interface.** Open a screen, narrow the window, switch to Portuguese, put the mouse away and use
+  the keyboard. Something will be slightly off. Fix that.
+- **The Core.** Read the [overview of the logic spec](https://github.com/OpenKodaAI/koda/blob/main/docs/spec/logic/L00-overview.md),
+  then the document of one area, then the tests of its folder in `src/core`. [The Core](/docs/inside/core) has the map.
 - **Words.** A clearer sentence in either language is a real contribution.
+- **Something bigger.** [Recipes](/docs/contribute/recipes) goes step by step through the usual additions. Open an
+  issue first if it changes the contract, a dependency or the structure.
 
-## Send it
+A vulnerability does not go into an issue or a pull request. [Report it in private](https://github.com/OpenKodaAI/koda/security/advisories/new).
 
-1. One concern per pull request.
-2. Run `pnpm check`, and `pnpm e2e` if you touched the interface.
-3. Write commits in the imperative with the area first: `core/db: add migration runner`.
-4. Say what changed and why. Add a screenshot if it can be seen.
+## Send a pull request
 
-CI runs on Linux, macOS and Windows.
+1. Keep it to one concern. Two fixes are two pull requests.
+2. Write the test with the code. A bug fix starts with a test that fails.
+3. If behaviour changed, change its document in `docs/spec` in the same commit.
+4. Run the checks. Add `pnpm e2e` when you touched the interface.
+
+   ```bash
+   pnpm check
+   ```
+
+5. Write commits in the imperative with the area first: `core/db: add migration runner`. The body says what
+   changed and why.
+6. Describe the change in the pull request, with a screenshot in both themes if it can be seen.
+
+The rules a reviewer reads your diff against are in [House rules](/docs/contribute/rules).
+
+## Working with a coding agent
+
+The repository is ready for yours. `AGENTS.md` at the root has the commands, the map and the rules, and
+`CLAUDE.md` points to it. The folder `.claude` adds:
+
+| Folder           | Holds                                                                                                        |
+| ---------------- | ------------------------------------------------------------------------------------------------------------ |
+| `.claude/skills` | `add-core-module`, `add-rpc-endpoint`, `add-tool`, `add-provider`, `db-migration`, `wire-feature-store`          |
+| `.claude/agents` | `implementer`, `reviewer`, `spec-auditor`                                                                    |
+
+Some of the skills still say that a module does not exist yet. The code is right.
+
+You are responsible for what you send, whoever typed it. Read the diff before anyone else has to.
+
+## What CI runs
+
+The workflow `ci` starts on each pull request and on each push to `main`. A new push cancels the older run of
+the same branch.
+
+| Job                          | Where                                  | What it proves                                                                          |
+| ---------------------------- | -------------------------------------- | --------------------------------------------------------------------------------------- |
+| `check`                      | Linux, macOS, Windows                  | Formatting, `pnpm check`, the real sandbox, a full build                                |
+| `e2e-web`                    | Linux                                  | The browser flows, the flows against a real Core, and the phone's app with a packed relay |
+| `e2e-electron`               | Linux, macOS, Windows                  | The desktop app starts, reloads and survives a restart of its Core                      |
+| `contract`                   | Linux                                  | The mock and the real Core answer every procedure in the same way                       |
+| `ssh`, `ssh-windows`         | Linux container, Windows               | Hosts over a real OpenSSH server                                                        |
+| `helpers…`, `host-bundle…`   | Linux, macOS, Windows, x64 and ARM64   | The small native helpers and the packages that go to a host                             |
+| `perf`                       | Linux                                  | Counts, such as calls to the Core. It fails on a count, never on a time                 |
+| `package-smoke`              | Six machines, only on a push           | An installer for each target is built, and the app in it starts                         |
+
+Other workflows run apart from pull requests: `soak` each Saturday, `integrations` each Monday to compare the
+vendors with the catalogue, `pages` for the folder `site/`, and `release` with `rollout`, which
+[Packages and releases](/docs/contribute/release) explains.

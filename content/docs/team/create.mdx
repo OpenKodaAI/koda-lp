@@ -1,51 +1,96 @@
 ---
 title: Create an agent
-summary: Creating an agent takes five short steps and about two minutes. The preview on the right is the agent itself, and it reacts to what you change.
+summary: One page, one thing you must write. Say in a sentence what the agent does, and Koda fills in the role, the instructions and the rest. You can change all of it, now or later.
 live: /agents/new
 source: docs/spec/05-agents.md
 ---
 
-Start from **New agent** on the Agents page, from `+` in the sidebar, or from
-<Keys of="mod K" />.
+Select **New agent** on the Agents page, in the `+` menu of the sidebar, or find it with <Keys of="mod K" />.
 
-<Shot name="agent-new" alt="The first step of creating an agent: start blank or from a template, with a live preview on the right">
-Step one. The green one has no name yet.
+<Shot name="agent-new" alt="The New agent page: a large pink character, the name Alma, a role, one sentence under What it does, and closed rows for Model, Instructions, Tools, Skills and Documents">
+Everything is on one page. A closed row shows its current value.
 </Shot>
 
-## 1. Start
+1. Write a sentence in **What it does**, such as *Reviews pull requests carefully and kindly*.
+2. Look at the name and the face, and change them if you like.
+3. Open the rows under it that matter to you.
+4. Select **Create agent**, or press <Keys of="mod enter" />.
 
-Choose **Blank agent**, or pick one of your saved templates to fill everything in and adjust from
-there.
+If something is missing, Koda opens that line and scrolls to it. Then the chat with the new agent opens, so you can say hi.
 
-## 2. Identity
+## What Koda fills in
 
-A name, a role and a description, then the look: a body, a coat colour and one accessory. **Surprise
-me** rolls all three. The look is not decoration. In a channel with five agents you will recognise a
-colour and a hat long before you read a name.
+| Line             | If you leave it alone                                                                                        |
+| ---------------- | ------------------------------------------------------------------------------------------------------------ |
+| **Name**         | A free name from a list. Names are unique and have up to 32 characters                                        |
+| **Role**         | The first part of your sentence, up to 32 characters                                                         |
+| **Model**        | The default model from your [model settings](/docs/connect/providers), with its effort                        |
+| **Instructions** | **Written for you**, from your sentence                                                                      |
+| **Tools**        | None                                                                                                         |
+| **Skills**       | The whole library                                                                                            |
+| **Documents**    | None                                                                                                         |
 
-## 3. Brain
+It also starts with the permission mode of **Settings → General**, with memory on, with 5 GB of storage, and with a folder
+at `~/Koda/agents/<name>`. Sending messages, spending money, deleting files and publishing are off. Only you can talk to it.
 
-- **Model.** Search every model of your connected providers. Each one shows its context window and
-  its price per million tokens.
-- **Effort.** The slider shows the levels your model accepts, and the line under it says what each one means.
-- **Instructions.** The brief the agent reads before every task. See
-  [Writing instructions](/docs/team/agents#writing-instructions).
+The instructions that Koda writes are short on purpose:
 
-## 4. Abilities
+```md
+# Role
+Reviews pull requests carefully and kindly
 
-- **Tools.** For each connected integration, choose Off, Read or Read and write.
-- **Skills.** Library skills are on by default. Switch off the ones this agent should not use.
-- **Knowledge.** Drop files, add links, or connect a source such as Google Drive, Notion or a GitHub
-  repository.
+# How you work
+- Ask before anything that sends, spends, deletes or publishes.
+- Lead with the outcome, then the details.
+```
 
-Leave this step empty if you are unsure. It only decides which connected services the agent may use, and
-you can add them later. Files, commands and the web are governed by its
-[permissions](/docs/safety/permissions).
+Open **Instructions** to write your own. The row then says **In your words**.
 
-## 5. Review
+## The look
 
-Everything on one screen. Tick **Also save as a template** if you will want another like this one,
-then **Create agent**.
+**Surprise me**, the crossed arrows under the character, rolls another one. **Change look** has **Shape**, **Color** and
+**Accessory**. The look has no effect on the work, but it is how you find the agent in a list, so choose one that
+differs from the others. What the face does is on [Faces and moods](/docs/team/moods).
 
-You land on the new agent's page. Open its chat and give it something small and real. You will learn
-more from one task than from another ten minutes of settings.
+The character reacts while you edit. It nods at a new model and looks pleased with a tool.
+
+## Starting points
+
+While **What it does** is empty, a row of ideas is under it. Your [templates](/docs/team/agents) come first, then **Review
+code**, **Triage bugs**, **Write docs** and **Research**. Choosing one fills the page. You can change all of it before
+you create.
+
+A template is an agent you liked, saved from its `⋯` menu with **Save as template**.
+
+## Tools, skills and documents
+
+- **Tools** lists only the services you have connected. Connect more in [Integrations](/docs/connect/integrations).
+- **Skills** is the library with a switch for each one. Turn off what the agent should not use.
+- **Documents** takes files and links. Folders, repositories and sources such as Google Drive can be added after the
+  agent exists, on its [Knowledge](/docs/team/knowledge) page.
+
+## If you leave in the middle
+
+Koda saves a draft a second after you stop typing and shows **Draft saved**. Come back within 7 days and it is there.
+**Start over** empties the page, after asking.
+
+## Ask an agent to do it
+
+An agent can also build the team for you. Write to Nova: *We need somebody for support tickets and somebody for the
+newsletter. Put them in a channel with you.* A card shows each agent with its name, role and instructions, and nothing
+exists until you answer.
+
+| The card asks               | What the agent wants                                                            |
+| --------------------------- | ------------------------------------------------------------------------------- |
+| **Add to your team?**       | To create between one and five agents                                           |
+| **Create this channel?**    | A [channel](/docs/work/channels) with up to 12 agents. It leads, unless it names another |
+| **Add to this channel?**    | To bring agents into a channel it is in itself                                  |
+
+Koda asks every time, in every permission mode, also in **Full access**. There is no **Always allow** for it. You can
+answer from your phone.
+
+The new agents start with the model and the effort of the agent that made them, and never with more freedom than it
+has. They have no tools, no knowledge and no permission to send, spend, delete or publish. You give them that yourself.
+
+An agent can do this only in a conversation where you asked. It cannot in an automation, a routine, a message from
+outside, or work that another agent gave it. It cannot change or delete an agent at all.

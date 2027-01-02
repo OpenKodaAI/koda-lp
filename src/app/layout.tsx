@@ -1,19 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import { REPO_URL, SITE_URL, kodaSource } from "@/koda/site";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 
-const inter = Inter({
-  variable: "--font-inter",
+const geist = Geist({
+  variable: "--font-geist",
   subsets: ["latin"],
-  axes: ["opsz"],
   display: "swap",
 });
 
-const jetbrains = JetBrains_Mono({
-  variable: "--font-jetbrains",
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
   subsets: ["latin"],
   display: "swap",
   preload: false,
@@ -21,7 +20,7 @@ const jetbrains = JetBrains_Mono({
 
 const TITLE = "Koda: one calm window for a team of AI agents";
 const DESCRIPTION =
-  "Koda is an open source desktop app for macOS and Windows where AI agents are teammates. Chat with them, hand them tasks, schedule automations, review their code and see what they cost.";
+  "Koda is an open source desktop app for macOS, Windows and Linux where AI agents are teammates. Chat with them, hand them tasks, review their code, see what they cost, and reach them from your phone.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -38,6 +37,7 @@ export const metadata: Metadata = {
     "MCP",
     "coding agents",
     "agent automations",
+    "remote access",
   ],
   robots: { index: true, follow: true, googleBot: { "max-image-preview": "large", "max-snippet": -1 } },
   alternates: { canonical: "/" },
@@ -65,7 +65,7 @@ const structuredData = {
   description: DESCRIPTION,
   url: SITE_URL,
   applicationCategory: "DeveloperApplication",
-  operatingSystem: "macOS, Windows",
+  operatingSystem: "macOS, Windows, Linux",
   softwareVersion: kodaSource.version,
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
   license: "https://opensource.org/license/mit",
@@ -78,7 +78,7 @@ const themeScript = `document.documentElement.dataset.js="";try{document.documen
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${jetbrains.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${geist.variable} ${geistMono.variable}`} suppressHydrationWarning>
       <body>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <a href="#main" className="skip">

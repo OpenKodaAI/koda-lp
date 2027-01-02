@@ -1,59 +1,83 @@
 ---
 title: What Koda is
-summary: Koda is a desktop app where one person directs a team of AI agents. You talk to them, hand them work, let them run on a schedule and review what they did, all in one window.
+summary: Koda is a desktop app where AI agents are teammates, not a chat box. You talk to them, give them work, let them run on a schedule and check what they did. It lives on your computer, and there is no account to create.
 live: /home
-source: docs/spec/README.md
+source: README.md
 ---
 
-Koda is open source (MIT) and made for macOS and Windows. It is a program on your computer: there is
-no account to create and no Koda server in the middle.
+Koda is open source (MIT) and runs on macOS, Windows and Linux. It is a program on your computer. There is
+no Koda account, and no Koda server in the middle: agents reach models with your own keys, your own plans or
+a model that runs on your machine. The interface speaks English and Brazilian Portuguese, in a dark and a
+light theme.
 
 ## A team, with names
 
-An agent in Koda is a teammate you set up once and keep. It has a name, a role, a face, a model,
-standing instructions, memory, tools and permissions. You find it in the same place tomorrow, and it
-still knows what you told it.
+An agent in Koda is a teammate you set up once and keep. It has a name, a face, a role, a model, tools and
+memory. You find it in the same place tomorrow, and it still knows what you told it.
 
-The sample workspace comes with seven of them, and they are the ones showing you around these docs:
+The sample workspace has seven of them. They are also the ones who show you around these pages.
 
-| Agent | Role           | What they do                                                             |
-| ----- | -------------- | ------------------------------------------------------------------------ |
-| Nova  | Team lead      | Breaks big asks into tasks, routes them and keeps you posted             |
-| Rune  | Builder        | Writes and ships code: features, fixes, tests and pull requests          |
-| Echo  | Research       | Finds, reads and compares sources, and always cites them                 |
-| Juno  | Reviewer       | Reviews pull requests, watches CI and flags risky changes                |
-| Pixel | Design         | Critiques interfaces, drafts copy and produces visual assets             |
-| Bolt  | CI watch       | Watches pipelines, retries flaky jobs and explains failures              |
-| Sage  | Docs           | Keeps documentation, changelogs and release notes current                |
+| Agent | Role       | What they do                                                 |
+| ----- | ---------- | ------------------------------------------------------------ |
+| Nova  | Team lead  | Breaks a big request into tasks and decides who takes them   |
+| Rune  | Builder    | Writes code: features, fixes, tests and pull requests        |
+| Echo  | Research   | Finds, reads and compares sources                            |
+| Juno  | Reviewer   | Reviews pull requests and points at risky changes            |
+| Pixel | Design     | Works on screens, images and copy                            |
+| Bolt  | CI watch   | Watches pipelines and explains failures                      |
+| Sage  | Docs       | Keeps documentation and release notes current                |
 
-They are examples. You build your own team, with your own names and jobs.
+They are examples. Your own team has the names and jobs you give it. Koda offers
+[six starters](/docs/start/first-run) the first time it opens, and making another agent takes
+[one sentence](/docs/team/create).
 
 ## What you do with them
 
-- **Talk** in direct messages, in channels with several agents, or in coding sessions.
-- **Hand over work** on a task board whose states and rules you define.
-- **Automate** a standing instruction on a schedule, an event or a webhook.
-- **Review** diffs, pull requests and pipelines before anything ships.
-- **Watch the cost** by model, agent and project, next to what is left of your plans.
-
-<Shot name="home" alt="Koda's Home: agents on the left with what each one is doing, tasks and Git on the right">
-Home, the screen Koda opens on. Whoever needs you comes first.
+<Shot name="home" alt="Koda's Home: a greeting, one line to ask Nova anything, the seven agents side by side, tasks on the left and code on the right, with the navigation in a pill at the bottom">
+Home, the screen Koda opens on. Whoever needs you stands first in the row.
 </Shot>
+
+| You want to                                   | You use                                                                                  |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| See the day and ask for something             | [Home and the Inbox](/docs/work/home)                                                    |
+| Talk to one agent, or to several at once      | [Chats](/docs/work/chat) and [channels](/docs/work/channels)                             |
+| Hand over work and follow it                  | [Tasks](/docs/work/tasks), with [statuses and rules](/docs/work/workflow) you define     |
+| Repeat work without asking again              | [Automations](/docs/work/automations) on a schedule, an event or a webhook               |
+| Check code before it ships                    | [Changes, pull requests and pipelines](/docs/work/code), and a [terminal](/docs/work/terminals) |
+| Give agents your apps                         | [Integrations](/docs/connect/integrations) and [MCP servers](/docs/connect/mcp)          |
+| Know what it costs                            | [Reports](/docs/connect/usage) by model, agent and session, and what is left of your plans |
+| Answer from the sofa                          | [Your phone](/docs/remote/phone), paired with a code                                     |
+| Use the power of another machine              | [Hosts](/docs/remote/hosts) over SSH, which can also [work on their own](/docs/remote/host-service) |
+| Let an agent click for you                    | [A browser or your screen](/docs/work/computer-use), an experimental feature             |
+
+The agents can think with Anthropic, OpenAI, Google, xAI, OpenRouter, Mistral, DeepSeek, a local Ollama or
+another model server whose address you give. The command-line agents you already have can work as Koda agents too. The
+list and how to connect each one is in [Models and keys](/docs/connect/providers).
 
 ## The ideas behind it
 
 Most decisions in Koda trace back to one of these.
 
-- **Local first.** Everything lives on your machine. The network is used only to reach services you
-  connected yourself.
-- **"Needs you" is the central state.** Anything blocked on a human is always amber, always visible,
-  one click away, and never approved on your behalf.
-- **Any provider.** No feature assumes one vendor. What a model can do is data, and the interface
-  adapts to it.
-- **Honest numbers.** Tokens, cost and usage come from a recorded source. When Koda does not know,
-  it says *unknown*.
-- **Deny by default.** Tools, folders, integrations and network access start with the least that
-  works, and you widen them.
-- **Calm.** One neutral palette, colour only for state, and motion that gets out of the way.
+- **Local first.** Conversations, agents, memory and settings live in a database on your computer. The
+  network is for the services you connect, and a short list of other things that
+  [your data](/docs/safety/data) names.
+- **"Needs you" is the center.** Work that waits for a person is amber, counted in the strip at the bottom,
+  and one click away. Koda never answers for you.
+- **Any provider.** What a model can do is data, and the interface adapts to it. Changing the model of an
+  agent does not change the agent.
+- **Honest numbers.** Tokens, cost and limits come from what the provider reported. Where Koda does not
+  know, it says so instead of showing zero.
+- **Deny by default.** Tools, folders, apps and network access start with the least, and you widen them. An
+  agent [asks before it acts](/docs/safety/permissions).
+- **Calm.** One neutral palette, color only for state, and motion that gets out of the way. The mascots are
+  the exception, and they have earned it.
 
-Next, [run it yourself](/docs/start/run), or [take the tour](/docs/start/tour) in your browser.
+## What it is not
+
+Koda is not a hosted service. Agents on your computer work while it is awake and Koda runs. Work that has to
+go on with the lid closed belongs on a host.
+
+It is not a shared workspace for several people either. One person directs a team of agents, and the only
+other screens that get in are devices you paired yourself.
+
+You can [walk through the sample workspace](/docs/start/tour) in your browser before you install anything.

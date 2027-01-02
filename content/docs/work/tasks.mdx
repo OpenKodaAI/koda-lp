@@ -1,72 +1,126 @@
 ---
-title: Tasks and workflow
-summary: A task is a unit of work with an owner, a state and a history. You define the states, and rules move tasks between them when agents and Git do something.
+title: Tasks
+summary: A task is a piece of work with one owner and a history. Give it to an agent and the agent starts. If you want it to wait, leave it in Backlog or leave it unassigned.
 live: /tasks
 source: docs/spec/06-tasks.md
 ---
 
 ## The board
 
-One column per state, in your order. **Needs you** appears only when something is in it. Drag cards
-between columns, or focus one and press <Keys of="alt" /> with an arrow.
+<Shot name="tasks" alt="The task board: a slim Backlog column, then Needs you, Planned, In progress and In review with cards" />
 
-<Shot name="tasks" alt="The task board with columns from Backlog to Done" />
+There is one column per status, in the order of your [workflow](/docs/work/workflow).
 
-A card shows its key, priority, labels, the agent on it, subtask progress, the pull request's state and
-the due date. If a task is waiting for you, the card says why.
+- **Needs you** appears only when something is in it. The card shows the question.
+- **Backlog** and your own empty statuses start as a slim strip. Click it to expand it. You can also collapse any
+  other column from its header.
+- The `+` in a column's header makes a new task in that status.
 
-The **List** view shows the same tasks grouped by state, assignee or priority.
+A card shows the key (`KODA-41`), the priority, the title, up to two labels, the agent, the subtasks that
+are done, the state of the pull request and the due date. A due date turns red when its day is over.
+It is a date to read: Koda sends no reminder for it. For that, use an [automation](/docs/work/automations).
+
+Drag a card to another column, or up and down in its own. On the keyboard, focus a card and press
+<Keys of="alt ←" /> or <Keys of="alt →" /> to change its column, and <Keys of="alt up" /> or <Keys of="alt down" /> to
+reorder it. The `⋯` menu of a card has **Move to**, **Priority**, **Copy link** and **Cancel task**.
+
+**List** shows the same tasks as rows. Its groups can be by status, assignee or priority. A phone has only
+the list.
+
+## Find a task
+
+Type in **Search tasks** to match titles, keys and labels. Everything else is in one menu, **Filter**:
+
+| In the menu    | What it does                                                                                         |
+| -------------- | ---------------------------------------------------------------------------------------------------- |
+| **Status**     | Shows the statuses you tick, also closed ones                                                        |
+| **Assignee**   | One agent, several, or nobody                                                                        |
+| **Priority**   | **Urgent**, **High**, **Medium**, **Low**, **No priority**                                           |
+| **Label**      | Any of the labels you tick                                                                           |
+| **Source**     | **Koda**, **GitHub**, **GitLab**, **Linear**, **Jira**                                               |
+| **Group by**   | The groups of the list. Only in the list                                                             |
+| **Show closed** | Adds done and cancelled tasks of the last 90 days. Older ones appear when you search or tick a closed status |
+| **Workflow**   | Opens the page where statuses, labels and rules are edited                                           |
+
+Filters you turn on stay visible as chips under the header. The right panel counts the tasks per status
+and shows who carries how many.
+
+## Make a task
+
+1. Select **New task**.
+2. Write what needs to happen. Add context and links under it. `@` mentions an agent.
+3. Check the line under the text: who does it, the priority, the status and the labels. With a team lead,
+   it starts as **Let Nova decide**, and the lead picks the best agent.
+4. Select **Create** or **Create and start**.
+
+If some of your projects are on another computer, the line also has the project, and the task runs where that
+project is.
+
+**Import**, in the same window, turns an issue of GitHub, GitLab, Linear or Jira into a task. See
+[task sources](/docs/work/workflow#issues-from-linear-and-jira).
+
+Agents can make tasks too, and split a big one into parts. A task that one agent gives to another waits for
+your **Start**.
+
+## Hand it to an agent
+
+Choosing an agent is the start signal. When you assign somebody to a task that is Planned, In progress, In
+review or in Needs you, the agent begins at once. The same is true for a new task that already has an
+agent. In detail:
+
+| You do this                                        | What happens                                                          |
+| -------------------------------------------------- | --------------------------------------------------------------------- |
+| Assign an agent in Backlog                         | It has the task and waits                                             |
+| Move that task to Planned or In progress           | It starts                                                             |
+| Press **Start**                                    | It starts, in any open status                                         |
+| Choose **Let Nova decide**                         | The lead reads the task and assigns it. If it cannot choose, the task says so |
+| Assign another agent                               | The first one stops, and the new one gets a summary of its work       |
+| Press **Stop**, or cancel the task                 | The agent stops                                                       |
+
+The work happens in a conversation of its own, named after the task. Several tasks can run at once, up to the
+[limits](/docs/reference/limits) of the agent and of Koda. The others wait for their turn, and the task says so.
 
 ## Inside a task
 
-- **Properties**: state, assignee, priority, labels and due date. Assign to an agent, or let your lead
-  decide.
-- **Waiting on you**: the reason, with a button to deal with it.
-- **Development**: branch, pull request, checks and the agent's run, plus what the workflow will do
-  next, such as *When the pull request is merged → Staging*.
-- **Activity**: every move and who or what made it. Write a comment to tell the agent what to change.
+Click a card and it opens over the board.
 
-**Create and start** in the new task dialog puts the agent to work immediately.
+<Shot name="task" alt="A task open over the board: status, assignee, priority, labels, due date, a Stop button, description, subtasks and a comment field" />
 
-## Your workflow
+- **Properties**: status, assignee, priority, labels and due date. Click a value to change it. Typing a label
+  that does not exist offers **Create label**.
+- **Description** is Markdown. Use the pencil to edit, <Keys of="mod enter" /> to save and <Keys of="esc" /> to cancel. If
+  somebody changed the text while you typed, Koda keeps yours and asks you to save again.
+- **Subtasks** are a checklist. Agents tick them as they go. A task holds up to 100.
+- **Development** has the branch, the pull request with its checks, and what the agent is doing. **Create branch** makes
+  a branch for the task. One line says what will happen next, such as *When the pull request is merged →
+  Done*.
+- **Suggested links** appear when a branch or pull request by someone else names the task's key. **Accept** or **Dismiss** them.
+- **Links** lead to the conversation, an issue or any web address.
+- **Activity** is the history. A move that a rule made says which event caused it, and you can undo the newest one
+  for ten minutes.
 
-Open **Workflow** from the board's header. It has three tabs.
+An imported task has one more part, about [what is sent back](/docs/work/workflow#changes-that-wait-for-you).
 
-### Statuses
+## Comments are instructions
 
-Every state belongs to a kind, and the glyph fills up as work advances:
+A comment on an open task goes to its agent. If the agent is not working, the comment starts it. <Keys of="enter" /> sends,
+and <Keys of="shift enter" /> makes a new line.
 
-| Kind                                              | Meaning                                   |
-| ------------------------------------------------- | ----------------------------------------- |
-| <State kind="backlog">Backlog</State>             | Not planned yet                           |
-| <State kind="planned">Planned</State>             | Will be done                              |
-| <State kind="in-progress" hue={85}>In progress</State> | Someone is on it                     |
-| <State kind="in-review" hue={245}>In review</State> | Waiting for a check                     |
-| <State kind="done" hue={155}>Done</State>         | Finished                                  |
-| <State kind="cancelled">Cancelled</State>         | Will not be done                          |
+Mention another agent with `@` and it gets the comment too, in its own conversation. Names that appear in an imported
+issue, or in what an agent wrote, call nobody.
 
-Add as many states as you need to a kind. The sample team added *Staging*, a review state for work
-that is merged and not yet checked. <State kind="needs-you" hue={75}>Needs you</State> is special: agents
-put tasks there when they are blocked on you, and it cannot be removed.
+On a closed task a comment is only a note. To put the agent back to work with it, select **Reopen and start**.
 
-### Labels
+## When a task needs you
 
-Names with a colour, optionally grouped (`area / checkout`). Renaming a label renames it on every task.
+An agent that asks a question, waits for an approval or fails moves its task to **Needs you**. The task shows a card
+with the reason and two ways out: **Reply in** its conversation, or **Unblock and continue**. When you answer, the
+task goes back to where it was.
 
-### Automations
+One reason is written by Koda itself: agents started each other too many times in a row. Start that task
+yourself to go on. The limit is in [Settings](/docs/reference/settings#safety).
 
-One row per event: *when this happens, move the task to…*
-
-| The agent                  | Git                                                             |
-| -------------------------- | --------------------------------------------------------------- |
-| starts working             | branch created, draft opened, pull request opened               |
-| needs your answer          | review requested, changes requested, approved                   |
-| finishes the work          | checks fail                                                     |
-| fails                      | merged, closed without merging                                  |
-
-Choose a state for each, or **Do nothing**. Every automatic move says which event caused it and can be
-undone.
-
-<Shot name="workflow-automations" alt="Workflow automations: a chain of states with their triggers, then one select per event">
-The chain at the top shows which events lead to each state.
-</Shot>
+<Note title="There is no delete">
+Tasks are not deleted, because conversations and history point at them. **Cancel task** moves one to
+Cancelled, and the board hides it until you turn on **Show closed**.
+</Note>

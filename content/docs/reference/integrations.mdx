@@ -1,0 +1,116 @@
+---
+title: The integration catalogue
+summary: Koda's catalogue has 40 entries, from GitHub to WhatsApp. This page says what agents can do with each one, how you connect it, and whether you have to register an app of your own first.
+live: /integrations
+source: resources/catalogue/integrations.json
+---
+
+How connecting works, and how you decide which agent may do what, is in [Integrations](/docs/connect/integrations).
+
+## How to read the tables
+
+- **Read** is on once you connect, except where a note says otherwise. **Change** is off until you turn it on under **Permissions**.
+- **Connect with** uses the names you see under **Connection method**, the suggested one first.
+- **Your own app** says whether you have to register an app or a bot at the service. "Choice" means that one of the methods works without it.
+
+Some services also list a browser sign-in that is greyed out, because Koda has no app registered there yet. Those are left out here.
+
+## Code
+
+| Service | Read | Change | Connect with | Your own app |
+| --- | --- | --- | --- | --- |
+| GitHub | Repositories, files, pull requests, diffs, issues, workflows | Open, update, review and merge pull requests, comment on issues, add labels, re-run workflows | **Local CLI** (`gh`), **Device code**, **API token** | For **Device code** |
+| GitLab | Repositories, files, merge requests, diffs, issues, pipelines | Push branches, open, update and review merge requests, comment on issues, re-run pipelines | **Local CLI** (`glab`), **Device code**, **API token** | For **Device code** |
+| Bitbucket | Repositories, pull requests, diffs, pipelines | Open, update, review and comment on pull requests, re-run pipelines | **MCP sign-in**, **Your OAuth app**, **API token** | Choice |
+| Sentry | Search issues and events, details of both | Update an issue, such as resolving it | **MCP sign-in**, **API token** | No |
+| Vercel | Projects, deployments, build and runtime logs, names of variables | Redeploy, promote, set a variable | **MCP sign-in**, **API token** | No |
+| Cloudflare | Workers, DNS analytics, logs of Workers | Deploy a Worker | **MCP sign-in**, **API token** | No |
+| Datadog | Logs, metrics, monitors | Create and update monitors | **MCP sign-in**, **API token**, or a token with an application key | No |
+| PagerDuty | Incidents, who is on call | Acknowledge an incident | **API token** | No |
+| Docker | Containers, images, logs | Restart a container | **Local connection** through the MCP Toolkit of Docker Desktop | No |
+
+## Communication
+
+| Service | Read | Change | Connect with | Your own app |
+| --- | --- | --- | --- | --- |
+| Slack | Channels, search in public channels. Direct messages are off until you allow them | Post messages, add reactions | **Your OAuth app**, **API token** | Yes. **Copy Slack manifest** describes it |
+| Gmail | Search, messages, labels | Write drafts, send, reply, label, archive | **Your OAuth app** | Yes, in Google Cloud |
+| Discord | Servers, channels and messages the bot can see | Send, reply, add reactions | **API token** of a bot | A bot |
+| Telegram | Nothing. A bot cannot look up old messages | Send, reply, answer in groups | **API token** of a bot | A bot |
+| WhatsApp | Conversations, templates | Send a text or a template | **API token**, with **Phone number ID** and **App secret** | Yes, at Meta |
+| Zoom | Meetings, recordings. Transcripts and meeting details are off until you allow them | Create and update meetings | **Your OAuth app**, **Client credentials** | Yes |
+| Intercom | Conversations, contacts, articles | Reply, add a note | **MCP sign-in** (US only), **Your OAuth app**, **API token** | Choice |
+
+Telegram, Discord and WhatsApp are also places to talk to an agent. See [Slack, Telegram and friends](/docs/connect/messengers).
+
+## Productivity
+
+| Service | Read | Change | Connect with | Your own app |
+| --- | --- | --- | --- | --- |
+| Google Calendar | Calendars, events, free and busy times | Create, update and delete events | **Your OAuth app** | Yes, in Google Cloud |
+| Google Drive | Search, files, folders | Upload, update and share files | **Your OAuth app** | Yes, in Google Cloud |
+| Microsoft | Search, files and folders of OneDrive and SharePoint | Upload, create a sharing link, delete | **Your OAuth app** | Yes, in Entra |
+| Dropbox | Search, files, folders | Upload, create a shared link, delete | **Your OAuth app** | Yes |
+| Notion | Search, pages, comments | Create and update pages, comment | **MCP sign-in** | No |
+| Confluence | Search, pages, spaces, comments | Create and update pages, comment | **MCP sign-in** | No |
+| Zapier | Your Zaps | Start a Zap | **MCP sign-in**, **Private URL** | No |
+
+## Projects
+
+| Service | Read | Change | Connect with | Your own app |
+| --- | --- | --- | --- | --- |
+| Linear | Issues, projects, cycles, comments, teams | Create and update issues, comment, change teams and templates | **MCP sign-in**, **API token** | No |
+| Jira | Issues, projects, comments | Create and edit issues, change their status, comment | **MCP sign-in** | No |
+| Asana | Tasks, projects | Create and update tasks | **Your OAuth app** | Yes |
+| Trello | Boards, lists, cards, comments | Create, move, update, comment on and archive cards | **Authorize token**, with your own API key | An API key |
+| ClickUp | Search, tasks, documents | Create and update tasks | **MCP sign-in** | No |
+
+Issues of Linear and Jira can also become [tasks](/docs/work/workflow) in Koda, and stay in step with them.
+
+## Data
+
+| Service | Read | Change | Connect with | Your own app |
+| --- | --- | --- | --- | --- |
+| Postgres | Schemas, tables, read queries, query plans | Run statements that write | **Connection string** | No |
+| Supabase | Tables, logs, migrations | Run SQL, apply a migration | **API token** | No |
+| MongoDB | Databases, collections, find, count, schema | Insert, update and delete documents | **Connection string** | No |
+| Redis | Keys, hashes, lists | Set and delete keys | **Connection string** | No |
+| Airtable | Bases, records | Create and update records | **MCP sign-in**, **API token** | No |
+| Hugging Face | Models, data sets, repositories | Run inference | **API token** | No |
+| Stripe | Customers, invoices, prices, coupons | Create and expire coupons | **MCP sign-in**, **API token** | No |
+| Shopify | Products. Inventory, orders and customers are off until you allow them | Update products and inventory, fulfil and refund orders | **Client credentials**, **API token** | Yes |
+| HubSpot | Search and read contacts, deals and other records | Create and update records | **Your OAuth app** | Yes |
+| Webhooks | Not an account. It opens a new [automation](/docs/work/automations) with an address of its own | | | No |
+
+## Design & media
+
+| Service | Read | Change | Connect with | Your own app |
+| --- | --- | --- | --- | --- |
+| Figma | Design context, structure, screenshots, variables | Comment | **Local connection** to the Figma desktop app | No |
+| YouTube | Search, videos, channels, playlists. Captions of your own videos are off until you allow them | Update the details of a video | **Your OAuth app**, **API token** for public data only | Choice |
+
+## Which ones can start an automation
+
+| Service | Events |
+| --- | --- |
+| GitHub | New issue, issue closed, pull request opened, review requested, pull request merged, CI run fails, release published |
+| GitLab | New issue, merge request opened, merge request merged, pipeline fails |
+| Bitbucket | Pull request opened, pull request merged |
+| Linear | New issue, status changed, issue assigned, new comment |
+| Slack | You are mentioned, new message in a channel |
+| Sentry | New error, error regressed, error resolved |
+| Gmail | New email |
+| Stripe | Payment failed, subscription cancelled |
+
+Linear, Sentry and Stripe need an **API key for events** first. Filters and variables are in [Events, webhooks and variables](/docs/reference/events).
+
+## Notes on single services
+
+- **Regions.** Datadog, Intercom and PagerDuty ask for the **Region** of your account.
+- **Your own server.** GitHub, GitLab and Datadog have a field **Server or site URL**.
+- **Figma.** Turn on the MCP server of the desktop app and keep the design open there.
+- **Docker.** Koda uses the servers you chose in the MCP Toolkit. Their keys stay in Docker Desktop.
+- **Google.** While your app at Google is in testing, its sign-in can end after seven days.
+- **Jira.** To write changes of tasks back, Koda needs an **API key for events**: a token with the **Jira site** and the **Account email**.
+- **Postgres.** Connections check the server's certificate (`verify-full`). Two weaker modes exist, and you accept the risk for that host and port. The account shows whether its role can write.
+- **Zapier.** The **Private URL** holds its own key. Treat it like a password.

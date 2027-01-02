@@ -178,7 +178,7 @@ export function ReviewDesk({
 
   return (
     <Show who="juno" doing="reading the changes" script={script}>
-    <div ref={root} className="desk">
+    <div ref={root} className="desk mini">
       <p className="desk-branch">
         <GitBranch className="size-3.5" aria-hidden />
         <code>{branch}</code>

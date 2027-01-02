@@ -1,0 +1,135 @@
+---
+title: Work that goes on without you
+summary: Put Koda on a computer that stays on. Its work goes on when your laptop is closed, inside limits of money and time that you choose, and your phone can answer its questions.
+live: /settings/hosts
+source: docs/adr/0199-the-core-of-a-host.md
+---
+
+First [add the host](/docs/remote/hosts). Koda can then work there in three ways, and each needs a little more of your trust:
+
+|                                    | Over SSH only                        | Koda on the host                                   | And **Run on its own**                                 |
+| ---------------------------------- | ------------------------------------ | -------------------------------------------------- | ------------------------------------------------------ |
+| Your computer is closed            | The run waits                        | The run goes on, for up to 24 hours                | Automations also start                                 |
+| Where the agent thinks             | Here                                 | There                                              | There                                                  |
+| Keys on the host                   | None                                 | In memory, while a run needs them                  | Encrypted on its disk                                  |
+| Installed there                    | Small helpers                        | Koda's service, in your home folder                | The same                                               |
+
+## Put Koda on a host
+
+1. Open the host's menu, **Edit and test**, and set **How Koda works there** to **Koda on the host**.
+2. Open the details of the host and select **Install Koda**, or send the first message there and it happens by itself.
+
+It goes into `~/.koda` in your home folder. It needs no administrator, and nothing outside that folder changes. It brings its own
+Node. Koda checks the files against checksums that your own app carries, and installs nothing if they differ. The
+service opens no port: your computer reaches it through SSH.
+
+| The host    | What it needs                                                                      |
+| ----------- | ---------------------------------------------------------------------------------- |
+| **Linux**   | x64 or arm64, glibc 2.31 or newer, or musl                                         |
+| **macOS**   | 13 or newer                                                                        |
+| **Windows** | 10 (1809) or Server 2019 and newer. Some hosts end everything when the connection closes, and there it cannot stay |
+| Another system | The newest Node 24 and the `script` program, installed by you. Koda asks you first, because it cannot vouch for that Node |
+
+If a step fails, the row says which one and why, for example that the home folder does not allow programs to run.
+
+## What goes on when you close the laptop
+
+A run that was working goes on: it calls the model, uses its tools and writes its log. When your computer is back, the
+conversation catches up. Meanwhile:
+
+- **Money**: the run took the limits of your [budgets](/docs/connect/usage) with it. At a limit it stops and waits for you.
+- **Time**: after the hours in **Pause runs on a host after**, 24 by default, runs pause. You resume them yourself.
+- **Questions**: an approval waits on the host for you, until it expires. **Always allow** counts there only for that run.
+- **Messages** you send while the host is away wait here and go out when it connects.
+- **Changes** to tasks and to memory reach your computer at the next connection.
+- **Keys** that a run got are only in the memory of the host, and go away ten minutes after the run ends.
+
+With no work and no connection, the service stops itself after the hours in **Stop Koda on a host after**.
+
+New work does not start there by itself. For that, turn on the next part.
+
+## Run on its own
+
+With this, [automations](/docs/work/automations) that you pick run on the host while your computer is off. It is off at first,
+and you turn it on for one host at a time.
+
+1. In the details of the host, under **Run on its own**, select **Let it run on its own**.
+2. Read **What this means**. The short version: the keys of those automations are stored there, and whoever controls
+   your account on that host, or is an administrator there, can use them.
+3. Set the limits below.
+4. Tick **I understand and want to turn it on**, then select **Turn on**.
+
+| Setting                          | What it does                                                                                     | Default |
+| -------------------------------- | ------------------------------------------------------------------------------------------------ | ------- |
+| **Automations stop after**       | Days without your computer after which they stop, or **Until I change it**                       | 30 days |
+| **Credentials are deleted after** | Days without your computer after which the host deletes the keys, or **Never**                   | 30 days |
+| **Share of your budgets**        | How much of each budget the host may spend without asking. All hosts together have 100%          | 20%     |
+| **Address for webhooks**         | Only if services call this host directly. It starts with https                                    | Empty   |
+| **Let my devices answer this host** | Your phone can approve what the host waits for. It needs a [relay](/docs/remote/relay)        | Off     |
+| **Start with the host**          | Koda starts again when the host restarts                                                          | Off     |
+
+Then put an automation there:
+
+1. Open the automation, **Advanced**, and choose the host under **Run on**. Save it.
+2. Turn on **Run on this host even when this computer is off** (the switch has the name of the host).
+3. Koda shows what goes there: notes of the agent, knowledge, accounts, and what stays here because the host cannot use it. Tick the
+   knowledge you want to copy.
+4. Select **Run there**.
+
+Some things cannot go: an automation that reacts to events inside Koda, and a model that only this computer reaches. MCP
+servers and accounts that stay here wait until your computer is back. For an account, **Allow on hosts** is in the details of the
+[integration](/docs/connect/integrations).
+
+The host sends its runs when it connects again. You find them in the history of the automation, and the status bar shows
+how many automations run there and when it last heard from them.
+
+To take one back, select **Take over now**. If the host is away, both computers may run it until the host
+hears of it, so the same work can happen twice.
+
+<Note title="The kill switch needs a connection">
+Koda can stop a host only while it reaches it. With no connection, the limits above are what stops it. A phone that is paired with the
+host can also stop it, without your computer.
+</Note>
+
+## Start with the host
+
+Koda shows the file and the commands before it writes them.
+
+| System      | What Koda adds                                                         | When it starts                                                                              |
+| ----------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| **Linux**   | A systemd service of your user                                         | With the computer, if your account may keep services without a login. If not, when you sign in |
+| **macOS**   | A LaunchAgent of your user                                             | When you sign in there                                                                      |
+| **Windows** | A scheduled task                                                       | When you sign in there                                                                      |
+
+Where it starts only after you sign in, Koda shows a command with which an administrator can change that. You run it, not Koda.
+
+## Answer a host from your phone
+
+This is a second pairing, apart from [the one with your computer](/docs/remote/phone).
+
+1. Turn on **Let my devices answer this host**.
+2. The host has a room of its own at the relay. Koda shows the command with it. Start the relay again with both rooms.
+3. Select **Pair a device with** the name of the host, scan the code and compare the digits.
+
+Such a phone sees the runs of this host and what they ask. With **Approve** it can answer, and stop everything on the
+host. It cannot start work, chat or change anything, and it gets no notifications. Its access ends at the latest after the
+days in **Automations stop after**, and Koda extends it while the host is connected.
+
+## Updates
+
+Your computer and the host run the same version. When you update Koda here, the host follows when no work is left there.
+
+- **Update when idle** does it at the next quiet moment.
+- **Stop runs and update now** does not wait.
+- **The host is newer than this computer**: its work goes on, and it refuses new messages until you update here.
+
+## Turn it off or remove it
+
+**Turn off** stops the automations there and deletes their keys. If the host is away, they go on until it connects or their
+time ends, and Koda takes back at the services what it can.
+
+**Delete Koda data there** and **Remove host** remove the service and its folder. If you lost the host, select **Give up**
+in **Still to clean up**: Koda lists the keys that it still has, so that you change them at each service.
+
+If you restore a [backup](/docs/care/backup) on a second computer, both copies would claim the same host. Koda offers **Use a new
+namespace** then, and each copy gets its own folder there.

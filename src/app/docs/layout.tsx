@@ -30,7 +30,7 @@ export default function DocsLayout({ children }: { children: ReactNode }) {
         <Search shape="field" keys="wide" />
         <DocsNav />
       </aside>
-      <div className="window-frame" />
+      <div className="window-frame ambient" />
       <main id="main" tabIndex={-1} className="docs-main outline-none">{children}</main>
       <DocsBar />
     </div>

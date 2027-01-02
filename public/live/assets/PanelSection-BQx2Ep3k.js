@@ -1,0 +1,1 @@
+import{Ml as e,Nl as t}from"./index-ti8oO9X8.js";var n=e();function r({title:e,action:r,children:i,className:a}){return(0,n.jsxs)(`section`,{className:t(`flex flex-col gap-1.5`,a),children:[(0,n.jsxs)(`div`,{className:`flex h-6 items-center justify-between px-1`,children:[(0,n.jsx)(`h2`,{className:`text-2xs font-medium text-fg-muted`,children:e}),r]}),i]})}export{r as t};

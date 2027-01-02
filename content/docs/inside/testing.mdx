@@ -1,44 +1,141 @@
 ---
-title: Testing
-summary: Tests are fast, never touch a vendor and never call a real model. They cover the logic, the contract between the two sides, every screen and accessibility.
+title: Testing and performance
+summary: One command checks a change, and it never calls a real provider. Around it are suites that start real Cores, real browsers, real SSH servers and the packaged app, and a run that measures speed against written budgets.
 source: docs/spec/logic/L28-testing-quality.md
 ---
 
-## The one command
+Before you say that something is done:
 
 ```bash
 pnpm check
 ```
 
-Types, lint and unit tests. It must pass before anyone, human or not, calls work done.
+It checks types, lints, makes sure that no acceptance criterion lost its test, and runs the unit tests.
+If you changed a screen, add `pnpm e2e`. To run one file while you work:
 
-## The levels
+```bash
+pnpm exec vitest run --project node src/core/usage/cost.test.ts
+```
 
-| Level           | Command                   | What it proves                                                              |
-| --------------- | ------------------------- | --------------------------------------------------------------------------- |
-| Unit            | `pnpm test`               | Logic in the Core, components in the interface                              |
-| Contract        | `pnpm test:contract`      | The mock Core behaves as the contract says                                  |
-| Contract, real  | `pnpm test:contract:real` | A real Core, started without a window, behaves the same as the mock         |
-| Browser         | `pnpm e2e`                | Every route renders, main flows work, axe finds no accessibility problems, in both themes and in Portuguese |
-| Electron        | `pnpm e2e:electron`       | The packaged pieces talk: ports, reload in mid-run, Core restart            |
-| Screenshots     | `pnpm screenshots`        | Nothing. It takes a picture of every screen for you to look at              |
-| Real vendors    | `pnpm test:smoke`         | Real keys work. Run by hand, never on a push or a pull request              |
+Use `--project web` for a file of the interface.
 
-On Linux, run the Electron tests under a virtual display:
+## Every suite
+
+| Command                        | Starts                                                        | Proves                                                                          |
+| ------------------------------ | ------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `pnpm test`                    | Vitest: Core, contracts, main, driver, interface, relay        | Each module does what it says, with a real SQLite in a temporary folder          |
+| `pnpm test:contract`           | The suites in `test/contract` on the mock Core                | The sample data of the browser preview obeys the contract                       |
+| `pnpm test:contract:real`      | A test build, then the same suites on the mock and on a real headless Core | Both behave the same. Also that the mock is not in the app's bundle |
+| `pnpm e2e`                     | The web build in Chromium                                     | Screens work, on sample data                                                    |
+| `pnpm e2e:core-flows`          | The same screens on a real Core                               | The main flows, from a click to what the page shows after the Core changed it   |
+| `pnpm e2e:electron`            | The built app with a window                                   | Port, reload, a Core that dies, terminals, tray, MCP apps, the vault            |
+| `pnpm e2e:pwa`                 | The phone's app, a real Core and the packed relay             | Pairing, the encrypted channel, the layout of a phone                           |
+| `pnpm test:relay`              | The relay, alone and in front of a Core                       | It passes on what it cannot read                                                |
+| `pnpm test:helpers`            | The C helpers, compiled here                                  | The small programs that Koda puts on a host. Needs a compiler                   |
+| `pnpm test:ssh`                | Real OpenSSH servers in containers                            | Hosts: connecting, installing, running, losing the line. Needs Docker           |
+| `pnpm test:ssh:windows`        | The OpenSSH server of a Windows machine                       | The same for Windows. Runs in CI only                                           |
+| `pnpm package:smoke`           | The installer that `pnpm package` made                        | It is complete, and it starts                                                   |
+| `pnpm test:smoke`              | Real providers, with your keys                                | The adapters still match the world. You start it, never CI on its own account   |
+| `pnpm perf`                    | The measurements below                                        | Koda did not get slower                                                         |
+
+Playwright needs its Chromium once:
+
+```bash
+pnpm exec playwright install chromium
+```
+
+On Linux the Electron tests need a display. Without one:
 
 ```bash
 xvfb-run -a pnpm e2e:electron
 ```
 
-## The rules that keep them fast and honest
+## How the tests stay honest
 
-- **No network.** An egress guard fails any Core or contract test that opens a connection outside the
-  machine.
-- **No real models.** `test/fake-model` is deterministic, and `test/fake-provider-http` pretends to be a
-  vendor, including the errors.
-- **No real clock.** Tests move time by hand, so "after 24 hours" takes a millisecond.
-- **A real database.** Core tests use a temporary SQLite file, not a fake one.
-- **A bug starts with a failing test.** Then the fix.
+- **No way out.** A guard refuses every connection that does not stay on your machine. A test that forgets its fake fails at once, and costs nobody money.
+- **Fakes you can script.** `test/fake-model` answers as a model would, `test/fake-provider-http` as a provider's server, `test/fake-ssh` as a
+  host. A test writes the script: what comes back, how late, and where it goes wrong.
+- **Time by hand.** `FakeClock` moves when the test says so. A test of a weekly job takes milliseconds.
+- **Crashes on purpose.** A test build can be told to die at a named point, for example right after a tool started. The next start has to make sense of it.
+- **Planted secrets.** Scenarios use marked secrets and then search the database, the files and the recorded requests for them.
+- **The real thing where it matters.** SQLite, Git, bash and the [sandbox](/docs/inside/guardrails#tests-that-hold-it) are not faked. In CI on macOS and Linux a missing sandbox fails the run
+  instead of skipping the tests.
+- **Generated input.** Parsers get thousands of random inputs, and a failure prints the seed that repeats it.
 
-Test what can break: state machines, formatting, edge cases, recovery. Tests that only repeat the markup
-are not wanted.
+A bug fix starts with a test that fails. Test what a person or a caller would notice, not how the code gets there.
+
+## Every criterion has a test
+
+Each document in `docs/spec/logic` ends with numbered acceptance criteria. A test names the one it proves in its title:
+
+```ts
+it('L04 AC 9: sends the effort to the fake provider', async () => {
+```
+
+This lists which criteria have a test, and which have none:
+
+```bash
+pnpm spec:coverage --report
+```
+
+`pnpm check` runs it as a ratchet: a criterion that had a test may not lose it. An exception needs a line with its reason in
+`docs/testing/ac-deferrals.json`, and that list is empty today. A name in a title proves that somebody made the link, not that the test is good. That part is the review. More on the documents is in
+[Specs and decisions](/docs/contribute/specs).
+
+## Accessibility
+
+`e2e/a11y.spec.ts` opens every route three times: dark, light, and dark in Portuguese. axe-core looks at each, with no rule turned off, and
+a serious or critical finding fails the run. `e2e/phone.spec.ts` measures what a finger needs, such as
+buttons in the bar and the navigation that take a tap 44 px high.
+
+To look at every page yourself, this writes a picture of each to `e2e/__screenshots__`:
+
+```bash
+pnpm screenshots
+```
+
+## Performance
+
+Speed has budgets, written in [L27](https://github.com/OpenKodaAI/koda/blob/main/docs/spec/logic/L27-performance.md) and repeated in `perf/budgets.ts`. A limit never
+changes to make a run pass. Some of them:
+
+| What                                                      | Budget                      |
+| --------------------------------------------------------- | --------------------------- |
+| Cold start to a window that answers                       | 1.5 s median, 2.5 s p95     |
+| The Core ready after its process started                  | 400 ms p95                  |
+| A small query, there and back                             | 2 ms median, 5 ms p95       |
+| A token from the provider to the screen                   | 50 ms p95                   |
+| Opening a conversation of 10,000 messages                 | 300 ms p95                  |
+| Results while you type in quick search                    | 100 ms p95                  |
+| A report over 90 days and a million rows                  | 500 ms p95, and nothing on the Core's thread |
+| A page you have seen before                               | 100 ms p95                  |
+| Memory of all processes after the start                   | 450 MB                      |
+| A hidden window                                           | No timer and no frame in a minute |
+| The first JavaScript to load                              | 600 KB, compressed          |
+
+```bash
+pnpm perf
+```
+
+It builds Koda and measures the Core and the app. `--job` picks one of `core`, `electron`, `pwa`, `ssh`, `soak` and `release`, and
+`--no-build` takes what is in `out/`. Results go to `test-results/perf`.
+
+- **Counters can fail a run.** How many statements, rows, nodes or bytes: the same on every machine.
+- **Times cannot.** They depend on the machine, so they are reported. CI remembers them, and when the last ten runs are 30% slower than the ten before, it
+  opens an issue.
+- **The data is large on purpose.** The big workspace has 2,000 conversations, 200,000 messages and a million rows of usage.
+- **Once a week** a job plays a whole day of work with the clock turned fast, and looks at what the memory kept.
+
+If you fix something slow, prove the cause with a counter. A better time alone says that it was faster, not why.
+
+## What CI runs
+
+Every pull request runs `pnpm check` on Linux, macOS and Windows, then the browser, Electron and contract suites, the C helpers, hosts on several Linux systems and on Windows. A push to
+`main` also builds and starts the package of each system. Separate weekly jobs measure memory and ask whether the connected apps still publish what Koda's catalogue says.
+
+## What a person has to check
+
+Some things need a real machine, a real account or a real hand: sign-in at a vendor, the permission dialogs of macOS, a phone in your hand with its own keyboard, a screen
+with two sizes, an update from a signed version. They are in
+[the manual checklist](https://github.com/OpenKodaAI/koda/blob/main/docs/testing/manual-checklist.md), which is done for each release, with a place to
+write down what was seen.

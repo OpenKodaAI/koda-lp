@@ -1,63 +1,147 @@
 ---
 title: The interface
-summary: The interface is a React app in layers that only import downwards. Every screen gets its data from one door, which is how the same code runs in a browser and on the desktop.
+summary: The interface is one React app for the desktop, the phone and the browser preview. It is built in layers that only import downwards, gets all its data through one door, and every feature plugs itself in with a manifest.
 live: /_ds
-source: docs/architecture.md
+source: docs/spec/logic/L30-renderer-data-layer.md
 ---
 
-## Layers
+It lives in `src/renderer/src`. It has no access to files, processes or the network; what it knows, it asked the Core.
+
+## The layers
 
 ```text
 app  →  features  →  design-system  →  shared  →  domain
+              ↘  services  →  mocks  ↗
 ```
 
-| Folder           | Holds                                                            | May import                              |
-| ---------------- | ---------------------------------------------------------------- | --------------------------------------- |
-| `app/`           | The window, the router, the list of features                      | Everything below                        |
-| `features/`      | One folder per area: chat, agents, tasks, code…                   | Other features' `index.ts`, and below   |
-| `design-system/` | Tokens, components, mascots, charts, motion                       | `shared`, `domain`                      |
-| `services/`      | The data door                                                     | `mocks`, `domain`, contract types       |
-| `shared/`        | Translations, hooks, small stores                                 | `domain`                                |
-| `domain/`        | Types                                                             | Nothing                                 |
+| Folder           | Holds                                                               | May import                            |
+| ---------------- | ------------------------------------------------------------------- | ------------------------------------- |
+| `app/`           | The shell, the router, the list of features                         | Everything below                      |
+| `features/`      | One folder for each area: chat, agents, tasks, code, inbox, hosts and so on | The `index.ts` of other features, and everything below |
+| `design-system/` | Tokens, primitives, mascots, charts, icons, motion                  | `shared`, `domain`                    |
+| `services/`      | Queries, commands, streams, transports, the mock Core               | `mocks`, `domain`, types of the contract |
+| `mocks/`         | Sample data, with types                                             | `domain`                              |
+| `shared/`        | Translations, layout stores, preferences, hooks, formatters         | `domain`                              |
+| `domain/`        | Types                                                               | Nothing                               |
 
-ESLint fails the build when an import goes the wrong way. It sounds strict, and it is what lets many
-people and many agents work at once without breaking each other's screens.
-
-## One door for data
-
-A screen asks `services` for what it needs and never knows where it comes from:
-
-- In the **browser build**, a mock Core answers from typed fixtures. It implements the same contract as
-  the real one.
-- In the **desktop build**, the Core answers. Fixtures are not part of that build.
-
-The same contract tests run against both, so they cannot drift apart quietly.
+An arrow that points the wrong way fails the lint. Neither Zod nor the server side of oRPC may enter: the Core is the one that
+checks, and the interface stays small.
 
 ## A feature plugs itself in
 
-Each feature exports a manifest. Routes, translations and quick-search commands are all derived from it:
+A feature with pages, texts or commands exports a manifest. The app reads its routes, translations and quick search commands from it.
 
 ```ts
 export const tasksFeature: FeatureManifest = {
-  id: 'tasks',
+  id: 'tasks', // also the namespace of its translations
   routes,
-  locales: { en, 'pt-BR': ptBR },
-  commands,
+  locales: { en },
+  commands: [
+    {
+      id: 'tasks.go',
+      titleKey: 'commands.go',
+      group: 'navigation',
+      icon: ListChecks,
+      keywords: ['board', 'kanban', 'todo'],
+      run: ({ navigate }) => navigate('/tasks'),
+    },
+  ],
 };
 ```
 
-Add it to `app/registry.ts` and it exists.
+One line in [`app/registry.ts`](https://github.com/OpenKodaAI/koda/blob/main/src/renderer/src/app/registry.ts) and it exists. Inside, a feature has `components/`, `i18n/`,
+`lib/`, `store/`, `routes.tsx` and `manifest.ts`. Pages load when you open them: routes go through `lazyPage`, dialogs through `lazyPart`.
+
+Addresses are hashes, such as `#/tasks` or `#/agents/<id>`, because a file opened by Electron has no server to send paths to.
 
 ## The shell
 
-The frame never changes: title bar with tabs, sidebar, page, an optional panel on the right, and the
-status bar. A page names its tab with `usePageTab` and fills the right panel with `<RightPanelContent>`.
+The frame stays and pages change inside it: a title bar with tabs, the sidebar, the page, a panel on the right, the status bar. A
+page gives its tab a name with `usePageTab({ title, icon })` and fills the panel with `<RightPanelContent>`. If a page throws, the frame stays and shows
+**This page stopped working** in its place.
 
-## State
+## One door for data
 
-| Kind                                | Where                                       |
-| ----------------------------------- | ------------------------------------------- |
-| Data from the Core                  | A query cache in `services/data`            |
-| Window: sidebar, panels, tabs       | Small Zustand stores in `shared`            |
-| Preferences: theme, density, language | `usePreferences`, mirrored on `<html>`    |
-| One screen's own state              | `useState` inside the feature               |
+Everything comes from `@/services`. A screen does not know what answers.
+
+| Build                       | Made for           | Who answers                                                        |
+| --------------------------- | ------------------ | ------------------------------------------------------------------ |
+| `desktop`                   | The app            | The Core, over a `MessagePort`                                     |
+| `pwa`                       | The phone          | The Core, through an encrypted channel over a WebSocket            |
+| `web`                       | The browser preview | The mock Core in the page, or a real one with `?core=attach`      |
+
+The build decides, never a guess at run time. The desktop cannot fall back to sample data, and a test checks that the mock is not in that bundle.
+
+| Hook             | For                                                                                            |
+| ---------------- | ---------------------------------------------------------------------------------------------- |
+| `useQuery`       | Reading. Equal requests share one answer, and old data stays on screen while new data comes    |
+| `usePagedQuery`  | Lists without an end                                                                           |
+| `useCommand`     | Changing something: `run()`, and a state of `idle`, `pending`, `saved` or `error`              |
+| `useStream`      | Following something. One subscription for everybody who looks at the same thing                |
+
+```tsx
+const agents = useQuery('agents.list', {});
+const pause = useCommand('agents.pause');
+```
+
+Nobody refreshes a list by hand. Each query knows the topics it depends on, the [change
+feed](/docs/inside/contract#the-change-feed) says what changed, and the cache reads again 50 ms later.
+
+A command may come with an optimistic change. The screen shows it in the same frame, and takes it back if the Core says no. Commands on the same thing go one
+after the other, and a click sent twice because the connection broke counts once.
+
+Streaming text takes a shorter way: into a store with a slot for each message, and to the screen once per frame, so a fast model redraws one message
+and not the chat.
+
+## Where state lives
+
+| Kind                                     | Where                                                         |
+| ---------------------------------------- | ------------------------------------------------------------- |
+| What the Core knows                      | The query cache, and nowhere else                             |
+| Theme, density, language, text size      | `usePreferences`, and as attributes on `<html>`               |
+| Sidebar, panels, tabs                    | `useLayout` and `useTabs`, on this device                     |
+| Filters, selection, what you are typing  | A small Zustand store or `useState` in the feature            |
+
+A secret is in none of them. A field for a key sends its value straight to the Core and gets a hint back, such as the last characters.
+
+## The design system
+
+Colors, type, spacing, radii, shadows and motion are tokens in `design-system/tokens`. Components use names such as `bg-control` and
+`text-fg-muted`, and the lint refuses a hex color or a size in pixels. Open `/#/_ds` in any build to see all of it, in both themes.
+How to use and extend it is in [Design system](/docs/contribute/design-system).
+
+## Two languages
+
+Every text is in the `i18n/en.json` and `i18n/pt-BR.json` of its feature, with the same keys, and a test compares them. Portuguese loads only when
+somebody uses it. Words that many screens share are in the namespace `common`.
+
+The Core sends keys, not sentences: `agent.not_found` with its values. `translateMessage` looks for the most precise text that it has the values for, and an unknown
+key becomes a plain "internal error". Numbers go through `shared/lib/format.ts` and dates through `useDates()`, because 01/02 is not the same day for
+everybody.
+
+## The layout of a phone
+
+The phone runs the same pages. What changes is in few places:
+
+- **Sizes are tokens.** `tokens/touch.css` gives the same names larger values where the pointer is a finger: controls of 32 to 48 px. A control that looks
+  small still takes a tap 44 px wide.
+- **One bar.** Below 700 px, the page puts its name, its arrow and its buttons into the bar of the shell. A page is written once and does not know.
+- **Five places** at the thumb: **Home**, **Chats**, **Inbox**, **Tasks** and **More**.
+- **What floats comes from below.** `Dialog` and `Drawer` become a sheet that you pull down.
+- **A list where a board does not fit.** Tasks are a list on a phone.
+- **Nothing waits for a mouse.** What a desk shows on hover is there, or appears with a tap.
+
+`e2e/phone.spec.ts` holds these rules, and
+[ADR 0204](https://github.com/OpenKodaAI/koda/blob/main/docs/adr/0204-the-layout-of-a-phone.md) has the reasons. What you can do from there is in [Koda on your phone](/docs/remote/phone).
+
+## When something goes wrong
+
+| What happened                        | What you see                                                         |
+| ------------------------------------ | -------------------------------------------------------------------- |
+| The Core restarts                    | After a second, **Reconnecting to Koda…**. Then everything picks up where it was |
+| A query fails                        | Three more tries, then the error with a way to retry. Data already on screen stays |
+| A command fails                      | The change goes back, and a toast says why                           |
+| Somebody else changed the same thing | **This changed elsewhere. Showing the latest version.** The form of an agent offers **Reload** or **Overwrite** |
+| The data was restored or replaced    | The window loads again from the start                                |
+| A phone is not allowed to do this    | **Do this on your computer.**                                        |
+| The phone cannot reach the computer  | What it already had, read-only, and when it last saw it              |

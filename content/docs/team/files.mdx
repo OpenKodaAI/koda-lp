@@ -1,0 +1,95 @@
+---
+title: Files and artifacts
+summary: Attach a file by dropping it on the chat. What the agents make in return appears beside the conversation, with a preview and its earlier versions, and it is also a normal file in a normal folder on your computer.
+live: /agents/nova?section=artifacts
+source: docs/spec/logic/L14-uploads-artifacts.md
+---
+
+Files go two ways. You give an agent **attachments**. It gives you **artifacts**: documents, spreadsheets, images, code and
+whatever else it saves for you.
+
+## Attach files
+
+Drop them on the conversation, paste a screenshot, or use `+` in the composer. One message takes up to 10 files, 100 MB each and 200 MB
+together.
+
+What the agent receives depends on its model. A chip warns you before you send if it cannot read a file as it is.
+
+| File                          | What the agent gets                                                                                                   |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Image                         | The image, made smaller if needed and without its location data. A model that cannot see gets the name and the size    |
+| PDF                           | The PDF itself, up to 100 pages and 32 MB, if the model reads them. Otherwise its text                                |
+| Recording                     | The sound, if the model hears. Otherwise a transcript, or only the file's details until you press **Transcribe with** and the name of a provider |
+| Word, Excel, PowerPoint, HTML | The text                                                                                                              |
+| Text, code, CSV, JSON         | The text                                                                                                              |
+| Video, archives, programs     | Only the name, the type and the size                                                                                  |
+
+Long documents are cut, and the agent reads the rest when it needs it. Koda never runs a program you attach. For documents that an
+agent should always have at hand, use [Knowledge](/docs/team/knowledge).
+
+## What the agents made
+
+<Shot name="chat" alt="Rune's chat with the side panel open: three files under Made here, with small previews of two documents and a table">
+The side panel of a conversation. **Made here** is above everything else.
+</Shot>
+
+**Made here** has the files of this conversation, newest first. Under **Shared files** is what people and agents posted in it.
+
+All the files of one agent are on its page, under **Files**. There you can change between **Grid** and **List**, filter by type, search
+and sort. **New** writes a request for a document, slides, a spreadsheet, a chart or an image into the agent's chat, for you to finish and
+send.
+
+Select a file to open the viewer:
+
+| Kind                                  | What you see                                                                   |
+| ------------------------------------- | ------------------------------------------------------------------------------ |
+| Documents, Markdown, PDF              | The text with its headings, lists and tables                                   |
+| Spreadsheets, CSV                     | The sheets, with stored values. Macros and formulas do not run                 |
+| Presentations                         | The title and the points of each slide                                         |
+| Images, charts, code                  | The thing itself, with zoom for images                                         |
+| Web pages                             | The page, working, but in a closed frame that cannot reach the network or Koda |
+
+Previews stop at 50 MB. For older Office formats and files without a preview, download the file and open it in another app. **Open conversation** takes you to
+where the file was made.
+
+Programs and scripts are never opened from Koda. It shows them in their folder instead. A web page opens in your browser only after you
+confirm, because there it does have the network.
+
+## Versions
+
+Each time an agent saves a file again, or you change it in another app, Koda keeps the earlier one. **History** in the viewer lists them
+with **Download** and **Restore**. Koda keeps up to 20 versions and 500 MB per file, and always tries to keep the first one. Files over
+50 MB have no copies, so they cannot be restored.
+
+Deleting a file moves it to your system's trash. You can undo it right after, in the message that confirms it.
+
+## The folder
+
+Every agent saves into its own folder, `~/Koda/agents/<name>` to begin with. You can open it, edit files there, and add your own. Koda
+watches it and lists what it finds, down to two folders deep. Hidden files, temporary files, and folders such as
+`node_modules`, `dist` and `build` are left out. Files that an agent saves with its own tools are listed however deep they are.
+
+If something is missing from the list, the `⋯` menu has **Check the folder** and **Track a file**.
+
+The rest is under **Storage**, on the same page:
+
+- **Output folder** chooses another folder. The files that exist are not moved.
+- **Only write inside this folder** is on. Writing anywhere else needs your approval or one of the folders below it.
+- **Other folders** adds up to 20 more, each **Read only** or **Read & write**.
+
+A folder outside your workspace folder opens the question **Trust this folder?**, with the files in it that would change how an agent works.
+Koda refuses your home folder, the root of a disk, folders with credentials, and the folder of another agent.
+
+## How much space
+
+Each agent may use 5 GB, unless you choose 1, 10 or 25 GB, a size of your own, or no limit. The bar shows artifacts with their versions,
+knowledge files, memory, and the cache with its logs.
+
+- From 80% it says **Almost full**. At 100% it says **Full**, and new files are refused. The run goes on, and the agent knows why.
+- The cache makes room by itself. What was used longest ago goes first. **Clear cache** empties it now.
+- Nothing else is ever deleted to make space. That is your decision.
+
+An agent can have up to 5,000 files in its list. Past that, the one that changed longest ago leaves the list, but stays on disk.
+
+Files that an *agent* deletes on this computer go to a trash of Koda for 7 days. **Settings → Agents → Keep deleted files for** changes that, from 1
+to 30 days. A limit for the whole workspace is **Workspace storage limit**, in **Settings → Privacy & data**.

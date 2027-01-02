@@ -212,6 +212,56 @@ export const things = {
       { d: "M40 8 C20 8 17 28 16 44 C15 58 6 60 6 70 H74 C74 60 65 58 64 44 C63 28 60 8 40 8 Z", hue: "honey" },
     ],
   },
+  /** A telegraph pole. The line lies on the brass knob at its top. */
+  pole: {
+    box: [64, 190],
+    parts: [
+      { d: rect(4, 24, 56, 12, 5), hue: "cocoa", shade: -0.18 },
+      { d: rect(25, 14, 14, 176, 5), hue: "cocoa", shade: -0.18 },
+      { d: dot(32, 9, 7.5), felt: BRASS },
+      { d: dot(30, 7, 2.4), felt: "#fff2c9" },
+    ],
+  },
+  /** A mound with a way through it. */
+  mound: {
+    box: [330, 128],
+    parts: [
+      { d: "M4 126 C30 44 96 8 165 8 C234 8 300 44 326 126 Z", hue: "moss", shade: -0.34 },
+      { d: dot(62, 96, 29, 27), hue: "fog", shade: -0.3 },
+      { d: dot(62, 97, 18, 17), felt: INK },
+      { d: dot(268, 96, 29, 27), hue: "fog", shade: -0.3 },
+      { d: dot(268, 97, 18, 17), felt: INK },
+    ],
+  },
+  /** A computer that never goes home. */
+  rack: {
+    box: [96, 150],
+    parts: [
+      { d: rect(2, 2, 92, 146, 16), hue: "fog", shade: -0.2 },
+      ...[16, 58, 100].map((y): Part => ({ d: rect(13, y, 70, 32, 9), felt: INK })),
+    ],
+  },
+  stump: {
+    box: [84, 62],
+    parts: [
+      { d: rect(6, 8, 72, 54, 12), hue: "cocoa", shade: -0.18 },
+      { d: dot(42, 11, 36, 9), hue: "honey", shade: -0.12 },
+    ],
+  },
+  /** The evening train, lights on. */
+  train: {
+    box: [560, 90],
+    parts: [
+      { d: rect(160, 58, 24, 7, 2), felt: INK },
+      { d: rect(332, 58, 24, 7, 2), felt: INK },
+      ...[30, 62, 116, 148, 202, 234, 288, 320, 380, 412, 480, 512].map((x): Part => ({ d: dot(x, 78, 10), felt: INK })),
+      { d: rect(6, 14, 162, 60, 16), hue: "sky", shade: -0.1 },
+      { d: rect(178, 14, 162, 60, 16), hue: "sky", shade: -0.1 },
+      { d: "M350 30 Q350 14 366 14 H470 C520 16 546 44 553 62 Q556 74 542 74 H366 Q350 74 350 58 Z", hue: "coral", shade: -0.06 },
+      ...[20, 68, 116, 192, 240, 288, 366, 414].map((x): Part => ({ d: rect(x, 27, 36, 23, 8), felt: "#ffe7a3" })),
+      { d: "M466 27 H474 C500 29 516 38 526 50 H474 Q466 50 466 42 Z", felt: "#ffe7a3" },
+    ],
+  },
   padlock: {
     box: [70, 84],
     parts: [

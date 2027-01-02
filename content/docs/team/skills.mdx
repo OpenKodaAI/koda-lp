@@ -1,74 +1,118 @@
 ---
 title: Skills
-summary: A skill is a way of working written down once, such as how you write release notes. An agent sees a one-line description of each skill and loads the full text only when the work matches.
+summary: A skill is a procedure written down once. The agent sees one line that says when to use it, and opens the rest only when the work calls for it. So you can have fifty of them and pay for the one you need.
 live: /agents/skills
 source: docs/spec/logic/L12-skills.md
 ---
 
+Use a skill for anything you explain more than twice: how release notes are written, how a bug is triaged, which template a
+proposal follows. It is better than longer instructions, because instructions are read before every message and a skill is not.
+
+## The library
+
+**Skills**, on the Agents page, opens the library.
+
+<Shot name="skills" alt="The skill library: tabs All, Global, By agent and Built-in, and the six built-in skills with their When to use line" />
+
+- **Global** skills are there for every agent.
+- **By agent** has the skills that belong to one agent.
+- **Built-in** has the six that come with Koda: **Create a chart**, **Create a document**, **Create a spreadsheet**, **Create
+  slides**, **Summarize a document** and **Web research**. You can read them but not change them. **Duplicate to customise** makes
+  a copy that is yours.
+
+On an agent's page, **Abilities** shows its own skills and the library, with a switch for each library skill. A new library skill is
+on for everybody until you turn it off.
+
 ## How an agent uses one
 
-1. The agent always sees a short index: each skill's name and its **When to use** line.
-2. When a task matches a line, it loads that skill's instructions.
-3. If the instructions mention a file, it opens that file.
+1. It always has the name and the **When to use** line of its skills.
+2. When the work matches, it loads the instructions.
+3. It opens the files of the skill only if it needs them.
 
-So a library of forty skills costs the agent forty lines until one is needed. It also means the
-**When to use** line decides everything. If it is vague, the skill never loads.
+You can also start one yourself. Type `/` in the composer and choose it from the list with the commands.
 
-| Vague                    | Better                                                                                |
-| ------------------------ | ------------------------------------------------------------------------------------- |
-| "Release notes"          | "Use when a version is tagged or someone asks what changed since the last release."   |
-| "Helps with SQL"         | "Use when writing or reviewing a query against the billing database."                 |
+A skill gives no permissions. If its instructions say "publish", the agent still asks as it always does. If the skill needs a tool
+that the agent does not have, the row says so with **Needs** and the name of the tool, and the agent does not see the skill.
 
-## Who gets it
+## Write one
 
-- **Built-in** skills ship with Koda and are read-only. Duplicate one to change it.
-- **Global** skills are yours, and every agent can use them.
-- **Agent** skills belong to one agent.
+1. Select **New skill**.
+2. Give it a **Title**. The **Name** follows from it: lowercase letters, numbers and dashes.
+3. Fill in **When to use**. Start with *Use when*, name the situations and the result.
+4. Write the **Instructions** in Markdown. A count shows about how many tokens they cost when used.
+5. Choose who it is **Available to**: every agent, or one.
+6. If it needs them, add **Tools it needs** and **Files** under **Tools and files**.
 
-Library skills are on for everyone. On an agent's **Skills** section you can switch off the ones it
-should not use. You can also move a skill: promote an agent's skill to the library, hand it to
-another agent, or copy a library skill and customise it for one of them.
+**When to use** is the line that decides everything. "Helps with releases" is never loaded at the right time. Compare:
 
-<Shot name="skills" alt="The skill library: global skills, skills grouped by agent and built-in skills">
-The library, grouped by who can use each skill.
-</Shot>
+```md
+Use when a version is tagged or someone asks what shipped. Returns release notes grouped
+by feature, fix and breaking change, with a link to each pull request.
+```
 
-## The format
+Files are templates, examples, checklists or scripts that the agent reads with the instructions.
 
-Skills use the open Agent Skills format: a folder with a `SKILL.md` and any files it needs. The same
-folder works in other tools that read the format.
+The `⋯` menu of a skill has **Duplicate**, **Export** and **Delete skill**, and moves it between the library and the agents: **Copy to an
+agent**, **Make specific to**, **Move to the library**, **Move to another agent**.
+
+## Scripts stay off until you say so
+
+A skill can have scripts. When it comes from outside this computer, or when an agent wrote or changed it, it says **Scripts
+disabled**, and the agent can read the files but not run them. **Review files before enabling scripts** shows every one, and
+you tick *I reviewed all source files and trust their scripts*. Any later change by an agent turns them off again. You
+can do this only on the computer.
+
+## Skills that agents write
+
+An agent can write down what it learned as a skill.
+
+| The skill is          | What happens                                                                                       |
+| --------------------- | -------------------------------------------------------------------------------------------------- |
+| The agent's own       | It is saved. If the agent is on **Ask first**, or the conversation read something from outside, it asks you first |
+| In the library        | The agent always asks, because every agent would read it                                           |
+| Built-in              | Refused                                                                                            |
+
+An agent may do this 10 times in a run and 50 times a day.
+
+## History
+
+**History**, at the bottom of a skill, has its versions, up to 100, with the author and the date. **Restore** brings one back as a new
+version.
+
+## Import and share
+
+A skill is a folder with a `SKILL.md`, the format that other agent tools use too:
 
 ```md
 ---
 name: release-notes
-description: Use when a version is tagged or someone asks what changed since the last release.
+description: Use when a version is tagged or someone asks what shipped.
 metadata:
   koda-title: Release notes
   koda-tools: github
 ---
 
-Collect the pull requests merged since the previous tag.
-
-1. Group them as New, Improved and Fixed.
-2. One line each, in plain language. No internal names.
-3. Put anything that needs action from users at the top.
-
-Use the layout in references/template.md.
+1. Collect the pull requests merged since the last tag.
+2. Group them by feature, fix and breaking change.
 ```
 
-- `name` is a slug of up to 48 characters: lowercase letters, numbers and single dashes. It matches
-  the folder's name.
-- `description` is the **When to use** line, from 12 to 1,024 characters.
-- Koda's own fields sit in `metadata` with a `koda-` prefix, so other tools ignore them.
-- Fields Koda does not know are kept as they are when you export.
+**Import** takes an archive of up to 20 skills and opens **Review before importing**. There you tick the ones you want, change a
+name that is taken, choose who gets them, and read their files. Nothing is added before that. **Export** writes the same format.
 
-## Skills from other people
+## With Claude Code and other agent CLIs
 
-A skill is text an agent will follow and may include scripts it can run, so treat a downloaded one
-like downloaded code. Importing one shows you a review first, and its scripts stay off until you trust
-them.
+An agent that runs through an [agent CLI](/docs/work/terminals) gets the same skills. Koda writes them into the project, in folders
+that start with `koda-` under `.claude/skills` or `.agents/skills`, and keeps them out of your commits.
 
-## Skill, memory or instructions?
+Those are copies. If one is edited there, Koda puts the saved version back and shows **Changed outside Koda** on the skill. **Keep as a
+new version** takes the edit in, with its scripts off. **Discard changes** drops it.
 
-Write a skill when a job has **steps** and comes back. If it applies to every task, it belongs in the
-agent's instructions. If it is a single fact, it is a memory.
+## Limits
+
+| Limit              | Value                                              |
+| ------------------ | -------------------------------------------------- |
+| Skills             | 500 in the library, 100 per agent                  |
+| **When to use**    | 12 to 1,024 characters                             |
+| **Instructions**   | 100,000 characters                                 |
+| **Files**          | 50 per skill, 5 MB each, 20 MB together            |
+| One import         | 20 skills and 20 MB                                |

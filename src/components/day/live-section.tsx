@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useInView } from "framer-motion";
-import { Lightbulb, Maximize2, Play } from "lucide-react";
+import { Lightbulb, Maximize2, Monitor, Play, Smartphone } from "lucide-react";
 import { Screen } from "@/components/screen";
 import { liveHref } from "@/koda/site";
 import { cn } from "@/lib/cn";
@@ -20,11 +20,12 @@ const screens = [
   ["Reports", "/reports", "Switch to Agents and find out who spends the most."],
 ] as const;
 
-/** Koda's own browser build, embedded. On a computer it starts when you get to it; on a phone, when you ask. */
+/** Koda's own browser build, embedded. With a mouse it starts when you get to it; on a phone, when you ask. */
 export function LiveSection() {
   const [route, setRoute] = useState<string>("/home");
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [lang, setLang] = useState<"en" | "pt-BR">("en");
+  const [pocket, setPocket] = useState(false);
   const [running, setRunning] = useState(false);
   const view = useRef<HTMLDivElement>(null);
   const here = useInView(view, { amount: 0.45 });
@@ -63,6 +64,17 @@ export function LiveSection() {
             ))}
           </div>
           <div className="ml-auto flex items-center gap-1">
+            <button
+              type="button"
+              className="tab live-device"
+              onClick={() => {
+                setPocket((on) => !on);
+                setRunning(true);
+              }}
+            >
+              {pocket ? <Monitor className="size-4" strokeWidth={1.75} aria-hidden /> : <Smartphone className="size-4" strokeWidth={1.75} aria-hidden />}
+              {pocket ? "On a computer" : "On a phone"}
+            </button>
             <button type="button" className="tab" onClick={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}>
               {theme === "dark" ? "Light theme" : "Dark theme"}
             </button>
@@ -74,12 +86,17 @@ export function LiveSection() {
             </a>
           </div>
         </div>
-        <div ref={view} className="live-view">
+        <div ref={view} className="live-view" data-pocket={pocket}>
           {running ? (
             <iframe key={src} src={src} title="Koda, with the sample team" />
           ) : (
             <button type="button" className="live-start" onClick={() => { setRunning(true); focusLater(view.current, "iframe"); }}>
-              <Screen name="home" theme="dark" alt="Koda's Home late at night: the team on the left, tasks and Git on the right" />
+              <span className="live-wide">
+                <Screen name="home" theme="dark" alt="Koda's Home late at night: a field to ask for something, the team in a row, tasks and code below" />
+              </span>
+              <span className="live-narrow">
+                <Screen name="phone-home" theme="dark" shape="phone" alt="The same Home on a phone, with five places in a bar at the bottom" />
+              </span>
               <span className={cn("btn btn-primary live-play")}>
                 <Play className="size-4" fill="currentColor" aria-hidden />
                 Start Koda
@@ -95,9 +112,8 @@ export function LiveSection() {
         </span>
       </p>
       <p className="live-small">
-        Koda likes a wide window.{" "}
         <a className="link" href={src} target="_blank" rel="noopener">
-          Open it here anyway
+          Open it in its own tab
         </a>
       </p>
     </Section>

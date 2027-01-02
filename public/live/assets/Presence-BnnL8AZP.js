@@ -1,0 +1,1 @@
+import{Ml as e,es as t}from"./index-ti8oO9X8.js";var n=e();function r({children:e,initial:r=!1,mode:i=`sync`,onExitComplete:a}){return(0,n.jsx)(t,{initial:r,mode:i,onExitComplete:a,children:e})}export{r as t};

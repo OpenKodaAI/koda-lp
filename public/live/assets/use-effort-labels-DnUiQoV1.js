@@ -1,0 +1,1 @@
+import{r as e}from"./rolldown-runtime-BLXQ4ufn.js";import{Bd as t,Il as n}from"./index-ti8oO9X8.js";var r=e(t(),1);function i(){let{t:e}=n(`common`);return(0,r.useMemo)(()=>({none:e(`effort.none`),minimal:e(`effort.minimal`),low:e(`effort.low`),medium:e(`effort.medium`),high:e(`effort.high`),xhigh:e(`effort.xhigh`),max:e(`effort.max`)}),[e])}export{i as t};

@@ -3,82 +3,138 @@
 
 /*
  * Koda's own design tokens (koda/src/renderer/src/design-system/tokens/index.css), trimmed to what
- * a website needs. Neutral first: colour appears only for state, and the agents are the one
- * playful element. A nested [data-theme] re-themes everything inside it.
+ * a website needs. One surface: everything lies straight on the page. Only controls and objects have
+ * a fill, colour appears only for state, and the agents are the one playful element. A nested
+ * [data-theme] re-themes everything inside it.
  */
 :root,
 [data-theme="light"] {
   color-scheme: light;
-  --bg-frame: #e7e7ea;
-  --bg-canvas: #f2f2f4;
-  --bg-surface: #ffffff;
+  --bg-frame: #ebebf0;
+  --bg-canvas: #ffffff;
+  --bg-surface: #f4f4f6;
   --bg-raised: #ffffff;
-  --bg-inset: #ebebee;
-  --bg-hover: rgb(0 0 0 / 0.04);
-  --bg-active: rgb(0 0 0 / 0.07);
-  --fg: #111113;
-  --fg-secondary: #45454b;
-  --fg-muted: #5c5c64;
-  --line: rgb(0 0 0 / 0.09);
-  --line-strong: rgb(0 0 0 / 0.16);
-  --ring: rgb(0 0 0 / 0.55);
-  --accent: #111113;
+  --bg-overlay: #ffffff;
+  --bg-inset: #f7f7f9;
+  --bg-hover: rgb(0 0 0 / 0.045);
+  --bg-active: rgb(0 0 0 / 0.09);
+  --bg-selected: rgb(0 0 0 / 0.07);
+  /* A control at rest, under the pointer and held, and what is chosen inside one. */
+  --control: rgb(0 0 0 / 0.06);
+  --control-hover: rgb(0 0 0 / 0.1);
+  --control-press: rgb(0 0 0 / 0.14);
+  --thumb: #ffffff;
+  /* The light around the page. On the landing page it changes with the time of day. */
+  --glow-a: rgb(99 102 241 / 0.16);
+  --glow-b: rgb(214 92 150 / 0.13);
+  --fg: #0a0a0b;
+  --fg-secondary: #3d3d42;
+  --fg-muted: #5b5b61;
+  --fg-faint: #66666c;
+  --line: rgb(0 0 0 / 0.11);
+  --line-strong: rgb(0 0 0 / 0.18);
+  --ring: rgb(0 0 0 / 0.45);
+  --accent: #0a0a0b;
   --accent-hover: #2a2a2e;
   --accent-fg: #ffffff;
-  --success: #0f7032;
+  --success: #08704b;
   --warning: #855800;
   --danger: #b01e22;
   --info: #1a5fd0;
-  --ai: #6c3fcf;
-  --diff-add: rgb(22 163 74 / 0.12);
-  --diff-del: rgb(220 47 51 / 0.1);
-  --shadow-float: 0 24px 60px -20px rgb(20 20 40 / 0.28), 0 0 0 1px var(--line);
-  --window-light: #ffffff;
+  --ai: #5b46d8;
+  /* The same states as a shape: a dot, a bar, a ring. */
+  --success-mark: #0f9566;
+  --warning-mark: #c27a00;
+  --danger-mark: #e0474c;
+  --diff-add: rgb(22 163 74 / 0.1);
+  --diff-del: rgb(220 47 51 / 0.09);
+  --shadow-md: 0 12px 32px -8px rgb(20 20 40 / 0.22), 0 0 0 0.5px var(--line-strong);
+  --shadow-float: 0 1px 3px rgb(0 0 0 / 0.08), 0 10px 28px -6px rgb(20 20 40 / 0.18);
+  --shadow-lg: 0 28px 64px -12px rgb(20 20 40 / 0.3), 0 0 0 0.5px var(--line-strong);
+  --window-light: #f3f2fd;
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg-frame: #0b0b0c;
-  --bg-canvas: #111112;
-  --bg-surface: #171718;
-  --bg-raised: #313136;
-  --bg-inset: #0d0d0e;
-  --bg-hover: rgb(255 255 255 / 0.05);
-  --bg-active: rgb(255 255 255 / 0.09);
-  --fg: #f2f2f3;
-  --fg-secondary: #b6b6bb;
-  --fg-muted: #96969d;
-  --line: rgb(255 255 255 / 0.08);
-  --line-strong: rgb(255 255 255 / 0.15);
-  --ring: rgb(255 255 255 / 0.6);
-  --accent: #f2f2f3;
-  --accent-hover: #ffffff;
-  --accent-fg: #0b0b0c;
-  --success: #4ade80;
-  --warning: #eab308;
-  --danger: #ff787a;
-  --info: #5aa2ff;
-  --ai: #a78bfa;
-  --diff-add: rgb(22 163 74 / 0.18);
-  --diff-del: rgb(220 47 51 / 0.2);
-  --shadow-float: 0 24px 70px -20px rgb(0 0 0 / 0.8), 0 0 0 1px var(--line-strong);
-  --window-light: #1b1c22;
+  --bg-frame: #0f0f14;
+  --bg-canvas: #000000;
+  --bg-surface: #131313;
+  --bg-raised: #1c1c1c;
+  --bg-overlay: #161617;
+  --bg-inset: #0b0b0b;
+  --bg-hover: rgb(255 255 255 / 0.07);
+  --bg-active: rgb(255 255 255 / 0.14);
+  --bg-selected: rgb(255 255 255 / 0.1);
+  --control: rgb(255 255 255 / 0.09);
+  --control-hover: rgb(255 255 255 / 0.15);
+  --control-press: rgb(255 255 255 / 0.2);
+  --thumb: rgb(255 255 255 / 0.17);
+  --glow-a: rgb(99 102 241 / 0.17);
+  --glow-b: rgb(192 82 142 / 0.13);
+  --fg: #ffffff;
+  --fg-secondary: #bdbdbd;
+  --fg-muted: #999999;
+  --fg-faint: #8a8a8a;
+  --line: rgb(255 255 255 / 0.12);
+  --line-strong: rgb(255 255 255 / 0.2);
+  --ring: rgb(255 255 255 / 0.5);
+  --accent: #ffffff;
+  --accent-hover: #e6e6e6;
+  --accent-fg: #000000;
+  --success: #34d399;
+  --warning: #fbbf24;
+  --danger: #ff7373;
+  --info: #7db4ff;
+  --ai: #b4aaff;
+  --success-mark: #34d399;
+  --warning-mark: #fbbf24;
+  --danger-mark: #ff7373;
+  --diff-add: rgb(22 163 74 / 0.16);
+  --diff-del: rgb(220 47 51 / 0.18);
+  --shadow-md: 0 12px 32px -8px rgb(0 0 0 / 0.7), 0 0 0 0.5px var(--line-strong);
+  --shadow-float: 0 1px 3px rgb(0 0 0 / 0.35), 0 10px 28px -6px rgb(0 0 0 / 0.6);
+  --shadow-lg: 0 28px 64px -12px rgb(0 0 0 / 0.85), 0 0 0 0.5px var(--line-strong);
+  --window-light: #0e0e14;
+}
+
+/* Registered, so the light around the page can fade from day to night. */
+@property --glow-a {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --glow-b {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
 }
 
 :root {
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* The app's springs as curves, each with its own length. */
+  --ease-open: linear(0, 0.085, 0.266, 0.465, 0.642, 0.782, 0.883, 0.95, 0.989, 1.01, 1.019, 1.02, 1.017, 1.014, 1.01, 1.006, 1);
+  --ease-control: linear(0, 0.047, 0.153, 0.284, 0.417, 0.539, 0.646, 0.735, 0.807, 0.863, 0.906, 0.937, 0.96, 0.976, 0.987, 0.994, 1);
+  --ease-page: linear(0, 0.058, 0.184, 0.331, 0.473, 0.598, 0.701, 0.783, 0.846, 0.894, 0.928, 0.952, 0.969, 0.981, 0.989, 0.994, 1);
+  --ease-press: linear(0, 0.049, 0.161, 0.296, 0.431, 0.553, 0.659, 0.746, 0.815, 0.868, 0.909, 0.938, 0.96, 0.975, 0.985, 0.992, 1);
+  --duration-press: 160ms;
+  --duration-control: 240ms;
+  --duration-page: 350ms;
+  --duration-open: 500ms;
 
-  /* The window: title bar on top, status bar at the bottom, a thin frame around the canvas. */
+  /* The window: a strip on top, the dock at the bottom, and the page floating between them. */
   --titlebar: 48px;
-  --statusbar: calc(44px + env(safe-area-inset-bottom, 0px));
+  --statusbar: calc(56px + env(safe-area-inset-bottom, 0px));
   --gutter: 8px;
+  --panel: 22px;
 }
 
 @media (max-width: 640px) {
   :root {
     --gutter: 0px;
+    --panel: 18px;
   }
 }
 
@@ -86,12 +142,17 @@
   --color-frame: var(--bg-frame);
   --color-canvas: var(--bg-canvas);
   --color-surface: var(--bg-surface);
+  --color-overlay: var(--bg-overlay);
   --color-inset: var(--bg-inset);
   --color-hover: var(--bg-hover);
   --color-active: var(--bg-active);
+  --color-control: var(--control);
+  --color-control-hover: var(--control-hover);
+  --color-thumb: var(--thumb);
   --color-fg: var(--fg);
   --color-fg-secondary: var(--fg-secondary);
   --color-fg-muted: var(--fg-muted);
+  --color-fg-faint: var(--fg-faint);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
   --color-accent: var(--accent);
@@ -101,8 +162,13 @@
   --color-danger: var(--danger);
   --color-info: var(--info);
   --color-ai: var(--ai);
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, "SF Mono", Menlo, monospace;
+  --color-success-mark: var(--success-mark);
+  --color-warning-mark: var(--warning-mark);
+  --color-danger-mark: var(--danger-mark);
+  --font-weight-semibold: 500;
+  --font-weight-bold: 600;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
 }
 
 @layer base {
@@ -124,7 +190,7 @@
     font-family: var(--font-sans);
     font-size: 16px;
     line-height: 1.55;
-    font-feature-settings: "cv11", "ss01", "calt";
+    letter-spacing: -0.008em;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
@@ -190,8 +256,8 @@
   z-index: 60;
   top: 8px;
   left: 8px;
-  padding: 10px 16px;
-  border-radius: 10px;
+  padding: 10px 18px;
+  border-radius: 999px;
   background: var(--accent);
   color: var(--accent-fg);
   font-weight: 500;
@@ -204,18 +270,46 @@
 
 /* ---- The window frame, shared by every page ---- */
 
-/* Paints the frame outside a rounded rectangle, so the page scrolls inside a window. */
+/* Still light in two corners, around a page that floats. The app calls it ambient. */
+.ambient {
+  background-color: var(--bg-frame);
+  background-image:
+    radial-gradient(60vw 70vh at 0% 0%, var(--glow-a), transparent 70%),
+    radial-gradient(55vw 70vh at 100% 100%, var(--glow-b), transparent 70%);
+}
+
+/*
+ * The frame lies over the page with a rounded hole in it, so the page scrolls inside a window.
+ * The hole is what these strips and corners leave open.
+ */
 .window-frame {
+  --hole: linear-gradient(#000 0 0);
+  --inside: calc(var(--panel) - 0.5px);
+  --top: var(--titlebar);
+  --bottom: var(--statusbar);
+  /* A page with a sidebar gives the left side more. */
+  --left: var(--gutter);
   position: fixed;
   z-index: 30;
-  inset: var(--titlebar) var(--gutter) var(--statusbar);
-  border: 1px solid var(--line-strong);
-  border-radius: 14px;
-  box-shadow: 0 0 0 420px var(--bg-frame);
+  inset: 0;
   pointer-events: none;
+  mask:
+    var(--hole) 0 0 / 100% var(--top) no-repeat,
+    var(--hole) 0 100% / 100% var(--bottom) no-repeat,
+    var(--hole) 0 0 / var(--left) 100% no-repeat,
+    var(--hole) 100% 0 / var(--gutter) 100% no-repeat,
+    radial-gradient(circle at 100% 100%, transparent var(--inside), #000 var(--panel)) var(--left) var(--top) /
+      var(--panel) var(--panel) no-repeat,
+    radial-gradient(circle at 0 100%, transparent var(--inside), #000 var(--panel))
+      calc(100% - var(--gutter)) var(--top) / var(--panel) var(--panel) no-repeat,
+    radial-gradient(circle at 100% 0, transparent var(--inside), #000 var(--panel)) var(--left)
+      calc(100% - var(--bottom)) / var(--panel) var(--panel) no-repeat,
+    radial-gradient(circle at 0 0, transparent var(--inside), #000 var(--panel)) calc(100% - var(--gutter))
+      calc(100% - var(--bottom)) / var(--panel) var(--panel) no-repeat;
   transition:
-    box-shadow 600ms var(--ease-in-out),
-    border-color 600ms var(--ease-in-out);
+    background-color 600ms var(--ease-in-out),
+    --glow-a 600ms var(--ease-in-out),
+    --glow-b 600ms var(--ease-in-out);
 }
 
 .titlebar,
@@ -244,25 +338,32 @@
   gap: 16px;
   font-size: 12px;
   color: var(--fg-muted);
-  background: var(--bg-frame);
-  transition:
-    color 600ms var(--ease-in-out),
-    background-color 600ms var(--ease-in-out);
 }
 
-@media (max-width: 640px) {
-  .window-frame {
-    border-inline-width: 0;
-  }
+.tabs {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--control);
+}
+
+.tabs .tab {
+  height: 28px;
+}
+
+.tabs .tab:hover:not([aria-current]) {
+  background: none;
 }
 
 .tab {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   height: 32px;
-  padding-inline: 12px;
-  border-radius: 8px;
+  padding-inline: 13px;
+  border-radius: 999px;
   color: var(--fg-muted);
   font-weight: 500;
   white-space: nowrap;
@@ -272,16 +373,36 @@
 }
 
 .tab:hover {
-  background: var(--bg-hover);
+  background: var(--control);
   color: var(--fg);
 }
 
+/* Where you are, the way the app's navigation shows it: a raised thumb. */
 .tab[aria-current="page"] {
-  background: var(--bg-active);
+  background: var(--thumb);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
   color: var(--fg);
 }
 
-/* ---- Buttons: the primary action is the inverse of the canvas ---- */
+/* A little Koda window inside the page: its frame of light and its floating page. */
+.mini {
+  overflow: clip;
+  padding: 8px;
+  border-radius: 28px;
+  background-color: var(--bg-frame);
+  background-image:
+    radial-gradient(70% 80% at 0% 0%, var(--glow-a), transparent 70%),
+    radial-gradient(70% 80% at 100% 100%, var(--glow-b), transparent 70%);
+}
+
+.mini-page {
+  min-width: 0;
+  overflow: clip;
+  border-radius: 20px;
+  background: var(--bg-canvas);
+}
+
+/* ---- Buttons: every one is a capsule, and the primary action is the inverse of the page ---- */
 
 .btn {
   display: inline-flex;
@@ -290,18 +411,17 @@
   gap: 8px;
   height: 44px;
   padding-inline: 20px;
-  border-radius: 12px;
+  border-radius: 999px;
   font-size: 15px;
   font-weight: 500;
   white-space: nowrap;
   transition:
     background-color 120ms var(--ease-out),
-    transform 120ms var(--ease-out),
-    border-color 120ms var(--ease-out);
+    scale var(--duration-press) var(--ease-press);
 }
 
 .btn:active {
-  transform: scale(0.97);
+  scale: 0.97;
 }
 
 .btn[aria-disabled="true"] {
@@ -309,9 +429,7 @@
   cursor: default;
 }
 
-/* Cut from black felt by hand: no two corners alike. */
 .btn-primary {
-  border-radius: 21px 17px 22px 18px / 19px 22px 17px 21px;
   background: var(--accent);
   color: var(--accent-fg);
 }
@@ -320,31 +438,20 @@
   background: var(--accent-hover);
 }
 
-/* Everything that is not the main thing is a word with a line under it. */
 .btn-quiet,
 .btn-plain {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-decoration-color: var(--line-strong);
-  text-underline-offset: 6px;
+  background: var(--control);
 }
 
 .btn-quiet:hover,
 .btn-plain:hover {
-  text-decoration-color: currentcolor;
+  background: var(--control-hover);
 }
 
 .btn-sm {
-  height: 38px;
+  height: 36px;
   padding-inline: 15px;
-  font-size: 14.5px;
-}
-
-/* A word has no box, so it lines up with the words above it. */
-.btn-quiet,
-.btn-plain {
-  min-width: 28px;
-  padding-inline: 0;
+  font-size: 14px;
 }
 
 .link {
@@ -363,9 +470,8 @@
   align-items: center;
   height: 20px;
   padding-inline: 6px;
-  border: 1px solid var(--line-strong);
-  border-radius: 5px;
-  background: var(--bg-surface);
+  border-radius: 6px;
+  background: var(--control);
   color: var(--fg-secondary);
   font-family: var(--font-mono);
   font-size: 11px;

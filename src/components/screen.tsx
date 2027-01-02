@@ -7,13 +7,16 @@ export function Screen({
   theme,
   className,
   eager = false,
+  shape = "window",
 }: {
   name: string;
   alt: string;
   theme?: "light" | "dark";
   className?: string;
   eager?: boolean;
+  shape?: "window" | "phone";
 }) {
+  const [width, height] = shape === "phone" ? [786, 1704] : [2160, 1350];
   const themes = theme ? [theme] : (["light", "dark"] as const);
   return (
     <>
@@ -24,8 +27,8 @@ export function Screen({
           key={t}
           src={`/screens/${name}-${t}.webp`}
           alt={alt}
-          width={2160}
-          height={1350}
+          width={width}
+          height={height}
           loading={eager ? "eager" : "lazy"}
           decoding="async"
           data-screen={theme ? undefined : t}

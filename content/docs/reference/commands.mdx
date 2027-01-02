@@ -1,0 +1,188 @@
+---
+title: Commands and switches
+summary: Every pnpm script, every switch of the browser preview, and the flags of the Core and the relay. If you remember one thing, make it "fail=core" in the address bar, which shows you Koda on its worst day.
+source: package.json
+---
+
+Run the scripts in the root of the repository. [Set up and commands](/docs/contribute/setup) has the handful you need daily.
+
+## Run and build
+
+| Script             | What it does                                                                                                                  |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`         | The desktop app in Electron, with the real Core                                                                               |
+| `pnpm dev:web`     | The interface in a browser on sample data, at `http://localhost:5173`                                                         |
+| `pnpm dev:core`    | Builds and starts a headless Core on `127.0.0.1:7317` for the browser interface. Data in `.koda-dev-data/`. More arguments go to `serve` |
+| `pnpm core:info`   | Builds, starts the headless Core once and prints what it knows about itself                                                   |
+| `pnpm build`       | The main process, the Core, the preload script and the interface, into `out/`                                                 |
+| `pnpm build:web`   | The interface for a browser, on sample data, into `dist-web/`                                                                 |
+| `pnpm preview:web` | Serves that build on port 4173                                                                                                |
+| `pnpm build:pwa`   | The phone's app, into `out/pwa` or the folder you name                                                                        |
+| `pnpm build:relay` | The relay as one archive in `release/`. `--shell <folder>` names the phone's app, `--out <folder>` another place              |
+| `pnpm helpers`     | The native helpers of this system, into `out/helpers`. Name targets such as `linux-arm64` for others. `--sanitize`, `--test`  |
+| `pnpm bundle:host` | The Core for a host, into `out/host`. Needs `pnpm build` and Docker. Takes targets, or `--check <archive> <target>`           |
+| `pnpm package`     | The installers of this system, in `release/`                                                                                  |
+| `pnpm package:smoke` | Judges that package and starts it once. `--no-installers`, `--report <file>`, `--installed <folder>`, `--confined`          |
+| `pnpm icon`        | Draws the icon of the app in all its sizes                                                                                    |
+
+`postinstall` runs by itself after `pnpm install` and repairs the helper of the terminals.
+
+## Check
+
+| Script                 | What it does                                                                                                              |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm check`           | The gate: the count of called commands, types, lint, spec coverage and unit tests                                         |
+| `pnpm typecheck`       | Types of four projects. Name one to check it alone: `node`, `web`, `core`, `relay`                                        |
+| `pnpm lint`            | ESLint. A warning fails it                                                                                                |
+| `pnpm format`, `pnpm format:check` | Prettier, writing or only looking                                                                             |
+| `pnpm spec:coverage`   | Compares the criteria of the specs with the names of the tests. `--report`, `--ratchet` or `--tighten`, each with `--json` |
+| `pnpm contract:top-commands` | Counts which commands the interface calls most. `--write` updates the list, `--check` fails if it is old            |
+| `pnpm audit:prod`      | High and critical advisories in what ships                                                                                |
+| `pnpm check:integrations` | Compares the catalogue with a snapshot of what vendors publish. `--live` asks them. `--weekly`, `--release`, `--candidate=<file>` |
+
+## Test
+
+| Script                    | What it does                                                                                                        |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `pnpm test`               | Unit tests of the interface, the Core and the relay                                                                 |
+| `pnpm test:watch`         | The same, again each time you save                                                                                  |
+| `pnpm test:contract`      | The contract suites against the mock Core                                                                           |
+| `pnpm test:contract:real` | Builds, then runs them against the mock and a real headless Core                                                    |
+| `pnpm test:relay`         | The relay, packed and in front of a Core                                                                            |
+| `pnpm test:helpers`       | Builds and tests the native helpers                                                                                 |
+| `pnpm test:ssh`           | Hosts against OpenSSH in a container. Skipped without Docker                                                        |
+| `pnpm test:ssh:windows`   | The same on Windows. Runs only on the machine of the CI                                                             |
+| `pnpm test:smoke`         | Real calls to real vendors with your keys. Costs money, and never runs by itself                                    |
+| `pnpm e2e`                | Playwright on the web build                                                                                         |
+| `pnpm e2e:core-flows`     | The browser interface against a real Core                                                                           |
+| `pnpm e2e:electron`       | The desktop app with a real Core                                                                                    |
+| `pnpm e2e:pwa`            | The phone's app with a real Core and a packed relay                                                                 |
+| `pnpm screenshots`        | A picture of every screen, in `e2e/__screenshots__/`                                                                |
+| `pnpm perf`               | Measures Koda. Fails on a count, never on a time. `--job <name>`, `--runner <name>`, `--history <file>`, `--baseline`, `--no-build`, `--from <folder>` |
+| `pnpm perf:seed`          | Makes the large workspaces that it measures on                                                                      |
+
+The jobs of `pnpm perf` are `core`, `electron`, `pwa`, `ssh`, `soak` and `release`. Without a name it runs the first two. What each
+layer of tests is for is in [Testing](/docs/inside/testing).
+
+## Data that is committed
+
+| Command                        | What it does                                                                                      |
+| ------------------------------ | ------------------------------------------------------------------------------------------------- |
+| `pnpm catalogue:update`        | Downloads models.dev and writes `resources/catalogue.json.gz`. `--from <file>` reads a saved copy |
+| `node scripts/db-fixture.mjs`  | Writes a small database of this version, for the tests of later ones                              |
+| `node scripts/docs-pictures.mjs` | Takes the pictures of the `README`, with `pnpm dev:web --port 5199` running                     |
+
+## Switches of the browser preview
+
+They go between `/` and `#`, and you can combine them: `http://localhost:5173/?theme=light&lang=pt-BR#/tasks`.
+
+| Switch                                                   | Effect                                                                                         |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `theme=dark`, `light`, `system`                          | The theme                                                                                      |
+| `lang=en`, `pt-BR`                                       | The language                                                                                   |
+| `platform=mac`, `win`, `linux`                           | The window buttons and key names of that system                                                |
+| `live=off`                                               | Stops the clocks and the simulated work, for a steady picture                                  |
+| `seed=empty`                                             | A workspace with nothing in it                                                                 |
+| `latency=<0 to 5000>`                                    | Milliseconds before each answer                                                                |
+| `fail=<procedure,…>`                                     | Those procedures fail as if the Core were away. `fail=core` never connects at all              |
+| `vault=uninitialized`, `unavailable`, `locked`, `unreadable` | The state of the vault at the start. The passphrase is `correct horse battery`             |
+| `update=up-to-date`, `available`, `notify`, `ready`, `error`, `stale`, `rolled-back` | What the updater found                                             |
+| `safe=1`                                                 | The Core runs in safe mode                                                                     |
+| `imported=1`                                             | The workspace came from an archive                                                             |
+| `wiped=1`                                                | The workspace is the one that **Delete all data** left                                         |
+| `core=attach`                                            | Real data from the Core of `pnpm dev:core`. Only in the development server                     |
+
+After the `#` comes the route. `#/_ds` is the gallery of the design system, and `#/_ds?s=motion` one section of it.
+
+## The headless Core
+
+After `pnpm build`, the Core runs without a window:
+
+```bash
+node out/main/core-cli.js serve --data-dir ./my-data
+```
+
+| Command                   | What it does                                                          |
+| ------------------------- | --------------------------------------------------------------------- |
+| `serve`                   | Runs until it gets SIGINT or SIGTERM                                  |
+| `version`                 | Prints the versions of the app and of the contract                    |
+| `vault init`              | Gives the vault a passphrase, from a prompt that does not show it     |
+| `vault change-passphrase` | Changes it                                                            |
+| `info`, or nothing        | Starts, prints what the Core knows about itself, and stops            |
+
+| Flag                                 | Default                 | Effect                                                                     |
+| ------------------------------------ | ----------------------- | -------------------------------------------------------------------------- |
+| `--data-dir <folder>`                | See below               | Where the data is. It wins over `KODA_DATA_DIR`                            |
+| `--listen <host:port>`               | `127.0.0.1:7317`        | Where dev attach listens. Loopback only                                    |
+| `--dev-attach`                       | Off                     | Lets the browser interface connect. For development                        |
+| `--dev-origin <origin>`              | `http://localhost:5173` | The only page that may                                                     |
+| `--i-know`                           | Off                     | Allows dev attach on a folder that is not marked as a development one      |
+| `--log-level <level>`                | `info`                  | `debug`, `info`, `warn` or `error`                                         |
+| `--safe-mode`, `--safe-mode-reason`  | Off, `user`             | Starts without schedules, MCP servers and remote access. The reason is `user` or `crash-loop`      |
+| `--app-version`, `--build-id`        |                         | What it says about itself                                                  |
+| `--core-epoch <number>`, `--flavour` | 1, `headless`           | Set by the desktop app when it starts its own Core                         |
+| `--socket`, `--loopback`, `--detach` |                         | Set by a desktop for [the Core on a host](/docs/remote/host-service)       |
+
+Without a folder, the data goes to `~/Library/Application Support/koda-core` on macOS, `%LOCALAPPDATA%\koda-core` on Windows, and
+`$XDG_DATA_HOME/koda-core` or `~/.local/share/koda-core` on Linux. Two Cores never share one.
+
+| Exit code | Means                                                         |
+| --------- | ------------------------------------------------------------- |
+| 0         | It stopped as asked                                           |
+| 2         | A wrong command or flag                                       |
+| 3         | Another Core uses this folder                                 |
+| 4         | The database is from a newer Koda                             |
+| 5         | The database could not be brought up to date                  |
+| 70        | An error inside the Core                                      |
+| 75        | Start me again                                                |
+| 76        | It went back to the version before                            |
+
+## The desktop app
+
+| Argument                         | Effect                                                                                   |
+| -------------------------------- | ---------------------------------------------------------------------------------------- |
+| `--hidden`                       | Starts without a window. The login item uses it                                          |
+| `koda://chat/<conversation>`     | Opens that conversation, in the running app if there is one. `?message=<id>` or `?session=<id>` goes to the place in it |
+| `--smoke`, `--smoke-report=<file>` | Starts, checks itself and ends. For `pnpm package:smoke`                               |
+| `--prepare-removal`, with `--wipe-data` | What the uninstaller calls before it removes the app                              |
+
+## The relay
+
+`koda-relay` needs Node 24. It reads no settings file and no environment variable. [Run your own relay](/docs/remote/relay)
+shows it at work.
+
+| Option              | Effect                                                                                                |
+| ------------------- | ----------------------------------------------------------------------------------------------------- |
+| `--room <id>`       | A room to serve, 43 characters, from **Settings → Remote access**. Up to 100 times                    |
+| `--tls-cert <file>` | The certificate and its chain, as PEM                                                                 |
+| `--tls-key <file>`  | Its private key, as PEM                                                                               |
+| `--behind-proxy`    | No TLS, on `127.0.0.1` only. A proxy in front has the certificate                                     |
+| `--port <number>`   | 443 with a certificate, 8443 behind a proxy                                                           |
+| `--host <address>`  | Another address to listen on. With a certificate, all of them                                         |
+| `--help`            | The text of this table                                                                                |
+
+SIGHUP makes it read a renewed certificate. It ends with 2 for a wrong option and 1 when it cannot start.
+
+## Environment variables
+
+Agents' commands get a short list of allowed variables, not your whole environment. These are the ones with Koda's name on them.
+
+| Variable                     | Read by                                          | Effect                                                                       |
+| ---------------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------- |
+| `KODA_DATA_DIR`              | The headless Core, and the app when not packaged | Another data folder                                                          |
+| `KODA_BUILD_ID`              | The headless Core                                | The same as `--build-id`                                                     |
+| `KODA_DEVTOOLS=1`            | The packaged app                                 | Allows the developer tools                                                   |
+| `KODA_NODE`                  | The portable Core of a host                      | The Node it runs on, if not the `node` of the path                           |
+| `KODA_ATTACH_PORT`           | `pnpm dev:web`                                   | The port of the Core to attach to, if not 7317                               |
+| `KODA_PACKAGE_WITHOUT=all`   | `pnpm package`                                   | Packs although helpers are missing                                           |
+| `KODA_SIGN_IDENTITY`         | `pnpm helpers` on macOS                          | The Developer ID that signs them                                             |
+| `KODA_PERF_RUNNER`           | `pnpm perf`                                      | The name of this computer in the results                                     |
+| `KODA_SMOKE_<VENDOR>_KEY`    | `pnpm test:smoke`                                | Your key: `ANTHROPIC`, `OPENAI`, `GOOGLE`, `MISTRAL`, `DEEPSEEK`, `XAI`, `OPENROUTER` |
+| `KODA_REQUIRE_SANDBOX=1`     | The tests                                        | A missing sandbox fails them, where it would be skipped                      |
+| `KODA_RUNTIME_ARCHIVES`      | `pnpm test:ssh`                                  | A folder with the archives of Node and uv                                    |
+
+A release also reads `KODA_RELEASE_PUBLIC_KEY` and the names of the signing accounts. They are in
+[`docs/release.md`](https://github.com/OpenKodaAI/koda/blob/main/docs/release.md).
+
+Koda sets two for a command that an agent runs: `KODA_AGENT` and `KODA_RUN`. A script can look at them to know who
+called it.

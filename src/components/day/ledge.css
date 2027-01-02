@@ -89,7 +89,7 @@
   --small: 0.18;
   --step: 34px;
   /* From the top edge of the status bar to its floor. */
-  --down: 39px;
+  --down: 47px;
   position: absolute;
   z-index: 45;
   inset-inline: 0;
@@ -205,7 +205,7 @@ html:not([data-js]) .ledge {
 }
 
 .walker-tag b {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .walker-tag span {
@@ -224,9 +224,9 @@ html:not([data-js]) .ledge {
   width: max-content;
   max-width: min(420px, 100vw - 24px);
   padding: 9px 16px;
-  border-radius: 20px 17px 22px 18px / 18px 21px 17px 20px;
-  background: var(--bg-surface);
-  box-shadow: 0 0 0 1.5px var(--fg);
+  border-radius: 18px;
+  background: var(--bg-overlay);
+  box-shadow: var(--shadow-float);
   color: var(--fg);
   font-size: 15px;
   font-weight: 500;
@@ -242,15 +242,14 @@ html:not([data-js]) .ledge {
 .walker-note::after {
   content: "";
   position: absolute;
-  top: calc(100% - 5px);
+  top: calc(100% - 6px);
   left: calc(50% - var(--shift));
-  width: 11px;
-  height: 11px;
+  width: 12px;
+  height: 12px;
   rotate: 45deg;
   translate: -50% 0;
-  border: solid var(--fg);
-  border-width: 0 1.5px 1.5px 0;
-  background: var(--bg-surface);
+  border-radius: 0 0 4px;
+  background: var(--bg-overlay);
 }
 
 .walker-note[data-open="true"] {

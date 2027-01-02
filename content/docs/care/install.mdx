@@ -1,0 +1,157 @@
+---
+title: Install and update
+summary: There is no published release of Koda yet, so an installer is one you build on your own computer. It is not signed, so your system objects once before the first start. Your data survives every new build you put on top.
+live: /settings/about
+source: docs/release.md
+---
+
+If you only want Koda running, `pnpm dev` is less work: see [Run it](/docs/start/run). This page is for having
+it among your programs.
+
+## Build an installer
+
+You need the code and its dependencies, as in [Run it](/docs/start/run), in a Git checkout. An installer is for
+the system and the processor of the computer that builds it. A Mac with Apple silicon builds the one for Macs
+with Apple silicon, and so on.
+
+On macOS and Linux:
+
+```bash
+KODA_PACKAGE_WITHOUT=all pnpm package
+```
+
+In PowerShell on Windows:
+
+```text
+$env:KODA_PACKAGE_WITHOUT = 'all'; pnpm package
+```
+
+The result is in the folder `release/`. To check that the package starts, run `pnpm package:smoke`
+(on a Linux computer without a screen, `xvfb-run -a pnpm package:smoke`).
+
+<Note title="Why the extra word">
+Koda carries small programs that it puts on [hosts](/docs/remote/hosts), one set per system. They are built
+apart, and `pnpm package` alone stops with "The package is missing" when it does not find all of them.
+`KODA_PACKAGE_WITHOUT=all` packs without the missing ones, and what needs them is then not available. To
+include those of your own system, run `pnpm helpers` first. It needs a C compiler, `musl-gcc` on
+Linux.
+</Note>
+
+## What comes out
+
+| System  | File                                          | Kind                                              |
+| ------- | --------------------------------------------- | ------------------------------------------------- |
+| macOS   | `Koda-<version>-mac-<arch>-unsigned.dmg`      | A disk image. Also a `.zip` with the same app     |
+| Windows | `Koda-Setup-<version>-<arch>-unsigned.exe`    | An installer for your account only, without administrator rights. You can choose the folder |
+| Linux   | `Koda-<version>-<arch>.deb`                   | A package for Ubuntu and Debian                   |
+| Linux   | `Koda-<version>-<arch>.AppImage`              | One file that runs without installing             |
+
+Two things are missing on some processors. Macs with Intel have no local model for search by meaning. Windows on
+ARM64 finds memory and documents by their words only.
+
+## The first start of an unsigned app
+
+A build of yours has no certificate, and macOS and Windows do not know you made it.
+
+| System  | What you see                                | What you do                                                                          |
+| ------- | ------------------------------------------- | ------------------------------------------------------------------------------------ |
+| macOS   | It refuses the first start                  | Open System Settings, **Privacy & Security**, and choose **Open Anyway**             |
+| Windows | It can warn that the app is not recognized  | Choose **More info**, then **Run anyway**                                            |
+
+On a Mac every new build is a new app to the system. macOS asks again for permissions such as screen recording,
+and may ask again before Koda reads its key in the keychain. Allow it, or Koda cannot open your
+[vault](/docs/safety/secrets).
+
+## Linux
+
+Take the `deb` on Ubuntu and Debian:
+
+```bash
+sudo apt install ./Koda-<version>-<arch>.deb
+```
+
+It puts the app in `/opt/Koda` and the command `koda` in your path. It recommends `bubblewrap` and `socat`, the
+two programs of the [sandbox](/docs/safety/sandbox), and `apt` installs them along. It also installs the AppArmor
+profile `/etc/apparmor.d/dev.koda.app` where the system supports it.
+
+An AppImage cannot do any of that. Install the two programs yourself:
+
+```bash
+sudo apt install bubblewrap socat
+```
+
+On Ubuntu 23.10 and later the AppImage also says **Koda cannot start safely here** and ends, because the system
+gives user namespaces only to programs with a profile. Use the `deb`, or write a profile for the file. The steps
+are in [docs/linux-sandbox.md](https://github.com/OpenKodaAI/koda/blob/main/docs/linux-sandbox.md). Do not keep the
+file in `~/Downloads` with such a profile, because anything that lands there and fits the name gets the same right.
+
+## Where things are
+
+| What                     | macOS                                  | Windows                | Linux              |
+| ------------------------ | -------------------------------------- | ---------------------- | ------------------ |
+| Your data                | `~/Library/Application Support/Koda`   | `%APPDATA%\Koda`       | `~/.config/Koda`   |
+| Data of `pnpm dev`       | `~/Library/Application Support/Koda Dev` | `%APPDATA%\Koda Dev` | `~/.config/Koda Dev` |
+| Files your agents make, projects, worktrees | `~/Koda`            | `%USERPROFILE%\Koda`   | `~/Koda`           |
+| MCP servers Koda installed | `~/Library/Application Support/Koda MCP` | `%LOCALAPPDATA%\Koda MCP` | `~/.local/share/koda-mcp` |
+
+On Linux, `XDG_CONFIG_HOME` and `XDG_DATA_HOME` move the first two and the last one.
+
+## Update
+
+### A build of your own
+
+It never looks for updates. **Settings → About** says **Updates are off in development builds.** To update, get
+the new code, build again and install on top:
+
+```bash
+git pull
+```
+
+```bash
+pnpm install
+```
+
+Then `pnpm package` as above. Your data stays where it is. When a new version changes the format of the database,
+Koda shows **Updating your data…** at the start and copies the database first.
+
+### A published build
+
+The updater is in the code, and works in a build that carries a release key. What it does depends on the package.
+
+| Package                                    | What Koda does                                                                        |
+| ------------------------------------------ | ------------------------------------------------------------------------------------- |
+| Signed for macOS or Windows, or an AppImage | Downloads the new version and puts it in when you quit, or with **Restart to update** |
+| Not signed, or a `deb`                     | Tells you. **Download** opens the page of the release                                 |
+
+It looks 30 seconds after the start and then every six hours, or when you press **Check now**. The file it reads
+is signed, and Koda does not use an update that fails the check.
+
+| Setting in **About**  | Default    | What it does                                                                          |
+| --------------------- | ---------- | ------------------------------------------------------------------------------------- |
+| **Update by itself**  | On         | Koda downloads a new version and puts it in when you quit                             |
+| **Versions**          | **Stable** | **Beta** versions come earlier and can have more faults                               |
+
+An update never stops an agent without asking. If some are working, Koda says how many and offers **Restart when
+idle**, **Stop agents and update** and **Cancel**. What you stop you can resume afterwards.
+
+### Going back
+
+Before an update changes the database, Koda keeps one copy of it as it was. If the new version keeps stopping, Koda
+offers **Go back to Koda** with the earlier version. You lose what was written since the update. Your current data
+stays as a backup, and you install the earlier version by hand. Koda does not offer that new version again by
+itself: **About** shows it with **Install anyway**.
+
+## Uninstall
+
+1. Open **Settings → Privacy & data → Danger zone** and press **Remove Koda**. Do this before you delete the app.
+   It cancels the times at which Koda wakes the computer and takes it out of the programs that open when you sign
+   in.
+2. If Koda is on your hosts, decide about **Remove Koda from these hosts first**. Deleting the app on your computer
+   does not touch them.
+3. Tick **Also delete my Koda data** only if you want agents, conversations, settings and saved keys gone. You type
+   `DELETE` to confirm, and it cannot be undone.
+4. Quit Koda and delete the app, or remove it the way your system does.
+
+The Windows uninstaller asks about your data too, and keeps it unless you tick the box. Removing the `deb` keeps it
+as well. The folder `~/Koda` with the files of your agents is left alone in every case here.
+[Back up and move](/docs/care/backup) says how to take your data with you.

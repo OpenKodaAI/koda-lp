@@ -1,0 +1,1 @@
+var e=(e,t)=>JSON.stringify(e)===JSON.stringify(t);function t(t,n){let r=Object.keys(n).filter(r=>!e(t[r],n[r]));return Object.fromEntries(r.map(e=>[e,n[e]]))}function n(e,t,n){let r=n.filter(n=>t.includes(n)||!e.includes(n));return[...r,...t.filter(t=>!e.includes(t)&&!r.includes(t))]}export{n,t};

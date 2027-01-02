@@ -1,0 +1,1 @@
+import{Il as e,Kr as t}from"./index-ti8oO9X8.js";function n(n){let{t:r}=e(`computer`);return t(n).data?.name??r(`unknownAgent`)}export{n as t};

@@ -1,0 +1,339 @@
+---
+title: Every setting
+summary: The whole of Settings on one page, with what each row does, where it starts and how far it goes. Search this page with your browser, or press ⌘ F or Ctrl F inside Settings.
+live: /settings/safety
+source: src/contracts/settings/general.ts
+---
+
+The tables follow the pages of the app. How those pages work is in [Settings](/docs/work/settings).
+
+- **Starts as** is the value after installing. A dash means a button, a list, or something you fill in.
+- **Range** is the lowest and the highest value Koda accepts, or the choices.
+- *Computer only* means that a paired phone cannot change it.
+
+## General
+
+### You
+
+| Setting           | What it does                                                             | Starts as | Range             |
+| ----------------- | ------------------------------------------------------------------------ | --------- | ----------------- |
+| **Display name**  | The name agents and messages use for you                                 | —         |                   |
+| **Email**         | Optional. Offered when you make a Git profile                            | Empty     |                   |
+| **Profile photo** | Koda crops it to a square and removes its metadata                       | —         | PNG, JPEG or WebP |
+
+### When Koda opens
+
+| Setting                     | What it does                                                                                       | Starts as             | Range                                                                |
+| --------------------------- | -------------------------------------------------------------------------------------------------- | --------------------- | -------------------------------------------------------------------- |
+| **Launch at login**         | Starts Koda with your system. *Computer only*                                                      | Off                   | On, off                                                              |
+| **Keep the computer awake** | No sleep while Koda is open. The screen still turns off, and a closed lid wins. When off, Koda holds the computer awake only while an agent works. *Computer only* | On | On, off |
+| **Default landing page**    | What you see first                                                                                 | **Where I left off**  | **Where I left off**, **Inbox**, **New chat**, **Tasks**, **Agents** |
+
+### Conversations and files
+
+| Setting                     | What it does                                                                                             | Starts as       | Range                                                       |
+| --------------------------- | -------------------------------------------------------------------------------------------------------- | --------------- | ----------------------------------------------------------- |
+| **Send messages with**      | The other combination makes a new line                                                                   | <Keys of="enter" /> | <Keys of="enter" /> or <Keys of="mod enter" />          |
+| **Confirm before closing**  | Asks when you quit while agents work. *Computer only*                                                    | On              | On, off                                                     |
+| **Default permission mode** | The [mode](/docs/safety/permissions) of new agents and conversations. *Computer only*                     | **Ask first**   | **Ask first**, **Auto-edit**, **Full access**, **Plan only** |
+| **Workspace folder**        | Where Koda keeps projects, attachments and exports. *Computer only*                                      | `~/Koda`        | A folder                                                    |
+
+### Language and region
+
+| Setting         | What it does                                                       | Starts as                                | Range                                                                    |
+| --------------- | ------------------------------------------------------------------ | ---------------------------------------- | ------------------------------------------------------------------------ |
+| **Language**    | The language of the app                                            | The language of your system, or English  | English, Português (Brasil)                                              |
+| **Date format** | How dates look                                                     | **Follows the language**                 | Also day first, month first, or ISO 8601                                 |
+| **Time format** | 12 or 24 hours                                                     | 12 hours in English, 24 in Portuguese    | 12h, 24h                                                                 |
+| **Timezone**    | The zone for schedules, quiet hours and the start of a day         | **Automatic**                            | Automatic or a zone from the list                                        |
+
+## Appearance
+
+These belong to the device you hold, so your phone can look different from your computer.
+
+| Setting                 | What it does                                          | Starts as                      | Range                                   |
+| ----------------------- | ----------------------------------------------------- | ------------------------------ | --------------------------------------- |
+| **Theme**               | Colors of the app                                     | **System**                     | **Dark**, **Light**, **System**         |
+| **Agent activity**      | How much of an agent's steps the chat shows           | **Normal**                     | **Compact**, **Normal**, **Verbose**    |
+| **Density**             | Room between rows                                     | **Comfortable**                | **Comfortable**, **Compact**            |
+| **Interface font size** | Size of the text                                      | 13 px                          | 12–15 px                                |
+| **Chat width**          | Width of a conversation                               | **Comfortable**                | **Narrow**, **Comfortable**, **Wide**   |
+| **Usage shown as**      | Whether limits count up or down                       | **Used**                       | **Used**, **Remaining**                 |
+| **Animate agents**      | Faces blink and move                                  | On                             | On, off                                 |
+| **Reduce motion**       | Fewer animations                                      | What your system says          | On, off                                 |
+
+## Notifications
+
+| Setting                                                       | What it does                                                                                       | Starts as              | Range                          |
+| ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ---------------------- | ------------------------------ |
+| **Needs you**, **Agent finished**, **Agent failed**, **Mentions** | Which events may interrupt you                                                                 | On                     | On, off, each                  |
+| **Sounds**                                                    | A sound with a notification                                                                        | Off                    | On, off                        |
+| **Do not disturb schedule**                                   | Silence between two times. **Needs you** still comes through. The same time twice means all day     | Off, 22:00 to 08:00    | Two times                      |
+| **Badge the app icon**                                        | The number on the icon                                                                             | On                     | On, off                        |
+| **Tell my devices after**                                     | How long a notification waits before it goes to your paired devices                                | 3 minutes              | **Never**, **Right away**, up to 60 minutes |
+| **Count me as away after**                                    | Time without mouse or keyboard                                                                     | 60 seconds             | 15–600 seconds                 |
+
+## Shortcuts
+
+A list and not a set of values. It has [a page of its own](/docs/reference/shortcuts).
+
+## Agents
+
+### Runs
+
+| Setting                       | What it does                                                                                   | Starts as               | Range                            |
+| ----------------------------- | ---------------------------------------------------------------------------------------------- | ----------------------- | -------------------------------- |
+| **Workspace lead**            | Picks who does the work when you let the lead decide                                           | None                    | Any agent that is not archived   |
+| **Everyone reads the channel** | When you name nobody, the agents whose role fits answer. When off, only the lead does          | On                      | On, off                          |
+| **Runs at the same time**     | Other runs wait in line                                                                        | 6                       | 1–32                             |
+| **Resume interrupted runs**   | After Koda closes unexpectedly. *Computer only*                                                | **When it is safe**     | **When it is safe**, **Never**   |
+| **Archived agents**           | Agents you put away, with **Bring back**                                                       | —                       |                                  |
+
+### Tool limits and channel limits
+
+| Setting                            | What it does                                                                     | Starts as       | Range            |
+| ---------------------------------- | -------------------------------------------------------------------------------- | --------------- | ---------------- |
+| **Load tools on demand above**     | Past this size, agents search for the tools they need                            | 15,000 tokens   | 0–50,000 tokens  |
+| **Keep deleted files for**         | After this they cannot be brought back. *Computer only*                          | 7 days          | 1–30 days        |
+| **Assignments per request**        | How much work a lead may hand out for one request                                | 8               | 1–20             |
+| **Agents working in one channel**  | Others wait for their turn                                                       | 2               | 1–8              |
+| **Levels of delegation**           | How far work may be passed on from agent to agent                                | 2               | 1–3              |
+| **Helpers per run**                | How many agents one run may ask for help                                         | 8               | 1–20             |
+
+### Memory
+
+| Setting                    | What it does                                                                                            | Starts as | Range   |
+| -------------------------- | ------------------------------------------------------------------------------------------------------- | --------- | ------- |
+| **Search mode**            | Text finds exact terms. Hybrid also finds related meanings, and needs one of the two searches below      | Text only |         |
+| **Local search model**     | Finds related meanings on your computer and sends nothing. It is a download                             | —         |         |
+| **Provider search**        | Uses a connected provider instead. Memory entries, excerpts and searches go to that provider             | Off       |         |
+| **Text recognition**       | Reads images and scanned pages, offline. It is a download                                                | —         |         |
+| **Consolidate memories**   | Combines similar memories. Pinned ones stay as they are                                                  | On        | On, off |
+
+### Automations
+
+| Setting                                   | What it does                                                                                                                                | Starts as     | Range                                     |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ----------------------------------------- |
+| **Runs per hour**                         | All automations together. Later runs wait or are skipped                                                                                    | 100           | 10–300                                    |
+| **Pause an automation after**             | Failures in a row before it pauses                                                                                                          | 5             | 2–20                                      |
+| **Wake this computer to run**             | One timer for the next schedule in the coming 24 hours. It works on Windows only. *Computer only*                                           | Off           | On, off                                   |
+| **Check integrations every**              | For services that cannot send events                                                                                                        | 60 seconds    | 30–900 seconds. Jira: 120 or more         |
+| **Look for missed events every**          | For services that do send them                                                                                                              | 15 minutes    | 5–60 minutes                              |
+| **Webhook address**                       | The address of your tunnel. Without one, only programs on this computer reach your webhooks. *Computer only*                                | Empty         | Starts with `https://`, without a path    |
+| **Webhook port**                          | Open on this computer only while an automation has a webhook. *Computer only*                                                               | 47823         | 1024–65535                                |
+| **Receive webhooks through the relay**    | For computers without a tunnel. Whoever runs the relay can read the content. Slack and WhatsApp need a tunnel. *Computer only*               | Off           | On, off                                   |
+| **Webhooks of connected apps**            | What services send to this address, and whether it arrives                                                                                   | —             |                                           |
+
+## Safety
+
+A paired phone can read this page and press the kill switch. Everything else here changes on the computer.
+
+| Setting                          | What it does                                                                                     | Starts as                          | Range                                    |
+| -------------------------------- | ------------------------------------------------------------------------------------------------ | ---------------------------------- | ---------------------------------------- |
+| **Kill switch**                  | Pauses every agent at once and starts nothing new. Nothing is lost                               | Released                           | **Stop all**, **Release**                |
+| **Changes made outside Koda**    | What something other than Koda changed in these settings, for you to review                      | —                                  |                                          |
+| **Rules**                        | Let an action through without asking, or always ask first                                        | None                               |                                          |
+| **Hosts that commands may reach** | Network addresses for commands in the [sandbox](/docs/safety/sandbox)                            | Package registries, GitHub, GitLab | **Download only**, **Can receive data**  |
+| **Trusted folders**              | Folders outside the workspace folder where agents may work                                       | None                               |                                          |
+
+### Budgets
+
+| Setting                         | What it does                                                                                                   | Starts as                               | Range                                         |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------- | --------------------------------------- | --------------------------------------------- |
+| **Budget of a run**             | What one run, with everything it starts, may use before Koda asks you. It counts subscriptions **At API prices** | $5, and 2,000,000 tokens where no price is known | $0.01–$1,000, and 100,000–100,000,000 tokens |
+| **Budget of an agent per day**  | What each agent may use in one day. It counts the **Billed cost**                                              | $25                                     | $0.01–$10,000                                 |
+| **Budgets for one agent**       | Replaces the two above for that agent                                                                          | None                                    | The same                                      |
+
+The budget of the month is in [Usage and budgets](/docs/connect/usage).
+
+### How long approvals stay open
+
+| Setting                     | What it does                                                        | Starts as               | Range                |
+| --------------------------- | ------------------------------------------------------------------- | ----------------------- | -------------------- |
+| **While you are here**      | After this, a request expires and the run stays paused              | 1,440 minutes (a day)   | 60–10,080 minutes    |
+| **When nobody is there**    | For runs that started by themselves, such as automations            | 30 minutes              | 5–240 minutes        |
+| **Calls from other apps**   | For actions that another app asked for and is waiting on            | 10 minutes              | 1–60 minutes         |
+
+### Run limits
+
+| Setting                       | What it does                                                         | Starts as    | Range           |
+| ----------------------------- | -------------------------------------------------------------------- | ------------ | --------------- |
+| **Longest unattended run**    | A run that nobody watches asks before it goes on past this           | 30 minutes   | 1–240 minutes   |
+| **Same action in a row**      | Koda refuses the next one after this many                            | 3            | 2–10            |
+| **Refused repeats**           | A run stops after this many refusals of a repeated action            | 3            | 1–10            |
+| **Failed actions in a row**   | Koda asks you before the run goes on                                 | 10           | 3–50            |
+| **Tasks that start tasks**    | How many steps deep one task may start another by itself             | 2            | 1–3             |
+| **Tasks started by one run**  | How many tasks may start by themselves because of one run            | 5            | 0–20            |
+
+### Sandbox and log
+
+| Setting                            | What it does                                                                | Starts as  | Range                        |
+| ---------------------------------- | --------------------------------------------------------------------------- | ---------- | ---------------------------- |
+| **Where commands run**             | Whether the sandbox works here and on each host                             | —          |                              |
+| **More folders commands may read** | Protected paths stay closed                                                 | None       | Up to 100 full paths         |
+| **More protected paths**           | No agent may read or change these                                           | None       | Up to 200, with `*` and `**` |
+| **Decision log**                   | Every action that Koda allowed, asked about or blocked, and why             | —          |                              |
+| **Keep decisions for**             | How long the log goes back                                                  | 90 days    | 7–3,650 days                 |
+
+## Computer use
+
+Everything here changes only on the computer. The page about [browsers and screens](/docs/work/computer-use) explains when you need it.
+
+### Browser
+
+| Setting                            | What it does                                                            | Starts as                  | Range                                                              |
+| ---------------------------------- | ----------------------------------------------------------------------- | -------------------------- | ------------------------------------------------------------------ |
+| **Let agents use a browser**       | A browser of its own, with none of your sign-ins                        | On                         | On, off                                                            |
+| **Browser**                        | Which one. The one from Koda is a download of about 170 MB              | **Chromium from Koda**     | **Chromium from Koda**, **Google Chrome**, **Microsoft Edge**      |
+| **Hide the browser window**        | You can still watch it in the conversation                              | Off                        | On, off                                                            |
+| **Close an unused browser after**  | It opens again when the agent needs it                                  | 10 minutes                 | 1–60 minutes                                                       |
+| **Longest browser session**        | It ends after this time, also while the agent works                     | 60 minutes                 | 1–240 minutes                                                      |
+| **Wait for you in the page**       | How long an agent waits after it asks you to act in its page            | 30 minutes                 | 5–240 minutes                                                      |
+| **Keep pictures of actions**       | In the chat too. 0 keeps them as long as the conversation               | 30 days                    | 0–365 days                                                         |
+| **Browser profiles**               | Each one keeps its own sign-ins, cookies and downloads                  | —                          |                                                                    |
+| **Saved sign-ins**                 | An agent fills them in on their own site, and you answer each time      | None                       |                                                                    |
+
+### This computer
+
+| Setting                                 | What it does                                                                                       | Starts as    | Range               |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------- | ------------ | ------------------- |
+| **Let agents control this computer**    | An agent can use every app. It asks before each session                                            | Off          | On, off             |
+| **Screen recording permission**, **Accessibility permission** | What your system allows, with a button to its settings                       | —            |                     |
+| **Use a virtual mouse and keyboard**    | For Linux desktops that offer no permission. The input reaches every window, also the lock screen  | Off          | On, off             |
+| **Longest session on this computer**    |                                                                                                    | 30 minutes   | 1–120 minutes       |
+| **Most actions in one session**         |                                                                                                    | 300          | 10–2,000            |
+| **Pause between keys**                  | Raise it when an app misses letters                                                                | 8 ms         | 0–50 ms             |
+
+## Providers
+
+| Setting                            | What it does                                                                                              | Starts as    | Range            |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------- | ------------ | ---------------- |
+| **Connected providers**            | Each opens its page under [Model providers](/docs/connect/providers)                                      | None         |                  |
+| **Retries**                        | When a provider is busy or the network fails                                                              | 4            | 0–8              |
+| **Connection test limit**          | How long a test may take                                                                                  | 20 seconds   | 5–60 seconds     |
+| **Refresh the model list every**   | Names, prices and limits of the models                                                                    | 24 hours     | 6–168 hours      |
+| **Agent CLIs**                     | Claude Code, ChatGPT (Codex), GitHub Copilot, Grok Build and agents that speak ACP. *Computer only*        | All off      | On, off, each    |
+| **Simultaneous CLI processes**     | Others wait. *Computer only*                                                                              | 8            | 1–32             |
+| **Stop idle processes after**      | *Computer only*                                                                                           | 10 minutes   | 1–60 minutes     |
+| **Maximum time per turn**          | Also applies when a CLI reports no usage. *Computer only*                                                 | 30 minutes   | 1–240 minutes    |
+
+## Integrations
+
+| Setting                       | What it does                                                                                                                                      | Starts as | Range   |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ------- |
+| **Connected integrations**    | Each opens its page under [Integrations](/docs/connect/integrations)                                                                              | None      |         |
+| **MCP Apps (Labs)**           | Interactive results from MCP servers. On a paired device, an app can send what it shows, or what you type, to another site. *Computer only*        | Off       | On, off |
+| **Node.js and uv**            | The programs that MCP servers need, and which copy Koda uses first. *Computer only*                                                               | Yours first |       |
+| **Sources**                   | Linear teams and Jira projects whose issues are [tasks](/docs/work/workflow) here                                                                 | None      |         |
+
+### Git
+
+| Setting                           | What it does                                                              | Starts as             | Range                                                          |
+| --------------------------------- | ------------------------------------------------------------------------- | --------------------- | -------------------------------------------------------------- |
+| **Git profiles**                  | Who signs the work: account, author name, email and signing key           | None                  |                                                                |
+| **Default branch prefix**         | Put before the name of a new branch                                       | `koda/`               | Up to 32 letters, digits and `.` `_` `/` `-`                   |
+| **Co-author agent commits**       | Adds the agent as a `Co-authored-by` trailer                              | On                    | On, off                                                        |
+| **Open pull requests as draft**   | You mark them as ready                                                    | On                    | On, off                                                        |
+| **Projects folder**               | Where clones go. *Computer only*                                          | `~/Koda/projects`     | A folder                                                       |
+| **Create worktrees in**           | Where separate copies of a branch go. *Computer only*                     | `~/Koda/worktrees`    | A folder                                                       |
+| **Clean up merged worktrees**     | Only idle ones without changes. *Computer only*                           | **Off**               | **Off**, after 1, 7 or 30 days                                 |
+| **Auto-fetch interval**           | How often Koda asks the remote for news                                   | **Every 15 minutes**  | **Never**, every 5 or 15 minutes, every hour                   |
+| **Terminal scrollback**           | How far back a terminal remembers                                         | 10,000 lines          | 1,000–100,000 lines                                            |
+
+## Devices
+
+Everything here changes only on the computer that runs Koda.
+
+### Computers over SSH
+
+| Setting                               | What it does                                                             | Starts as   | Range           |
+| ------------------------------------- | ------------------------------------------------------------------------ | ----------- | --------------- |
+| **SSH hosts**                         | The [computers](/docs/remote/hosts) Koda reaches                         | None        |                 |
+| **Run on its own**                    | Automations on a [host](/docs/remote/host-service) while this computer is off | Off    | For each host   |
+| **Pause runs on a host after**        | While your computer is away. Hosts learn it when they connect            | 24 hours    | 1–168 hours     |
+| **Stop Koda on a host after**         | When the host has no connection and no work                              | 24 hours    | 1–168 hours     |
+| **Keep closed sessions on a host for** | The conversation stays on your computer                                 | 7 days      | 1–30 days       |
+| **Look for changed files every**      | For hosts that cannot report changes themselves                          | 5 seconds   | 2–60 seconds    |
+| **Hosts to clean up**                 | Automations, credentials and access that Koda left on a host             | —           |                 |
+
+### Remote access
+
+| Setting                      | What it does                                                                                              | Starts as                | Range                                                                                   |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------ | --------------------------------------------------------------------------------------- |
+| **Allow remote access**      | Only devices that you pair can connect                                                                    | Off                      | On, off                                                                                 |
+| **Reach this Koda via**      | The [way in](/docs/remote/reach). Another address means pairing again                                     | **This computer only**   | **This computer only**, **Tailscale**, **Tunnel**, **Local network**, **Relay**         |
+| **Public address**           | The address of your tunnel                                                                                | Empty                    | Starts with `https://`, without a path                                                  |
+| **Client address header**    | The header in which your tunnel names the device                                                          | Empty                    | A header name                                                                           |
+| **Relay URL**                | The address of the relay that you or your team run                                                        | Empty                    | Starts with `https://`                                                                  |
+| **Port**                     | Where Koda listens                                                                                        | 7319                     | 1024–65535                                                                              |
+| **Certificate**              | The fingerprint to compare when the browser of the device warns you                                       | Made when needed         |                                                                                         |
+| **Keep this computer awake** | Shown only when **Keep the computer awake** in **General** is off                                         | Off                      | On, off                                                                                 |
+| **Connections expire**       | When a device has to pair again                                                                           | Never                    | Never, or after 1, 7, 30, 90 or 365 days                                                |
+| **Paired devices**           | Who can connect, and what each one may do                                                                 | None                     |                                                                                         |
+
+## Privacy & data
+
+On a paired phone you can read this page and clear the caches. The rest is for the computer that runs Koda.
+
+### Diagnostics
+
+| Setting                       | What it does                                                                       | Starts as                       | Range                                     |
+| ----------------------------- | ---------------------------------------------------------------------------------- | ------------------------------- | ----------------------------------------- |
+| **Send crash reports**        | Turning it off deletes those not sent yet                                          | Off                             | On, off                                   |
+| **Address for crash reports** | Another place to send them                                                         | Empty: the one of your version  | A Sentry project, or a server like Sentry |
+| **Export diagnostics**        | A zip for a bug report. Koda sends it nowhere                                      | —                               |                                           |
+| **Crash reports folder**      | What Koda keeps on this computer about its crashes                                 | —                               |                                           |
+
+### Data and keys
+
+| Setting                                 | What it does                                                                                    | Starts as   | Range           |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------- | ----------- | --------------- |
+| **Data folder**                         | Where everything is. Koda encrypts only keys and secrets                                        | —           |                 |
+| **Export all data**                     | Conversations, agents, memory and settings as a zip                                             | —           | With or without workspace files |
+| **Protection of the vault**             | What opens the keys that Koda saved                                                             | —           |                 |
+| **Recovery passphrase**                 | Opens the vault when this computer no longer can                                                | Not set     |                 |
+| **Rotate the vault key**                | Encrypts every saved secret again with a new key                                                | —           |                 |
+| **Images that load without asking**     | Hosts whose images a conversation loads by itself                                               | None        |                 |
+| **Security log**                        | What happened to keys, folders, devices and hosts, and who did it                               | —           |                 |
+
+### Backups
+
+| Setting                              | What it does                                                          | Starts as | Range   |
+| ------------------------------------ | --------------------------------------------------------------------- | --------- | ------- |
+| **Automatic backups**                | One copy a day                                                        | On        | On, off |
+| **Daily backups to keep**            | What you delete stays in a backup until it expires                    | 7         | 1–30    |
+| **Local backups**                    | Make one now, or restore one. Restoring replaces the current data and restarts Koda | —  |   |
+| **Import from a workspace export**   | Add some of its agents, or replace everything with it                 | —         |         |
+| **Last import or restore**           | What it turned off, to check again                                    | —         |         |
+
+### Maintenance
+
+| Setting                                | What it does                                                                     | Starts as      | Range                                        |
+| -------------------------------------- | -------------------------------------------------------------------------------- | -------------- | -------------------------------------------- |
+| **Agent storage**                      | Counts again how much agents use                                                 | —              |                                              |
+| **Agent caches**                       | Clears cached copies and previews of this device                                 | —              |                                              |
+| **Workspace storage limit**            | At the limit new files are refused. Nothing is deleted                           | **No limit**   | **No limit**, 5, 10, 25, 50, 100, 250, 500 GB |
+| **Keep detailed usage for**            | After this, only hourly totals stay                                              | 400 days       | 90–3,650 days                                |
+| **Refresh the model list online**      | A public list from models.dev. Off uses the built-in one                         | On             | On, off                                      |
+| **Check the database**                 | Looks for damage. Also runs by itself every week                                 | —              |                                              |
+| **Lists and search**                   | Builds them again, for when something is missing or numbers do not add up        | —              |                                              |
+
+### Danger zone
+
+| Setting                              | What it does                                                          |
+| ------------------------------------ | --------------------------------------------------------------------- |
+| **Clear memory for all agents**      | Agents forget what they learned. Conversations stay                   |
+| **Delete all data**                  | Everything Koda stored on this computer                               |
+| **Remove Koda from this computer**   | What to do before you delete the app                                  |
+
+## About
+
+| Setting               | What it does                                                                                        | Starts as    | Range                  |
+| --------------------- | --------------------------------------------------------------------------------------------------- | ------------ | ---------------------- |
+| **Check for updates** | Looks now                                                                                           | —            |                        |
+| **Update by itself**  | Downloads a new version and puts it in when you quit. Shown where Koda can install it. *Computer only* | On        | On, off                |
+| **Versions**          | Beta versions come earlier and can have more faults. *Computer only*                                | **Stable**   | **Stable**, **Beta**   |
+| **This build**        | Version, commit and date, to copy into a report                                                     | —            |                        |
+| **Logs folder**       | Where the logs are                                                                                  | —            |                        |
+
+**Changelog**, **License**, **Third-party notices** and **Source code** open what they say.

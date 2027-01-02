@@ -1,0 +1,139 @@
+---
+title: Storage
+summary: Everything Koda knows is in one SQLite file and a folder of blobs on your computer. One thread writes, others read, and every change leaves a numbered line that the interface follows.
+source: docs/spec/logic/L02-storage.md
+---
+
+The data folder holds the database, the files that people and agents brought in, and what Koda needs to get out of
+trouble. There is no server behind it. What you can do with it from the app is in [Your data](/docs/safety/data) and
+[Back up and move](/docs/care/backup); this page is how it works.
+
+## The folders
+
+| Folder                    | macOS                                       | Windows                   | Linux                     |
+| ------------------------- | ------------------------------------------- | ------------------------- | ------------------------- |
+| The app's data            | `~/Library/Application Support/Koda`        | `%APPDATA%\Koda`          | `~/.config/Koda`          |
+| The app from `pnpm dev`   | `…/Koda Dev`                                | `…\Koda Dev`              | `…/Koda Dev`              |
+| A Core without a window   | `~/Library/Application Support/koda-core`   | `%LOCALAPPDATA%\koda-core` | `~/.local/share/koda-core` |
+| Work of agents, worktrees | `~/Koda`                                    | `%USERPROFILE%\Koda`      | `~/Koda`                  |
+| MCP servers and their runtimes | `~/Library/Application Support/Koda MCP` | `%LOCALAPPDATA%\Koda MCP` | `~/.local/share/koda-mcp` |
+
+On Linux, `XDG_CONFIG_HOME` and `XDG_DATA_HOME` win when they are set. `KODA_DATA_DIR` moves the data of a headless Core or
+of an unpackaged app; a packaged Koda ignores it. On macOS and Linux only your account may open the data folder, and no tool of an agent
+may open it anywhere.
+
+Inside it:
+
+| Path                                 | What                                                                                 |
+| ------------------------------------ | ------------------------------------------------------------------------------------ |
+| `koda.db`, `koda.db-wal`, `koda.db-shm` | The database                                                                      |
+| `koda.lock`, `koda.lock.json`        | Who holds this folder. The lock counts; the JSON only tells a person                 |
+| `blobs/sha256/…`                     | Files, named by their SHA-256                                                        |
+| `backups/`                           | `daily/`, `manual/`, `pre-migrate/`, and the copies around an update                 |
+| `trash/`                             | Files that a tool deleted, for 7 days (`tools.trashRetentionDays`)                   |
+| `logs/`, `crash/`, `Crashpad/`       | Logs for 14 days or 200 MiB; the newest 20 crash summaries; crash dumps              |
+| `cache/`, `tmp/`, `jobs/`            | What can be made again, work in progress, the output of background commands          |
+| `runtimes/`, `browser-profiles/`, `ms-playwright/` | Homes for agent CLIs, browser profiles of agents, the Chromium they use |
+
+## The database
+
+212 tables and six full-text indexes, every table `STRICT`, behind `better-sqlite3`. SQL is written by hand in the module that owns
+the table, and no other module touches it. Ids are text with a prefix, time is UTC milliseconds, money is whole millionths of a dollar.
+A row that can be edited carries a version: send an old one back and the command fails with `db.conflict`, instead of
+quietly undoing what somebody else did.
+
+SQLite runs in WAL mode with foreign keys on, and needs version 3.45 or newer, which comes with the driver.
+
+**One writer.** There is a single writing connection, on the Core's own thread. `db.write(fn)` runs `fn` inside one
+`BEGIN IMMEDIATE … COMMIT`, and `fn` may not wait for anything. Long jobs write in small batches and
+let other work in between.
+
+**Two readers.** Reports, search, integrity checks and backups run on up to two reader threads, each with a read-only connection. A module lists
+these reads in its `reads.ts`. A read has 30 seconds, and a thread without work closes after a minute.
+
+**How sure is a commit?** In WAL mode a commit survives a crash of Koda, and the last few may be lost when the
+power goes. One case cannot live with that: the note that a tool with outside effects is about to run. `db.writeDurable` forces
+that one to the disk, because [recovery](/docs/inside/runs#after-a-crash) depends on it.
+
+**Search.** Messages, tasks, memories, skills, knowledge and tool descriptions are indexed with FTS5, which ignores accents.
+Vectors for search by meaning live in tables of `sqlite-vec`. If that extension does not load, searches
+find words only, and nothing else changes.
+
+## Migrations
+
+A migration is a TypeScript file with an id and hand-written SQL, in
+[`src/core/db/migrations`](https://github.com/OpenKodaAI/koda/tree/main/src/core/db/migrations). There are 87, and the id says when and whose:
+`20261214000400_agents_init`. They only go forward.
+
+When the Core starts:
+
+1. A database with a migration that this Koda does not know is refused. A newer app wrote it, and guessing would be worse.
+2. An applied migration whose checksum changed is refused. So never edit one that has shipped: write the next.
+3. If some are waiting, the Core checks that there is room, copies the whole database and applies each one in its own transaction.
+
+The newest three of those copies stay. After an update of the app the copy has another name,
+`pre-update-<version>-<time>.db`, and is what "go back to the version before" restores. Tests upgrade a real older database and compare the result with a fresh one.
+
+## The change feed
+
+A change and the line that announces it commit together, in the table `change_feed`. That gives the interface one number
+to remember. Events for the inbox, search and triggers work the same way: each reader keeps its position in
+`event_cursors`, and moves it in the transaction that handled the event, so a crash loses nothing and repeats nothing that counts.
+The rules are in [The contract](/docs/inside/contract#the-change-feed).
+
+## Blobs
+
+A file is streamed to a temporary place while it is hashed, then renamed to its hash. Two identical files are one. A blob is
+alive while a row in `blob_refs` points to it; 24 hours after the last one goes, a job deletes it. While a recent backup may still need it, the
+job waits up to 8 days. Once a week a sample is hashed again, and a file that no longer matches its name is marked and not opened.
+
+The interface never gets a path. It asks for `koda-blob://<id>`, and main serves it after the Core agrees.
+
+## The vault
+
+The vault has no file of its own. A secret is a row in `secrets`, sealed with AES-256-GCM and tied to its id, its kind and
+its key, so a value copied to another row does not open. The key that seals them, 32 random bytes, is in `vault_keys`, itself wrapped:
+
+| Where                         | The key is wrapped by                                                       |
+| ----------------------------- | --------------------------------------------------------------------------- |
+| The desktop                   | The system's key store: Keychain, DPAPI, or a Linux secret service          |
+| Without one, or if you choose | A passphrase of at least 12 characters, through scrypt                      |
+| A host that runs on its own   | `vault.key`, a file beside that host's data folder, never inside it         |
+
+The rest of the database is plain text on your disk. Full-disk encryption is what protects it from
+somebody with your laptop, and the app says so too. What the vault means for you is in [Keys and the vault](/docs/safety/secrets).
+
+Rows that give permission, such as rules, trusted folders, budgets and an agent's permission mode, carry a signature made with a
+key from the vault. A row that somebody changed from outside does not verify, and counts as its strictest default.
+
+## Backups
+
+| Copy             | When                                                          | Kept                         |
+| ---------------- | ------------------------------------------------------------- | ---------------------------- |
+| Daily            | Once a day, while `backup.auto` is on                         | The newest 7 (`backup.keep`, 1 to 30) |
+| Manual           | When you ask, and before every restore and import             | Until you delete it          |
+| Before migrating | Before any migration                                          | The newest 3                 |
+| Before an update | At the first start of a new version that has migrations       | Until the next update        |
+
+A backup is the database alone, made with `VACUUM INTO`. Blobs stay where they are. A restore keeps the current
+database, puts the other one in place with a single rename, and gives it a new *epoch*, so that every window drops what it
+knew and no old run starts again. A crash in the middle leaves you with the old database or the new one, and never with half of each.
+
+An **export** is different: a `.koda.zip` with the database, the blobs and a manifest of hashes, and without secrets, keys or paired devices.
+
+## Checks and housekeeping
+
+| Job                                        | How often                                          |
+| ------------------------------------------ | -------------------------------------------------- |
+| `quick_check`                              | After a start that follows a crash, and after meeting a damaged page |
+| Full integrity check, foreign keys, text indexes, sample of blobs | Every week                  |
+| Prune the change feed                      | Every 10 minutes                                   |
+| Delete blobs without an owner              | Every 6 hours                                      |
+| Old events, logs, inbox items, trash       | Every day. Events 90 days, audit events 365        |
+| Measure each agent's storage               | Every day                                          |
+| Look at the free disk                      | Every 10 minutes, and every minute while agents work |
+
+Free disk changes what Koda does. Under 2 GiB you get a notice. Under 500 MiB, uploads, backups and indexing stop and runs go
+on. Under 100 MiB the database becomes read-only, except for what stops something, narrows it or frees space. The stop button always works.
+
+What a person sees of all this, and how to repair it, is in [Diagnostics and repair](/docs/care/diagnostics).

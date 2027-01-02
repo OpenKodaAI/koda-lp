@@ -1,59 +1,85 @@
 ---
-title: Tools and the sandbox
-summary: Tools are how an agent acts, from reading a file to running a command. Each call is checked before it happens, and shell commands run inside a sandbox where the system supports one.
+title: Tools
+summary: Tools are how an agent acts, from reading a file to merging a pull request. You choose which apps it may use, and Koda checks every call before it runs.
+live: /agents/nova/abilities
 source: docs/spec/logic/L08-tools.md
 ---
 
-## What agents can use
+A model can only write text. To do something, it asks for a tool, and Koda does the work. All tools by name are in [Built-in tools](/docs/reference/tools).
 
-| Group         | Tools                                                                                   |
-| ------------- | --------------------------------------------------------------------------------------- |
-| **Files**     | `read_file`, `list_dir`, `search_files`, `write_file`, `edit_file`, `move_path`, `delete_path` |
-| **Shell**     | `shell`, and `job_list`, `job_output`, `job_kill` for commands left running               |
-| **Web**       | `web_fetch`                                                                              |
-| **Answers**   | `render_block` for charts, tables and cards, `update_plan`, `react`                      |
-| **Questions** | `ask_user`, `request_decision`, `request_secret`                                         |
+## What every agent has
 
-Agents also search the web, look things up in their [memory and knowledge](/docs/team/memory-knowledge),
-use the [services and MCP servers](/docs/connect/integrations) you connect, and work with Git and tasks.
+| Family | What for |
+| --- | --- |
+| Files | Read, search, write, edit, move and delete files |
+| Commands | Run a command, or leave a server running in the background |
+| Web | Fetch a page, and search |
+| Browser and screen | Use a real browser, and your screen if you turn that on |
+| Answers | Tables, charts, cards, plans and questions in the chat |
+| Memory, knowledge and skills | Look things up, remember, load a skill |
+| Work | Tasks, routines, channels and other agents |
+| Git and code hosts | In a code session: commits, pull requests, pipelines, issues |
+| Apps | Each [integration](/docs/connect/integrations) and [MCP server](/docs/connect/mcp) that you give it |
 
-## The life of a call
+You do not switch the first families on or off. [Permissions](/docs/safety/permissions) decide what each call may do, and a tool that could never be allowed is not shown to the model at all.
 
-1. The model asks for a tool with some arguments.
-2. Koda checks the arguments against the tool's schema.
-3. The [guardrails](/docs/safety/permissions) answer allow, ask or deny.
-4. The tool runs, with a time limit.
-5. The result goes back to the model, shortened if it is long and marked as untrusted if it came from
-   outside.
+## Give an agent an app
 
-Every call is recorded. You can open any of them in the conversation and see what went in and what came
-out.
+1. Connect the app under **Integrations**.
+2. Open the agent and go to **Abilities**.
+3. Choose the access level.
 
-## The sandbox
+| Level | What the agent can do |
+| --- | --- |
+| **Off** | It does not know that the app exists |
+| **Read** | Look things up |
+| **Read & write** | Also change, send and delete, as far as its mode and switches allow |
 
-A shell command can do anything you can do, so Koda confines it:
+The shield beside the level is a second lock. While it says **Asks before acting**, every change in that app needs your answer, in **Full access** too.
 
-- It can write only in the agent's folders and a temporary one.
-- It can read those, plus your programming tools and package caches. The rest of your home folder is
-  invisible to it.
-- It has no direct network. Connections go through a small proxy that allows the common package and Git
-  hosts. Any other address waits for your approval.
-- It gets a clean environment. Tokens in your shell are not passed on.
+An agent that gets a part of the work from another agent does not lend its apps back. If a helper needs an app that only one of them has, a card asks you.
 
-| System  | Sandbox                                                                                |
-| ------- | -------------------------------------------------------------------------------------- |
-| macOS   | Seatbelt, part of the system                                                           |
-| Linux   | bubblewrap, which you install (`bwrap` and `socat`). Recent Ubuntu versions also block it by default until you allow user namespaces |
-| Windows | None by default. Commands still go through permissions and approvals                   |
+## See what it did
 
-If the sandbox cannot start on macOS or Linux, Koda refuses to run commands.
+While an agent works, one line in the chat says what it does now. Select the line to open the steps. Each step shows its tool, its target and its output: the command and its text, the changed lines of a file, the page it read.
 
-## Deleted files
+How much you see is up to you: **Agent activity** in **Settings → Appearance** has **Compact** (one line for the whole answer), **Normal** (one line for each stretch of work) and **Verbose** (every step, with reasoning and output).
 
-Files an agent removes with `delete_path` go to a trash folder inside Koda's data, where they stay for
-seven days. Files removed by a shell command do not.
+A long result is cut in the middle before the model gets it, at about 8,000 tokens. The whole text is stored, and the agent can page through it.
+
+## Files
+
+An agent works in its output folder, `~/Koda/agents/<name>`, in the folders you add under **Files**, and in a worktree during a [code session](/docs/work/code). Three rules keep your work safe:
+
+- It can only overwrite a file that it has read since the last change. What you typed a minute ago is not lost.
+- An edit names the exact text to replace. If that text is missing or is there twice, nothing changes.
+- A deleted file goes to a trash in Koda's data for 7 days. A command such as `rm` skips that trash.
+
+**Rewind to here** on a message can also undo file changes: choose **Restore files**.
+
+`read_file` reads text, PDF, Office documents and images. Files that `.gitignore` names stay out of searches.
+
+## Commands
+
+`shell` runs a command line with `bash` on macOS and Linux and with PowerShell on Windows, in the working folder of the session, inside the [sandbox](/docs/safety/sandbox).
+
+- It sees a clean environment. Tokens from your own shell are not there.
+- It has no keyboard. A program that waits for input gets nothing and ends.
+- It stops after 2 minutes, or up to 10 if the agent asks for more.
+- A server or a watcher runs as a background job for up to 8 hours, or 24 if asked. **Background jobs** at the top of the chat shows them, with their output and a **Stop** button. They end when Koda closes.
+
+## The web
+
+`web_fetch` reads one page as text, without cookies and without running its scripts. It refuses addresses of your own network, with one exception: a server that the agent itself started on this computer.
+
+`web_search` uses the search of the model, if it has one. Otherwise it uses a connected search app. If there is neither, the agent does not have the tool.
+
+What comes back is marked as [untrusted content](/docs/safety/permissions). For pages that need a click or a sign-in, there is the [browser](/docs/work/computer-use).
+
+## Many tools at once
+
+Every tool costs some of the model's context. When the tools of apps, servers and the browser together are larger than 15,000 tokens, or a tenth of the context window, Koda leaves them out and gives the agent `tool_search` instead. It searches by words, and what it finds is ready at the next step. Change the size in **Settings → Agents → Load tools on demand above**.
 
 ## When Koda does not know what happened
 
-If the app stops in the middle of an action with an outside effect, such as sending an email, there is
-no safe guess. Koda does not repeat it. It shows a decision, *Did this happen?*, and you answer.
+If the app stops while an agent sends an email, nobody knows whether the mail left. Koda does not send it again. A card asks **Did this happen?**, with **It happened**, **Run it again** and **Skip it**. Your sent folder knows more than Koda does here.

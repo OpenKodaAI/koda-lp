@@ -91,11 +91,17 @@ const lobe = (file) => {
     .replace(/<title>.*?<\/title>/, "");
   return { viewBox: /viewBox="([^"]+)"/.exec(svg)[1], body };
 };
+/** Marks the app draws in one colour. */
+const simple = (file) => {
+  const svg = readFileSync(join(koda, "node_modules/simple-icons/icons", `${file}.svg`), "utf8");
+  return { viewBox: "0 0 24 24", body: `<path fill="currentColor" d="${/ d="([^"]+)"/.exec(svg)[1]}"/>` };
+};
 const { originals } = await import(pathToFileURL(join(out, "art.mjs")).href);
 const ai = { claude: "claude-color", openai: "openai", gemini: "gemini-color", grok: "grok", mistral: "mistral-color", deepseek: "deepseek-color", qwen: "qwen-color", anthropic: "anthropic", xai: "xai", ollama: "ollama" };
 const brands = {
   ...Object.fromEntries(Object.entries(ai).map(([name, file]) => [name, lobe(file)])),
-  ...Object.fromEntries(["slack", "gmail", "notion", "figma", "google-drive"].map((name) => [name, originals[name]])),
+  ...Object.fromEntries(["slack", "gmail", "figma", "google-drive"].map((name) => [name, originals[name]])),
+  notion: simple("notion"),
 };
 const brandsFile = resolve(root, "src/koda/brands.ts");
 const banner = readFileSync(brandsFile, "utf8").split("export const brands")[0];

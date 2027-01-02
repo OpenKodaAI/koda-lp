@@ -1,0 +1,113 @@
+---
+title: How the connection is protected
+summary: Your phone and your computer encrypt everything between themselves, inside the normal https. Nobody in the middle can read it. The digits you compare are what proves that there is nobody in the middle.
+live: /settings/remote
+source: docs/adr/0197-an-encrypted-channel-inside-the-connection.md
+---
+
+This page is for people who want to know what they trust. Everything here counts for all
+[five ways to connect](/docs/remote/reach), also on your own network.
+
+## The channel
+
+Every message travels in a WebSocket that is encrypted a second time, from the phone to your computer. The protocol is Noise, with the
+name `Noise_IK_25519_ChaChaPoly_SHA256`: Curve25519 for the keys, ChaCha20-Poly1305 for the messages, SHA-256 for the hashes.
+The primitives come from the `@noble` libraries. Koda's part is in
+[`packages/noise`](https://github.com/OpenKodaAI/koda/tree/main/packages/noise), and its tests run the published test vectors.
+
+- Both sides prove that they hold their key before anything else is said.
+- The address is part of the handshake, so a handshake for one address is worth nothing at another.
+- Each connection has new keys.
+- A message that was changed, repeated, or came in the wrong order ends the connection.
+
+There is no password, no token and no cookie that somebody could copy on the way. A device is known by its key, and the
+key never leaves the device. In the browser's storage it is encrypted with a second key that the browser does not hand out.
+
+## Pairing
+
+The QR code holds the address, a one-time token, the public key of your computer and, on a local network, the
+fingerprint of the certificate. These are in the part of an address that browsers do not send to a
+server.
+
+The phone answers through the encrypted channel. Both sides then calculate six digits from the handshake. If somebody sat in
+the middle, there would be two handshakes and two different numbers. That is why you compare them.
+
+The token works once, for five minutes, and Koda stores only its hash. One pairing can be open at a time. Closing the dialog ends
+it, and nothing is paired until you select **Allow** on the computer.
+
+## Who sees what
+
+| Who                                                     | Sees                                                       | Cannot                                                       |
+| ------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------ |
+| Somebody on the same Wi-Fi                              | That there is a connection                                 | Read it, join it                                             |
+| Your tunnel, your [relay](/docs/remote/relay)           | When you connect, and how much is sent                     | Read, change, repeat or reorder it. They can cut it          |
+| The push service of your phone's maker                  | When you get a notification, and its size                  | Read it. It is encrypted for your phone                      |
+| The relay, with webhooks turned on                      | The content of those webhooks                              | Read anything else                                           |
+| A device you paired                                     | What its permissions allow                                 | Anything on the list of things that only the computer does   |
+
+## What is checked for each call
+
+An open connection is no free pass. Koda looks at every call again, in this order: is the device still paired, has its time ended,
+does it have the permission, and what kind of call is it.
+
+| Kind                    | Meaning                                                                                                   |
+| ----------------------- | --------------------------------------------------------------------------------------------------------- |
+| Only on the computer    | Always refused from a device: keys, secrets, pairing, hosts, rules, budgets                               |
+| With your confirmation  | It waits for a yes on the computer, or from a device with biometrics. The question ends after ten minutes |
+| Allowed                 | It works if the device has the permission for it                                                          |
+
+Every command in Koda declares its kind, and the code does not compile without it. The list for people is in
+[What only the computer can do](/docs/remote/phone#what-only-the-computer-can-do).
+
+Typing into a terminal is special. It needs a yes on the computer, even from a phone with biometrics, and that yes ends
+after eight hours, or when the connection ends, or with **Stop remote input**.
+
+## Biometrics
+
+The confirmation uses a passkey that lives in the phone. Your fingerprint or face never reaches Koda. Each confirmation
+answers one question that is valid for two minutes, and Koda checks the address, the signature and that the phone really asked for you.
+
+A phone can set this up only while you pair it, or in the five minutes that you allow on the computer. It cannot
+replace it by itself, so a thief with an unlocked phone cannot add their own finger. After 15 minutes without an action, such a phone
+locks.
+
+## Limits against guessing and floods
+
+| What                                                            | Limit                                                   |
+| --------------------------------------------------------------- | ------------------------------------------------------- |
+| Tries to use a pairing code, from one address                   | 5 a minute                                              |
+| Wrong tries in an hour, from everywhere                         | 20, then pairing is closed until you start a new one    |
+| Failed handshakes from one address                              | 10 in ten minutes, then 15 minutes of no               |
+| Connections at once                                             | 8, and 3 for each device                                |
+| Time to prove who you are after connecting                      | 5 seconds                                               |
+| Messages from one device                                        | 50 a second, with bursts of 200                         |
+| Size of one message                                             | 4 MiB                                                   |
+
+These blocks are for strangers. A device that is already paired still gets in.
+
+The server also refuses requests for another host name and pages of other sites that call it. Pages that agents make run in a frame
+without access to Koda, and on a phone they have no network.
+
+## What is left
+
+No design removes these. Decide if you can live with them.
+
+- **Whoever serves the page.** With a tunnel or a relay, another server delivers the app to your phone. A changed app
+  could read what you see and act as you. With Tailscale or on your own network there is nobody in that place.
+- **A lost phone.** Until you select **Revoke access**, whoever unlocks it can do what you allowed. Give few permissions, an end
+  date, and biometrics.
+- **The local network** relies on you comparing the fingerprint of the certificate. If you click the warning away without
+  looking, somebody on that network could serve their own page.
+- **Somebody who floods your address** cannot get in, but can keep you out, or stop you from pairing for a while.
+- **Your computer itself.** Somebody who has your unlocked computer does not need the phone.
+
+## Watch what happened
+
+**Settings → Privacy & data** has a log of security events: remote access turned on and off, devices paired, refused,
+connected and removed, notifications sent.
+
+After you restore a [backup](/docs/care/backup), devices that you had removed do not come back. Koda says how many have to
+be paired again.
+
+If you find a hole, please report it in private, as
+[SECURITY.md](https://github.com/OpenKodaAI/koda/blob/main/SECURITY.md) describes.

@@ -1,14 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { AnimatePresence, LayoutGroup, motion, useInView } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { LayoutGroup, motion, useInView } from "framer-motion";
+import { ArrowUp, ListPlus } from "lucide-react";
 import { Mascot, type MascotReaction } from "@/koda/mascots/Mascot";
 import type { AgentMood } from "@/koda/mascots/types";
 import { team, type TeamAgent } from "@/koda/team";
-import { cn } from "@/lib/cn";
 import { focusLater } from "@/lib/focus-later";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
-import { useWide } from "@/lib/use-wide";
 import { Desk } from "./desks";
 import { Section } from "./section";
 import { Show, type Act } from "./show";
@@ -20,16 +19,16 @@ type State = Record<string, Row>;
 
 const start: State = Object.fromEntries(team.map((a) => [a.id, { mood: a.mood, line: a.line }]));
 
-/** The state in words, as Home writes it, with the token that colours it. */
-const words: Record<AgentMood, [label: string, className: string]> = {
-  waiting: ["Needs you", "text-warning font-medium"],
-  error: ["Failed", "text-danger font-medium"],
-  success: ["Done", "text-success"],
-  working: ["Working", "text-fg-secondary"],
-  thinking: ["Thinking", "text-fg-secondary"],
-  speaking: ["Replying", "text-fg-secondary"],
-  idle: ["Idle", "text-fg-muted"],
-  sleeping: ["Sleeping", "text-fg-muted"],
+/** The state in words, as Home writes it under a face. Whoever is simply working or resting shows it themselves. */
+const words: Record<AgentMood, [label: string, className: string, said: boolean]> = {
+  waiting: ["Needs you", "text-warning", true],
+  error: ["Failed", "text-danger", true],
+  success: ["Done", "text-success", true],
+  working: ["Working", "", false],
+  thinking: ["Thinking", "", false],
+  speaking: ["Replying", "", false],
+  idle: ["Idle", "", false],
+  sleeping: ["Sleeping", "", false],
 };
 
 /** Home's order: who needs you, then who failed; everyone else keeps their place. */
@@ -49,24 +48,18 @@ const busy: Record<string, Row[]> = {
   ],
 };
 
-const groups: { id: string; label: (n: number) => string; moods: AgentMood[]; tone?: string }[] = [
-  { id: "needs", label: (n) => (n ? `${n} needs you` : "Nobody needs you"), moods: ["waiting"], tone: "var(--warning)" },
-  { id: "failed", label: (n) => `${n} failed`, moods: ["error"], tone: "var(--danger)" },
-  { id: "busy", label: (n) => `${n} working`, moods: ["working", "thinking", "speaking"] },
-  { id: "quiet", label: (n) => `${n} resting`, moods: ["idle", "success", "sleeping"] },
-];
+const QUESTION = "What is left before Friday?";
 
 export function HomeSection() {
   const deeds = useDeeds();
   const teammate = useTeammate();
   const root = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
-  const wide = useWide();
   const near = useInView(root, { margin: "-20% 0px -20% 0px" });
   const [answered, setAnswered] = useState<State>({});
   const [reactions, setReactions] = useState<Record<string, MascotReaction>>({});
   const [open, setOpen] = useState<string>("juno");
-  const [only, setOnly] = useState<string>();
+  const [asked, setAsked] = useState("");
   const [beat, setBeat] = useState(0);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
@@ -86,8 +79,6 @@ export function HomeSection() {
     return answered[id] ?? (turns ? turns[(beat + (id === "rune" ? 0 : 1) * (beat > 0 ? 1 : 0)) % turns.length]! : (start[id] ?? { mood: "idle", line: "First day. Waiting for something to do" }));
   };
   const order = [...everyone].sort((a, b) => rank(now(a.id).mood) - rank(now(b.id).mood));
-  const count = (moods: AgentMood[]) => everyone.filter((a) => moods.includes(now(a.id).mood)).length;
-  const chosen = groups.find((g) => g.id === only);
   const current = everyone.find((a) => a.id === open) ?? everyone[0]!;
 
   const say = (id: string, row?: Row) => setAnswered(({ [id]: _, ...rest }) => (row ? { ...rest, [id]: row } : rest));
@@ -119,8 +110,10 @@ export function HomeSection() {
     await act.wait(600);
     await act.press('[data-ask="friday"]');
     await act.wait(3600);
-    await act.press('[data-agent="rune"]');
-    await act.wait(2600);
+    await act.point("[data-ask-nova]");
+    await act.type(QUESTION, setAsked);
+    await act.press("[data-ask-nova]");
+    await act.wait(2400);
     await act.press('[data-agent="juno"]');
     await act.wait(500);
     await act.point("[data-approve]");
@@ -148,83 +141,53 @@ export function HomeSection() {
       id="home"
       title="Ten seconds, and you know who needs you"
     >
-      <Show who="nova" doing="walking the floor" script={wide ? script : undefined} className="mt-12">
+      <Show who="nova" doing="walking the floor" script={script} onTake={() => setAsked("")} perch className="mt-16">
         <div ref={root} className="floor">
-          <div>
-            <div className="floor-groups">
-              {groups.map((group) => {
-                const n = count(group.moods);
-                return n || group.id === "needs" ? (
-                  <button
-                    key={group.id}
-                    type="button"
-                    className="floor-group"
-                    style={n && group.tone ? ({ "--group": group.tone } as CSSProperties) : undefined}
-                    aria-pressed={only === group.id}
-                    disabled={!n}
-                    onClick={() => {
-                      setOnly(only === group.id ? undefined : group.id);
-                      const first = order.find((a) => group.moods.includes(now(a.id).mood));
-                      if (first && wide) setOpen(first.id);
-                    }}
-                  >
-                    {group.label(n)}
-                  </button>
-                ) : null;
-              })}
-            </div>
-            <LayoutGroup>
-              <ul>
-                {order.map((agent) => {
-                  const row = now(agent.id);
-                  const [label, tone] = words[row.mood];
-                  const on = agent.id === open;
-                  return (
-                    <motion.li
-                      key={agent.id}
-                      layout={reduced ? false : "position"}
-                      transition={{ type: "spring", stiffness: 260, damping: 30 }}
-                      className="seat"
-                      data-on={on}
-                      data-dim={chosen ? !chosen.moods.includes(row.mood) : undefined}
+          {/* One line to say anything, as on Koda's own Home. */}
+          <button
+            type="button"
+            className="ask-line"
+            data-ask-nova
+            aria-label={`Ask Nova anything, for example: ${QUESTION}`}
+            onClick={() => {
+              setAsked(QUESTION);
+              setOpen("nova");
+              nod("nova");
+            }}
+          >
+            <Mascot spec={team[0]!.spec} mood={asked ? "speaking" : "idle"} size={46} extras={false} />
+            <span data-typed={Boolean(asked)}>{asked || "Ask Nova anything"}</span>
+            {asked ? <ArrowUp className="ask-send" strokeWidth={2} aria-hidden /> : <ListPlus className="size-5 text-fg-muted" strokeWidth={1.6} aria-hidden />}
+          </button>
+
+          <LayoutGroup>
+            <ul className="portraits">
+              {order.map((agent) => {
+                const row = now(agent.id);
+                const [label, tone, said] = words[row.mood];
+                return (
+                  <motion.li key={agent.id} layout={reduced ? false : "position"} transition={{ type: "spring", stiffness: 260, damping: 30 }} className="portrait">
+                    <button
+                      type="button"
+                      data-agent={agent.id}
+                      aria-pressed={agent.id === open}
+                      aria-label={`${agent.name}, ${label}. ${agent.role}`}
+                      onClick={() => {
+                        setOpen(agent.id);
+                        if (agent.id !== open) nod(agent.id, "curious");
+                      }}
                     >
-                      <button
-                        type="button"
-                        data-agent={agent.id}
-                        aria-expanded={on}
-                        onClick={() => {
-                          setOpen(on && !wide ? "" : agent.id);
-                          if (!on) nod(agent.id, "curious");
-                        }}
-                      >
-                        <Mascot spec={agent.spec} mood={row.mood} size={64} reaction={reactions[agent.id]} className="-my-1.5" />
-                        <span className="min-w-0">
-                          <span className="block truncate">
-                            <strong className="font-semibold">{agent.name}</strong> <span className="text-fg-muted">{agent.role}</span>
-                          </span>
-                          <AnimatePresence mode="wait" initial={false}>
-                            <motion.span
-                              key={row.line}
-                              className="seat-line block truncate text-[14px] text-fg-secondary"
-                              initial={reduced ? false : { opacity: 0, y: 5 }}
-                              animate={{ opacity: 1, y: 0 }}
-                              exit={reduced ? undefined : { opacity: 0 }}
-                              transition={{ duration: 0.16 }}
-                            >
-                              {row.line}
-                            </motion.span>
-                          </AnimatePresence>
-                        </span>
-                        <span className={cn("text-[14px]", tone)}>{label}</span>
-                      </button>
-                      {on && !wide ? peek : null}
-                    </motion.li>
-                  );
-                })}
-              </ul>
-            </LayoutGroup>
-          </div>
-          {wide ? <div className="floor-desk">{peek}</div> : null}
+                      <Mascot spec={agent.spec} mood={row.mood} size={104} reaction={reactions[agent.id]} />
+                      <span>{agent.name}</span>
+                      <span className={tone}>{said ? label : ""}</span>
+                    </button>
+                  </motion.li>
+                );
+              })}
+            </ul>
+          </LayoutGroup>
+
+          {peek}
         </div>
       </Show>
     </Section>

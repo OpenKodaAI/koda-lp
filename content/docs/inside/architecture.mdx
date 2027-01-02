@@ -1,6 +1,6 @@
 ---
 title: Architecture
-summary: Koda is three programs that trust each other as little as possible. The interface only shows things, the Core owns all data and work, and a small main process keeps the Core alive.
+summary: Koda is a few programs that trust each other as little as possible. The interface only shows things, the Core owns all data and all work, and a small main process keeps the Core alive.
 source: docs/architecture.md
 ---
 
@@ -8,53 +8,126 @@ source: docs/architecture.md
 
 ## The processes
 
-**Core** is where everything happens: the database, the vault, the engine that runs agents, the tools
-and the guardrails. It is plain Node with no knowledge of Electron, so the same code runs inside the
-app, on its own for development, and in tests. Only one Core may own a data folder at a time.
+| Process         | Folder                       | Its job                                                                                         | What it never does                           |
+| --------------- | ---------------------------- | ----------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| **Core**        | `src/core`                   | The database, the vault, the engine, the tools, the guardrails, every connection to the outside | Import Electron, or draw anything            |
+| **Renderer**    | `src/renderer`               | The whole interface                                                                             | Touch Node, files or secrets; own lasting data |
+| **Main**        | `src/main`                   | Windows, tray, system dialogs, notifications, updates, the system's key store, and the life of the Core | Business logic, or read the database   |
+| **Preload**     | `src/preload`                | Hands the page its port to the Core                                                             | Anything else of weight                      |
+| **PTY host**    | `src/core/host/pty-entry.ts` | Holds the terminals, so their output is never parsed on the Core's thread                       | Decide anything                              |
+| **Driver**      | `src/driver`                 | Moves the pointer and presses keys, for an agent that may use the screen                        | Outlive its pipe                             |
 
-**Renderer** is the interface. It runs sandboxed and cannot touch Node, files or secrets. You can reload
-or close it in the middle of a run and nothing is lost, because the work does not live there.
+The Core is plain Node. The same code runs in an Electron utility process inside the app, without a
+window for development and for [computers over SSH](/docs/remote/hosts), and in tests. Only one Core may
+own a data folder at a time: a lock on `koda.lock` sees to that, and the system lets go of it when the process dies.
 
-**Main** opens windows, shows native dialogs, and looks after the Core: it starts it, hands every window
-a direct port to it, and starts it again if it falls. It never sits between the two once they are
-connected.
+The Core starts other programs too: git, shell commands, agent CLIs, MCP servers and the agents' browser. Each
+goes through one module, `core/processes`, which gives it an allow-listed environment and a row in the
+database, so that nothing started by Koda is forgotten after a crash.
 
-**Preload** is a few lines that pass that port to the page.
+## Who may talk to whom
 
-## How they talk
+Every way into the Core carries the same typed [contract](/docs/inside/contract). What differs is
+the channel, and the channel alone decides who the caller is. Nobody can claim to be someone else in a message.
 
-The renderer and the Core speak through a typed contract in `src/contracts`, written with Zod and served
-with oRPC over a `MessagePort`. Three shapes cover everything:
+| From                                | To the Core over                                 | Arrives as         |
+| ----------------------------------- | ------------------------------------------------ | ------------------ |
+| A window of the app                 | A `MessagePort`                                  | `local-desktop`    |
+| A paired phone or browser           | A WebSocket with an encrypted channel inside it  | `device:<id>`      |
+| The Core of another computer        | A socket that SSH forwards                       | `host:<id>`        |
+| The browser preview, in development | A WebSocket on the loopback, `--dev-attach` only | `local-desktop`    |
+| Main                                | A private control channel, separate from the contract | Not a client  |
 
-| Shape       | For                                    | Example           |
-| ----------- | -------------------------------------- | ----------------- |
-| **Query**   | Reading. Safe to repeat                | `agents.list`     |
-| **Command** | Changing something                     | `sessions.send`   |
-| **Stream**  | Following something as it happens      | `sessions.events` |
+Main makes one pair of ports for each window and each start of the Core, gives one end to each side and steps
+out. It hands over ports and never sits between the two. Its own channel,
+[`host-bridge.ts`](https://github.com/OpenKodaAI/koda/blob/main/src/contracts/host-bridge.ts), is for what only
+Electron can do: a folder dialog, the system's key store, a notification, a badge.
 
-Inputs and outputs are validated in the Core. Every call carries a **principal**, which says who is
-asking: the desktop window, an agent, a webhook, or the system itself. Access is decided from it.
+## When something falls
 
-After each command the Core announces what changed on a numbered feed. The interface listens and
-refreshes only that. If it loses its place, it is told to start over.
+Main asks the Core for a sign of life every 5 seconds. Three silences, or an exit, count as a crash, and
+main starts the Core again after half a second, then 1, 2, 4, 8, 16 and at most 30 seconds. Five crashes in
+two minutes start it in **safe mode**: no scheduler, no automations, no MCP servers, no remote access, and
+everything needed to look around, export and restore. Three more in a minute, and main shows a system dialog instead of trying again.
 
-## Events are the source of truth
+A window survives all of this. It gets a new port, says hello, opens its streams at the place where it
+was and goes on. Reloading a window in the middle of a run loses nothing, because the work was never
+there. What happens to the work itself is in [Runs and recovery](/docs/inside/runs).
 
-A conversation is an append-only list of events. Messages, the state of a run and the size of the context
-are all worked out from it. That is what makes it possible to resume after a crash, rewind, fork a
-conversation and check later what really happened.
+## One interface, three builds
 
-## What is under each part
+The renderer is built for one of three targets, fixed at build time by `__KODA_TARGET__`:
 
-| Part            | Built with                                                              |
-| --------------- | ----------------------------------------------------------------------- |
-| Desktop shell   | Electron 45, electron-vite                                              |
-| Interface       | React 19, TypeScript, Vite 8, Tailwind CSS 4, Radix UI, Motion, Zustand |
-| Contract        | Zod, oRPC                                                               |
-| Storage         | SQLite through better-sqlite3 in WAL mode                               |
-| Models          | Vercel AI SDK 7                                                         |
-| Shell sandbox   | `@anthropic-ai/sandbox-runtime`, with Koda's own network proxy          |
-| Tests           | Vitest, Playwright, axe                                                 |
+| Target    | Command          | Where the data comes from                                                                     |
+| --------- | ---------------- | --------------------------------------------------------------------------------------------- |
+| `desktop` | `pnpm dev`, `pnpm build` | The Core, over its port                                                               |
+| `web`     | `pnpm dev:web`   | A mock Core in the page, with sample data. With `?core=attach`, a real Core started by `pnpm dev:core` |
+| `pwa`     | `pnpm build:pwa` | The Core at home, over the encrypted channel                                                  |
 
-The reasons are written down in the
-[decision records](https://github.com/ryan-mf-eloy/koda/tree/main/docs/adr).
+The mock Core is left out of the other two builds, so the desktop can never show a sample number. The
+browser preview is the fastest way to look at a screen, and most of the interface's tests run on it.
+
+## The phone and the relay
+
+Remote access is a second listener of the Core, in `core/remote`, off until you turn it on. Every
+connection starts with Koda's own handshake, from `packages/noise`, and only then does the contract see it.
+
+The app on the phone is the same renderer in the `pwa` build: static files that know nothing about their server.
+The Core can serve them itself. So can the **relay**, a program of its own in `packages/relay`, for phones that cannot
+reach your computer. It imports nothing of the Core, packs into one JavaScript file and forwards bytes it cannot read.
+[How the connection is protected](/docs/remote/protection) has the details.
+
+## The Core of another computer
+
+A computer over SSH can work in two ways. Without Koda on it, the run stays on your desktop and only its
+commands and files are there. With the [host service](/docs/remote/host-service), the same Core in the same
+version runs there and carries on when the desktop is off. The desktop sends each run as a bundle,
+copies its log back and stays the one who decides.
+
+| Folder               | Holds                                                     |
+| -------------------- | --------------------------------------------------------- |
+| `src/core/hosts`     | What the desktop knows about other computers, and does there |
+| `src/core/link`      | The protocol both Cores speak                             |
+| `src/core/host-side` | What only the Core of a host has                          |
+
+## The layers of the renderer
+
+```text
+app  →  features  →  design-system  →  shared  →  domain
+              ↘  services  →  mocks  ↗
+```
+
+An arrow means "may import". Going the other way fails the lint, in the renderer as in the Core.
+[The interface](/docs/inside/interface) walks through them.
+
+## The repository
+
+| Folder          | Holds                                                                                        |
+| --------------- | -------------------------------------------------------------------------------------------- |
+| `src/contracts` | Schemas, the RPC contract, events and errors. Imports only Zod and oRPC's contract library     |
+| `src/core`, `src/main`, `src/preload`, `src/driver`, `src/renderer` | The processes above                       |
+| `packages`      | `noise` (the handshake) and `relay`, each standing alone                                     |
+| `helpers`       | Small C programs for what Node cannot do: supervising a command on a host, Windows job objects, the macOS keychain |
+| `resources`     | What ships beside the code, such as the snapshot of the model catalogue and the integration catalogue |
+| `test`, `e2e`, `perf` | Shared fakes and contract suites, Playwright, and the [performance suite](/docs/inside/testing) |
+| `scripts`       | Builds, packaging, checks                                                                    |
+| `docs`          | Specs, decisions, design system. See [Specs and decisions](/docs/contribute/specs)             |
+
+## The stack
+
+| Part            | Built with                                                                                        |
+| --------------- | ------------------------------------------------------------------------------------------------- |
+| Desktop shell   | Electron 45 with electron-vite; electron-builder for packages                                     |
+| Interface       | React 19, TypeScript in strict mode, Vite 8, Tailwind CSS 4, Radix UI, cmdk, Motion, Zustand, i18next |
+| Contract        | oRPC and Zod 4                                                                                    |
+| Storage         | SQLite through better-sqlite3, with FTS5 and sqlite-vec; the SQL is written by hand               |
+| Models          | Vercel AI SDK 7                                                                                   |
+| MCP             | The official TypeScript SDK                                                                       |
+| Terminals       | node-pty and xterm.js                                                                             |
+| Browser use     | playwright-core                                                                                   |
+| SSH             | ssh2, or your own `ssh`                                                                           |
+| Command sandbox | `@anthropic-ai/sandbox-runtime`, with Koda's own network proxy                                    |
+| Tests           | Vitest, Testing Library, Playwright, axe, fast-check                                              |
+
+The reasons are in the [decision records](https://github.com/OpenKodaAI/koda/tree/main/docs/adr), one per
+choice, with what was turned down and why.

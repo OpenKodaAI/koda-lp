@@ -1,0 +1,1 @@
+import{r as e}from"./rolldown-runtime-BLXQ4ufn.js";import{Bd as t,Ca as n,Id as r}from"./index-ti8oO9X8.js";var i=e(t(),1);function a(e){let{pathname:t}=r(),a=n(e=>e.describe),{title:o,icon:s,state:c}=e;(0,i.useEffect)(()=>{a(t,{title:o,icon:s,state:c}),document.title=o?`${o} — Koda`:`Koda`},[a,t,o,c])}export{a as t};

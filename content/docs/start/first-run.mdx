@@ -1,0 +1,116 @@
+---
+title: The first two minutes
+summary: The first time Koda opens, it takes you through three steps. Choose who is on the team, connect a model, and open Koda. Each step is one button, and you can skip all of them.
+live: /welcome
+source: docs/spec/14-inbox-onboarding.md
+---
+
+<Shot name="welcome" alt="The first step, Meet your team: six mascots in a grid, three of them in color with a check mark, and the button Start with 3 teammates">
+The ones you pick wake up. The others keep sleeping and are not offended.
+</Shot>
+
+The bar at the top has **Back** on the left, a dot for each step in the middle and **Skip** on the right. A dot
+you have been to takes you there again, and <Keys of="esc" /> goes one step back. Language and theme follow
+your system. You change them later in [Settings](/docs/work/settings).
+
+## Meet your team
+
+Tap to choose who starts with you. The first three are already picked.
+
+| Starter        | Role        |
+| -------------- | ----------- |
+| **Team lead**  | Coordinator |
+| **Builder**    | Engineer    |
+| **Reviewer**   | Code review |
+| **CI watch**   | Pipelines   |
+| **Researcher** | Research    |
+| **Analyst**    | Data        |
+
+The button counts them: **Start with 3 teammates**. With nobody picked it says **Start without a team**.
+
+Going on creates the agents. Each one gets its instructions, a folder for its files and a chat with you. They
+start without access to your apps, and sending, spending, deleting and publishing are off until you
+[allow them](/docs/safety/permissions). The team lead becomes the lead of the workspace, which means it
+decides who takes a task you did not assign. If you go back and remove someone, that agent is archived.
+
+These are ordinary agents. Rename them, rewrite their instructions or make your own in
+[Agents](/docs/team/agents).
+
+## Connect a model
+
+Koda looks at your computer first, and looks again each time you come back to its window. What it finds stands
+at the top, and one button uses it.
+
+| It finds                                                 | What it says                                       |
+| -------------------------------------------------------- | -------------------------------------------------- |
+| A command-line agent you are signed in to, such as Claude or Codex | **Uses your plan**                       |
+| Ollama or another model server that is running           | How many models it has, for example "3 models, run here" |
+| A provider you connected before                          | **Connected**                                      |
+
+If there is one, the button reads **Continue with** and its name. If there are several, each line has **Use**.
+Before the first command-line agent works for you, Koda shows a notice about how that program handles your
+requests. Read it, because its rules differ from those of Koda's own agents.
+
+### Paste a key or an address
+
+If nothing was found, or you press **Add another**, there is one field: **Paste a key or an address**. Koda
+knows whose key it is from its first letters for Anthropic, OpenAI, Google, xAI and OpenRouter. For any other
+it asks **Whose key is it?** and shows the makers. A whole line copied from a settings file, such as
+`OPENAI_API_KEY="…"`, works too.
+
+1. Paste the key. Koda tries it at once. If you type it, press the arrow at the end of the field.
+2. Wait for **Connected** and the number of models.
+3. Press **Continue**.
+
+To use a model server on your network, paste its `http` or `https` address. A second field appears for a key,
+in case it needs one.
+
+| You see                                                              | What happened                                                       |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| "That key doesn't look right. Check it and try again."               | The provider refused it. Nothing was saved                          |
+| "Couldn't reach Anthropic. Check your connection and try again."     | No answer from the provider. Press **Retry**                        |
+| "Ollama isn't running. Open it and Koda finds it."                   | Start Ollama and come back to the window                            |
+
+No key yet? Press the link **Get a key from** under the field, or **I'll do this later**. You can open Koda
+without a model, but agents cannot answer until they have one. [Models and keys](/docs/connect/providers) has
+every way to connect.
+
+## When Koda asks for a passphrase
+
+A key goes into Koda's vault. On macOS, Windows and most Linux desktops the keychain of the system protects the
+vault, and Koda says nothing about it.
+
+When there is no keychain Koda can trust, as on a Linux system without a keyring, **Choose a passphrase**
+appears before the field for the key. Use at least 12 characters, type it twice and press **Set passphrase**.
+From then on you enter it each time Koda starts.
+
+<Note title="You can put it off, at a price">
+Until you choose a passphrase, Koda cannot store keys or grant permissions, such as trusting a folder,
+"Always allow" or a higher permission mode. You find it again in **Settings → Privacy & data → Vault**.
+</Note>
+
+## Open Koda
+
+The last step says **Your team is ready**, or **You're all set** if you start alone. It has two optional lines:
+
+- **Search by meaning** downloads a small model that runs on your computer, so memory and documents are
+  found by what they mean and not only by their words. Koda asks before it downloads.
+- **MCP servers from other apps** has a button, **Look**. It reads the settings of other programs on this
+  computer and lists the [MCP servers](/docs/connect/mcp) you could take over.
+
+Press **Open Koda**. You land in the chat with your team lead. Say what you are working on and what should
+happen first.
+
+## If you skip or stop halfway
+
+**Skip** keeps what was already saved and opens Koda. If you close the window instead, the three steps start
+over next time, and the agents and keys you made are still there.
+
+After that they do not come back by themselves. To see them again, press <Keys of="mod K" /> and run
+**Show welcome tour**.
+
+## You already have agents in another Koda
+
+The first run does not import anything. Skip it, then go to **Settings → Privacy & data → Backups** and press
+**Import data…**. You can add some agents from a workspace export or replace everything with it.
+[Back up and move](/docs/care/backup) explains both.

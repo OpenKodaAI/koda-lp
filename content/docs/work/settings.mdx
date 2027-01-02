@@ -1,51 +1,71 @@
 ---
-title: Settings and Git profiles
-summary: Settings apply the moment you change them. The one worth ten minutes is Git, where you decide which name and account sign the work of each project.
-live: /settings
+title: Settings
+summary: Twelve pages and no Save button, because a change counts the moment you make it. If you do not know where something is, press ⌘ F or Ctrl F there and type what it does.
+live: /settings/appearance
 source: docs/spec/13-settings.md
 ---
 
-There is no Save button. A small *Saved* appears next to what you changed. Use the search field above
-the sections if you do not know where something is.
+Open Settings with the gear beside your name, or with <Keys of="mod ," />. The pages are on the left.
 
-| Section               | What is in it                                                                      |
-| --------------------- | ---------------------------------------------------------------------------------- |
-| **General**           | Launch at login, first page, how to send messages, default permission mode, workspace folder |
-| **Appearance**        | Theme, density, font size, chat width, animated agents, reduced motion, status bar detail |
-| **Language & region** | English or Português (Brasil), date and time formats, time zone                    |
-| **Notifications**     | What may interrupt you, sounds and a do-not-disturb schedule                       |
-| **Shortcuts**         | Every key, and how to change it                                                    |
-| **Providers**         | Which models are connected                                                         |
-| **Integrations**      | Which services are connected                                                       |
-| **Git**               | Profiles, branch prefix, where worktrees go, draft pull requests                   |
-| **Privacy & data**    | What is stored, and where                                                          |
-| **About**             | Version, licences and updates                                                      |
+<Shot name="settings" alt="The Appearance page: three previews of the theme, then agent activity, density, font size, chat width and how usage is shown, with the twelve pages on the left" />
 
-<Shot name="settings" alt="Settings, Appearance: theme previews and density" />
+## What is on each page
 
-Theme and language change the whole app at once, with no restart.
+| Page               | What you find there                                                                                                                       |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| **General**        | Your name, email and photo. What happens when Koda opens, which key sends a message, the [default permission mode](/docs/safety/permissions), the workspace folder, language, dates and time zone |
+| **Appearance**     | Theme, density, font size, chat width, how much of an agent's steps you see, motion                                                        |
+| **Notifications**  | What may interrupt you, sounds, quiet hours, and when your phone is told instead                                                           |
+| **Shortcuts**      | The [keys](/docs/reference/shortcuts)                                                                                                      |
+| **Agents**         | The team lead, how many agents run at once, limits of channels, archived agents, [memory](/docs/team/memory) and the limits of [automations](/docs/work/automations) |
+| **Safety**         | The kill switch, rules, allowed hosts, trusted folders, budgets, how long a question stays open, the sandbox and the log of decisions      |
+| **Computer use**   | The agents' [browser](/docs/work/computer-use), its profiles and sign-ins, and control of this computer                                    |
+| **Providers**      | Your connected [model providers](/docs/connect/providers), and the [agent CLIs](/docs/work/terminals)                                      |
+| **Integrations**   | Connected [services](/docs/connect/integrations), programs for MCP servers, [Git](/docs/work/code) and the sources of [tasks](/docs/work/workflow) |
+| **Devices**        | [Computers over SSH](/docs/remote/hosts) and [remote access](/docs/remote/reach) with your paired devices                                  |
+| **Privacy & data** | Crash reports, your [data](/docs/safety/data) and its export, the vault, backups, and how to delete everything         |
+| **About**          | Version, [updates](/docs/care/install), logs, licences                                                                                     |
 
-## Git profiles
+What each row does, where it starts and how far it goes is in [Every setting](/docs/reference/settings).
 
-If you use one computer for a job, a client and your own projects, you have probably pushed a commit
-with the wrong email. Git profiles exist to prevent that.
+## How the pages work
 
-A profile is:
+**They save by themselves.** A small **Saved** appears beside the row. If Koda cannot keep a change, the control goes back to what it was. Text
+fields save when you leave them or press <Keys of="enter" />.
 
-- a **label**, such as *Acme — work*;
-- a **service** and the **account** connected to it: GitHub, GitLab, Bitbucket, or Local only;
-- the **name and email** that go on commits;
-- how to **sign** them: not at all, with SSH or with GPG.
+**The search knows every row.** It looks at names, explanations and groups on all pages, and ignores accents. Every word you type must match, so "phone minutes" finds less than
+"phone". Shortcuts turn up too.
 
-One profile is the default. Each project uses its own choice or follows the default, and agents working
-in that project commit, push and open pull requests as that profile.
+**Some groups are folded.** Limits, times and maintenance are one line at the end of a page, because most people never need them. Select the line to open it. Search opens it for you, and so
+does a group where something needs your attention.
 
-<Shot name="settings-git" alt="Settings, Git: a list of profiles with service, name, email, signing and number of projects">
-Each profile says how many projects use it.
-</Shot>
+**Explanations hide behind a mark.** Point at the mark after a name to read what it does. Risks, costs and losses are always in sight.
 
-Choose a project's profile from the header of its Code page or from its menu in the sidebar. A profile
-that cannot work there, such as a GitLab account on a GitHub project, is listed and disabled, with the
-reason.
+**Numbers** have − and +, and take the arrow keys. They stop at the lowest and highest value.
 
-If you remove a profile that projects still use, Koda asks where they should go first.
+## Worth a look on the first day
+
+1. **Default permission mode** is **Ask first** at the start. Keep it until you know your agents.
+2. **Git profiles**, under **Integrations**, decide which name and account sign the work. It is easier to set before the first commit than after.
+3. **Budget of a run** and **Budget of an agent per day**, under **Safety**, are on from the start. Look whether the amounts fit you.
+4. **Do not disturb schedule**, under **Notifications**, keeps the evening quiet. Questions from agents still come through.
+5. **Recovery passphrase**, under **Privacy & data**, opens your saved keys when this computer no longer can. Without one, a [backup](/docs/care/backup) on another computer comes back without its keys.
+
+## Go back
+
+**Restore defaults**, at the end of **General**, puts your preferences back: looks, language, notifications, startup, the default permission mode, folders, Git and backups. It asks first. It does
+not touch your rules, budgets, limits, accounts or data.
+
+Shortcuts have their own way back: **Reset all** on their page.
+
+## On a phone
+
+A [paired phone](/docs/remote/phone) shows the same settings as a list of pages. Theme, language and the other looks belong to the device you hold. The rest belongs to the computer that runs Koda, and some of that changes only
+there:
+
+| On the phone                                                         | Why                                                                     |
+| -------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| No **Shortcuts** page, and no rows for launching at login, keeping the computer awake, the key that sends, closing and the workspace folder | They are about the keyboard, windows and folders of the computer        |
+| **Safety**, **Computer use**, hosts and remote access can be read, not changed | A lost phone must not be able to widen what agents may do. It can press the kill switch, and only the computer releases it |
+| **Full access** cannot be the default                                | The same reason                                                         |
+| The vault, exports, backups and deleting data are for the computer   | Secrets and files stay there                                            |

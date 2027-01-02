@@ -234,7 +234,7 @@ export function ChatSection() {
       }
     >
       <Show who="nova" doing="running the channel" script={tour} onTake={onTake}>
-      <div ref={panel} className="chat">
+      <div ref={panel} className="chat mini">
         <div className="chat-head">
           <span className="flex -space-x-2">
             {["nova", "rune", "echo", "juno"].map((id) => (
@@ -245,6 +245,7 @@ export function ChatSection() {
           <span className="text-fg-muted">Friday launch</span>
         </div>
 
+        <div className="mini-page chat-page">
         <div ref={scroller} className="chat-scroll" tabIndex={0} role="log" aria-label="Sample conversation in #launch">
           {script.slice(0, shown).map((line, i) => (
             <Message
@@ -286,7 +287,7 @@ export function ChatSection() {
                 </span>
                 <span className="font-medium">Merge the shorter label into the launch branch?</span>
               </p>
-              <span className="flex flex-wrap gap-x-5 gap-y-2">
+              <span className="flex flex-wrap gap-2">
                 <button type="button" className="btn btn-sm btn-quiet" onClick={() => decide("changes")}>
                   Ask for changes
                 </button>
@@ -370,6 +371,7 @@ export function ChatSection() {
             </button>
           </div>
         </form>
+        </div>
       </div>
       </Show>
       <p className="chat-note">

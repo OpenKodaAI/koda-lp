@@ -51,11 +51,13 @@ export interface Deeds {
   task: string;
   /** Opened the pull request at the desk. */
   requested: boolean;
+  /** The answer given to Rune from the phone, on the way home. */
+  migration: "open" | "yes" | "no";
   /** Pulled the switch that stops everyone. */
   halted: boolean;
 }
 
-const morning: Deeds = { merged: false, retried: false, label: "open", mode: "ask", atDoor: true, task: "planned", requested: false, halted: false };
+const morning: Deeds = { merged: false, retried: false, label: "open", mode: "ask", atDoor: true, task: "planned", requested: false, migration: "open", halted: false };
 const deedStore = createStore<Deeds>(morning);
 
 /** The day remembers: every section, the status bar and tomorrow's digest read from here. */
@@ -97,7 +99,8 @@ export function waitingOnYou(deeds: Deeds, chapter: Chapter, order: Chapter[]): 
     Number(!deeds.merged) +
     Number(deeds.label === "open" && after(chapter, "chat", order)) +
     Number(deeds.atDoor && chapter.id === "lunch") +
-    Number(deeds.task === "needs-you" && after(chapter, "tasks", order))
+    Number(deeds.task === "needs-you" && after(chapter, "tasks", order)) +
+    Number(deeds.migration === "open" && after(chapter, "away", order))
   );
 }
 
@@ -110,6 +113,7 @@ export function moodOf(id: string, scheduled: AgentMood, deeds: Deeds, chapter: 
     return scheduled === "waiting" ? "idle" : scheduled;
   }
   if (id === "bolt" && scheduled === "error" && deeds.retried) return "success";
+  if (id === "rune" && chapter.id === "away" && deeds.migration === "open") return "waiting";
   if (id === "rune" && chapter.id === "lunch") return deeds.atDoor ? "waiting" : "thinking";
   return scheduled;
 }
@@ -125,6 +129,8 @@ export interface Teammate {
   effort?: Effort;
   access?: Record<string, string>;
   skills?: string[];
+  /** Its job, in one sentence. */
+  does?: string;
 }
 
 const KEY = "koda:teammate";

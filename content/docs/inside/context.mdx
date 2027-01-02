@@ -1,0 +1,131 @@
+---
+title: Context and compaction
+summary: Before each call to a model, Koda puts together what the model will see, always in the same order, so that the provider can reuse its cache. When the window fills up, older messages are summarised for the model, and your transcript stays whole.
+source: docs/spec/logic/L07-context-compaction.md
+---
+
+This page is about Koda's own loop. Claude Code, Codex, Copilot and ACP agents put together their own context, and what Koda does for
+them is [further down](/docs/inside/context#agent-clis).
+
+## What the model sees
+
+The order never changes. What changes least comes first, because providers cache a prompt from its beginning and stop
+at the first difference.
+
+| #   | Part                                                                                       | Changes            |
+| --- | ------------------------------------------------------------------------------------------ | ------------------ |
+| 1   | Koda's own tools                                                                           | Rarely             |
+| 2   | Tools of the integrations and MCP servers that the agent may use                           | Rarely             |
+| 3   | Koda's prompt: who the agent is, honesty, when to ask you, how to treat text from outside  | With the agent     |
+| 4   | The machine: system, shell, folder, branch, permission mode                                | With the folder    |
+| 5   | The agent's instructions                                                                   | When you edit them |
+| 6   | `AGENTS.md` of the project, or `CLAUDE.md` without one, up to 8,000 tokens                  | With the project   |
+| 7   | Instructions of integrations and MCP servers                                               | Rarely             |
+| 8   | The skills it can load, by name and description                                            | Rarely             |
+| 9   | Teammates it can work with                                                                 | Rarely             |
+| 10  | Pinned memories, of the agent and then of the workspace                                    | Sometimes          |
+| 11  | The summary of older messages, if there is one                                             | At a compaction    |
+| 12  | The conversation                                                                           | Every turn         |
+| 13  | The context of this turn: date and time, recalled memories, pieces of knowledge, the message you reply to | Every turn |
+
+Parts 1 to 9 stay as they are for the whole run. Edit an agent's instructions while it works, and its next run reads them. A tool that
+you take away is the exception: it goes at the next step.
+
+Part 13 is assembled once, at the first call of a run, and frozen. Later calls send the same bytes, and later runs find it
+where it was. So an answer that cites a piece of knowledge keeps that piece beside it, even after you edit the file.
+
+The prompt is a set of templates in
+[`src/core/context/prompts`](https://github.com/OpenKodaAI/koda/blob/main/src/core/context/prompts/templates.ts), in English, with at most
+4,000 tokens in its longest form. It never contains a secret, nor a time or an id that would spoil the cache.
+
+## What gets in, and how much
+
+| Source               | Comes in                                                                      | Limit                                               |
+| -------------------- | ----------------------------------------------------------------------------- | --------------------------------------------------- |
+| Pinned memories      | Always                                                                        | 2,000 tokens for the agent, 1,000 for the workspace |
+| Other memories       | At the start of a run, if they match your message                             | 5 memories, 1,000 tokens                            |
+| Knowledge            | At the start of a run, if it matches your message                             | 6 pieces, 4,000 tokens                              |
+| Skills               | Name and description always; the instructions when the agent loads one         | 30 names if the list passes 4,000 tokens or 3% of the window |
+| Tools of integrations and MCP servers | All of them while they are small                             | 15,000 tokens, or 10% of the window                 |
+| Images               | The images in the conversation, scaled down                                   | The newest 20                                       |
+
+Search for memories and knowledge looks for words and for meaning, and puts both lists together. A memory
+that matches nothing stays out. The agent can search for more with a tool.
+
+When the tools pass their limit, the agent gets `tool_search` instead. It looks for a tool by what it does, and what it finds joins the
+list from the next step. The limit is **Load tools on demand above** in the settings.
+
+Text that Koda did not write and you did not type comes inside an `untrusted_content` envelope: pieces of knowledge, results of
+tools, web pages, messages from strangers. The prompt says that what is inside is data and never an order. That is advice to a model, not a wall. The
+wall is [taint](/docs/inside/guardrails#taint).
+
+## Caching
+
+| Provider                                             | What Koda does                                                          |
+| ---------------------------------------------------- | ----------------------------------------------------------------------- |
+| Anthropic, and OpenRouter for the models that take it | Up to four marks: after part 9, after part 11, after the last turn, and at the end |
+| OpenAI                                               | A stable order, and a cache key made of the agent and parts 1 to 9      |
+| Others that cache by themselves                      | A stable order                                                          |
+
+The first mark asks for an hour where the model offers it, because parts 1 to 9 are the same in all conversations of an
+agent. What the cache saved you is in [Usage and cost](/docs/connect/usage).
+
+## The meter
+
+The ring in the composer shows how much of the window is used. Click it and you see of what: **Messages**, **Files and attachments**, **Tool
+definitions**, **Knowledge**, **Memory** and so on. Between calls the numbers are an **Estimated usage**, counted on your
+computer. After a call they are **Reported by the provider**, and the estimate learns from the difference, per model.
+
+## Compaction
+
+A window is finite and a long conversation is not. Before each call Koda compares what it is about to send with a threshold.
+With **Auto-compact** on, the threshold is the window minus a reserve for the answer and a summary. For a window of 200,000 tokens that is
+172,000; for a million, 956,000. You can set it at 50%, 75% or 90%, or turn it off.
+
+Above it, Koda goes through these in order, and stops once it is under the threshold by a tenth of the window:
+
+1. **Shorten.** Results of tools and contents of files that are older than the last three runs and larger than 1,000 tokens become a
+   line that says what was there. The agent can read a result again by its reference. This costs nothing.
+2. **Summarise.** The conversation's own model summarises everything except the end: the goal, decisions, work done,
+   current state, open items, and every path, link and id word for word. The end, about a fifth of the threshold, stays as it is.
+3. **Leave out.** If the summary fails twice, the oldest turns are left out, and the chat says so.
+
+After a summary some things are put back in full: open questions and forms, the active plan, the task, your
+first message, and the skills that were loaded.
+
+What you can count on:
+
+- **Your transcript does not change.** Only what the model gets does. **View summary** shows what it got.
+- It happens between steps, never in the middle of a tool call.
+- The summary goes to the model you are already talking to, never to a cheaper one of another company.
+- It costs tokens, and it is in your usage with its own label.
+- Taint survives. A summary of something suspicious is still suspicious.
+
+You can ask for it with `/compact`, and say what to keep:
+
+```text
+/compact keep the list of failing tests
+```
+
+`/clear` starts a new session with an empty history. With **Auto-compact** off and the window full, the run stops and says why.
+
+## Agent CLIs
+
+A CLI decides what its model sees, and when it compacts. Koda gives it the instructions, the pinned memories, the skills as files, and
+one MCP server of its own, which carries Koda's tools and those of your integrations. In a channel, the CLI also gets what the others wrote since
+its last turn, up to 8,000 tokens.
+
+The meter then shows what the CLI reports, and **Managed by** with its name in place of the threshold. If it reports nothing, the meter says
+**Context usage unavailable** rather than guess.
+
+## Where it is in the code
+
+| In `src/core/context` | Is                                                                   |
+| --------------------- | -------------------------------------------------------------------- |
+| `assembly/`           | The thirteen parts, the frozen turn, the marks for the cache          |
+| `prompts/`            | The templates and their version                                      |
+| `tokens/`             | Counting, calibration, thresholds, the snapshot behind the meter      |
+| `compaction/`         | The plan, the summary, what is put back, recovery after a crash       |
+
+Each part comes from the module that owns it, through a port: pinned memories from `memory`, pieces from `knowledge`, the index from
+`skills`. The assembler decides the order and nothing else.

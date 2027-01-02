@@ -1,0 +1,1 @@
+import{Ko as e,Ml as t,Uo as n}from"./index-ti8oO9X8.js";import{t as r}from"./marks-DOZCx051.js";var i=t();function a({brand:t,size:a=16,label:o,color:s=!0,className:c}){let l=t.startsWith(`mcp-`)?`mcp`:t,u=e(t);return(0,i.jsx)(n,{mark:r[l],name:u,size:a,label:o===null?void 0:o??u,color:s,className:c})}export{a as t};

@@ -1,70 +1,51 @@
 ---
 title: Agents
-summary: An agent is a teammate with a name, a role, a face, a model and instructions, plus memory, knowledge, tools and permissions of its own. Everything about it lives on one page.
+summary: An agent is a teammate with a name, a face, a model and instructions, plus memory, tools and limits of its own. Press its character on the Agents page and everything about it is on one page.
 live: /agents
 source: docs/spec/05-agents.md
 ---
 
 ## The team page
 
-Agents opens on a card for each one: a large mascot in its live mood, name and role, a short
-description, the model it runs on and what it is doing. Click a card to open the agent, or the chat
-button to talk to it.
+**Agents** shows your team as characters, not as cards. Each one moves with its live
+[mood](/docs/team/moods). Under the name is one line: what the agent does now, or its role when it is free.
 
-<Shot name="agents" alt="The Agents page: seven cards with mascots, roles, models and moods">
-The sample team. The panel on the right sorts them by who needs attention.
-</Shot>
+<Shot name="agents" alt="The Agents page: seven characters in two rows, each with a name, a state dot and one line such as Working, Needs you or Research" />
 
-The **Templates** tab holds agents you saved to reuse. There are no ready-made ones: a template keeps
-the look, role, model, effort, instructions, tools and skills of an agent you already trust.
+- Click a character to open its page. Point at it, and a button to chat with it appears.
+- **New agent** opens [the creation page](/docs/team/create). **Skills** opens the [library](/docs/team/skills).
+- The `⋯` menu has **Import agent** and **Import folder**.
+- The side panel, **Team at a glance**, has the tokens and the cost of this week, and sorts the team into **Needs
+  attention**, **Busy** and **Available**.
+
+A workspace holds up to 200 agents, and up to 1,000 with the archived ones.
 
 ## An agent's page
 
-| Section          | What you set there                                                                        |
-| ---------------- | ----------------------------------------------------------------------------------------- |
-| **Overview**     | Nothing: messages, tasks done, tokens, cost and recent activity                             |
-| **Identity**     | Name, role, description and the character                                                   |
-| **Instructions** | The standing brief the agent reads before every task, in Markdown, with a token count       |
-| **Model**        | The model, how hard it thinks, a fallback model and whether to compact long conversations   |
-| **Memory**       | What it remembers: facts, preferences, project notes and feedback                           |
-| **Knowledge**    | Files, links and connected sources it can look things up in                                 |
-| **Tools**        | Integrations and MCP servers, each with its own access level                                |
-| **Skills**       | Its own skills, plus the library skills it may use                                          |
-| **Routines**     | Instructions it runs on a schedule, an event or a webhook                                   |
-| **Artifacts**    | Every file it produced, with previews                                                       |
-| **Storage**      | How much disk it may use and the folder it writes in, `~/Koda/agents/<name>` by default     |
-| **Permissions**  | What it may do without asking you                                                           |
-| **Danger zone**  | Reset memory, archive, delete                                                               |
+<Shot name="agent" alt="Nova's page on Overview: messages, tasks done, tokens and cost this week, then a list of recent activity" />
 
-Edits wait in a draft with **Save** and **Discard**, so nothing changes under a running task until
-you say so.
+The name in the header is editable in place. Press the character to change its look. The list on the left has eight pages:
 
-## Model and effort
+| Page            | What is there                                                                                          |
+| --------------- | ------------------------------------------------------------------------------------------------------ |
+| **Overview**    | **Messages**, **Tasks done**, **Tokens this week**, **Cost this week** and **Recent activity**          |
+| **Profile**     | Name, role, what it does, the look, and the instructions                                               |
+| **Brain**       | The model and how hard it thinks, and the limits of its work                                           |
+| **Knowledge**   | Its [documents](/docs/team/knowledge) and its [memory](/docs/team/memory)                               |
+| **Abilities**   | The [tools](/docs/safety/tools) and the skills it may use                                              |
+| **Routines**    | Instructions it runs on a schedule or after an event. See [Automations](/docs/work/automations)        |
+| **Files**       | The [files it made](/docs/team/files), its storage limit and its folder                                |
+| **Permissions** | What it may do without asking, and who can talk to it                                                  |
 
-Every agent has one model and one effort level. Effort is how hard the model reasons before it
-answers, on a ladder that goes None, Minimal, Low, Medium, High, Extra high and Max. No model has all
-of them. Koda shows exactly the levels the chosen model accepts, and hides the control when it has none.
+Most edits wait in a bar at the bottom with the number of unsaved changes. Save or discard them together.
+If another window changed the agent meanwhile, the bar offers **Reload** or **Overwrite**. Nothing changes
+under a running task until you save.
 
-| Model             | Levels it accepts                                |
-| ----------------- | ------------------------------------------------ |
-| Claude Sonnet 5.6 | Low, Medium, High, Extra high, Max               |
-| Claude Haiku 5.5  | None, Low, Medium, High, Extra high, Max         |
-| GPT-6.3 Astra     | Low, Medium, High, Extra high, Max               |
-| Gemini 4 Neon     | Low, Medium, High, Extra high                    |
-| Grok 4.7          | Low, Medium, High, Extra high                    |
-| Mistral Large 4   | Low, Medium, High                                |
-| DeepSeek V4 Pro   | None, Low, High, Max                             |
+## Instructions
 
-The levels come from the same public catalogue as the prices, so they change when the provider changes
-them. If you switch to a model that lacks your level, Koda moves to the nearest one and tells you.
-
-You can override both for a single conversation from the composer. You can also choose a fallback
-model for when the main one is unavailable or rate limited.
-
-## Writing instructions
-
-Instructions are the part that matters most, and short ones work better. Say what the agent is for,
-what good work looks like, and where it should stop and ask.
+Instructions are the standing brief that the agent reads before every task. They are Markdown, from 20 to 50,000
+characters. Short ones work better: say what the agent is for, what good work looks like, and where it should stop and
+ask.
 
 ```md
 You review pull requests in acme/web.
@@ -74,12 +55,91 @@ You review pull requests in acme/web.
 - If a change touches payments, ask me before approving.
 ```
 
-Things that belong elsewhere: facts that change go in [memory](/docs/team/memory-knowledge), long
-reference material goes in knowledge, and step-by-step procedures go in a
-[skill](/docs/team/skills), which loads only when it is needed.
+**History** keeps the first version and the newest 50. Choosing one fills the editor and changes nothing until
+you save. No agent can rewrite its own instructions: there is no tool for it.
+
+## Model and effort
+
+Every agent has one model. Effort is how hard the model reasons before it answers, on a ladder of None, Minimal, Low,
+Medium, High, Extra high and Max. No model has all of them, so Koda shows the levels that the chosen model accepts,
+and hides the control when there are none.
+
+| Model             | Levels it accepts                        |
+| ----------------- | ---------------------------------------- |
+| Claude Sonnet 5.6 | Low, Medium, High, Extra high, Max       |
+| Claude Haiku 5.5  | None, Low, Medium, High, Extra high, Max |
+| GPT-6.3 Astra     | Low, Medium, High, Extra high, Max       |
+| Gemini 4 Neon     | Low, Medium, High, Extra high            |
+| Grok 4.7          | Low, Medium, High, Extra high            |
+| Mistral Large 4   | Low, Medium, High                        |
+| DeepSeek V4 Pro   | None, Low, High, Max                     |
+
+If you change to a model that lacks your level, Koda picks another and says so. With more than one account at a
+provider, **Account for this model** decides which one pays. You can use another model and effort for one conversation
+from [the composer](/docs/work/chat).
+
+**Advanced** has the rest:
+
+- **Fallback model** is used when the main model is unavailable or rate limited. It starts as **No fallback**.
+- **Allow a fallback that changes billing or provider** is off until you turn it on, so an agent on your
+  subscription does not move to a paid key on its own.
+- **Compact at 90%** summarises long conversations before the window is full.
+- **Temperature** goes from **Precise** to **Creative**.
+- **Max output** is the upper bound for a single reply, from 4K to 64K tokens.
+
+## Limits
+
+| Limit                         | Default | Range          |
+| ----------------------------- | ------- | -------------- |
+| **Budget per day**            | $25     | $0.01 to $10,000 |
+| **Runs at the same time**     | 2       | 1 to 8         |
+| **Steps in one run**          | 60      | 5 to 500       |
+| **Minutes in one run**        | 30      | 1 to 240       |
+
+The budget has its own **Save** button and applies at once. It can only be changed on the computer, not from a phone.
+At the limit the work is put on hold until the day ends or you raise it. The other three are under **Work**. Time spent
+waiting for you does not count as minutes.
+
+Budgets for the month and for the whole workspace are on [Usage and cost](/docs/connect/usage).
+
+## Who can talk to it
+
+**Permissions** ends with **Who can talk to this agent**: **Only me** (the default), **Workspace** or **Anyone with the
+link**. The last one is for people who write to the agent through a [messenger](/docs/connect/messengers). Before it is
+on, you decide what strangers may reach: none of its memory, pinned notes only, or pinned notes and recall, and whether
+they may search its knowledge. Files of each outside conversation stay in a folder of their own.
+
+The modes above it, from **Plan only** to **Full access**, are explained in
+[Permissions and approvals](/docs/safety/permissions).
+
+## Pause, copy, archive, delete
+
+All of these are in the `⋯` menu of the agent's page.
+
+| Action               | What happens                                                                                                                                     |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Pause**            | No new work starts. Work that runs now finishes. A routine that is due while the agent is paused is skipped                                       |
+| **Duplicate**        | A copy with the same model, instructions, tools, limits, skills and knowledge. Its routines are off. Memory, files and conversations stay behind   |
+| **Save as template** | Keeps the look, model, effort, instructions, tools and skills to start another agent from                                                        |
+| **Export**           | Writes a folder that ends in `.koda-agent`. You choose whether memory and knowledge files go in. Keys and conversations never do                  |
+| **Archive**          | Its routines stop and it leaves the sidebar. Chats, memory and files stay. **Settings → Agents → Archived agents** has **Bring back**              |
+| **Delete**           | You type its name. Its memory, knowledge, routines and own skills go, its files go to the system's trash, and your direct chats with it are erased after 30 days |
+
+The workspace lead cannot be archived while there is another agent. Choose another one first, in **Settings → Agents →
+Workspace lead**. Deleting works only on the computer.
+
+The **Templates** tab appears once you have a template. There are no ready-made ones. Changing an agent later does
+not change the template made from it.
+
+## Import an agent
+
+Choose a file or a folder with **Import agent** or **Import folder**, then go through **Review before importing**. An
+imported agent starts careful, whatever it was before: it asks first, its tools are off, only you can talk to it, its
+routines are paused and its scripts are disabled unless you trust them. You tick the memories to activate. The
+others stay pending. A package may have up to 500 entries and 200 MB, with 50 MB per file.
 
 ## One agent or two
 
-Make a second agent when the job needs a different model, different permissions or different
-judgement. A reviewer that cannot write files is worth more than a builder who also reviews. If only
-the topic changes, open a second conversation with the same agent.
+Make a second agent when the job needs a different model, different permissions or different judgement. A reviewer that
+cannot write files is worth more than a builder who also reviews. If only the topic changes, keep the agent and start
+over with `/clear` in its chat.

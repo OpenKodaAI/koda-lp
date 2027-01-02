@@ -33,6 +33,7 @@ const screens: [string, string, string][] = [
   ["Home", "/home", "agents tasks git today"],
   ["Chat with a channel", "/chat/launch", "conversation message mention"],
   ["Every kind of answer", "/chat/dm-rune", "blocks charts diff decision form"],
+  ["Inbox", "/inbox", "questions approvals failures needs you"],
   ["Create an agent", "/agents/new", "new teammate mascot model"],
   ["Task board", "/tasks", "kanban workflow"],
   ["Automations", "/automations", "schedule webhook routine"],
@@ -40,6 +41,7 @@ const screens: [string, string, string][] = [
   ["Model providers", "/providers", "anthropic openai ollama keys"],
   ["Integrations", "/integrations", "slack gmail notion mcp"],
   ["Reports", "/reports", "cost tokens usage"],
+  ["Devices", "/settings/remote", "remote access phone pair tailscale tunnel relay host ssh"],
   ["Design system", "/_ds", "components gallery tokens"],
 ];
 

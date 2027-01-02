@@ -67,6 +67,22 @@ function Shot({ name, alt, children }: { name: string; alt: string; children?: R
   );
 }
 
+/** Screens of the phone, side by side: `<Phones shots={[["phone-home", "What it shows"]]} />`. */
+function Phones({ shots, children }: { shots: [name: string, alt: string][]; children?: ReactNode }) {
+  return (
+    <figure className="phones">
+      <div>
+        {shots.map(([name, alt]) => (
+          <span key={name}>
+            <Screen name={name} alt={alt} shape="phone" />
+          </span>
+        ))}
+      </div>
+      {children ? <figcaption>{children}</figcaption> : null}
+    </figure>
+  );
+}
+
 /** Keys as the app shows them: `<Keys of="mod K" />`. `mod` is ⌘ on macOS and Ctrl elsewhere. */
 function Keys({ of }: { of: string }) {
   const names: Record<string, string> = { mod: "⌘ / Ctrl", shift: "Shift", alt: "Alt", ctrl: "Ctrl", enter: "Enter", esc: "Esc", tab: "Tab", up: "↑", down: "↓" };
@@ -102,6 +118,7 @@ export const mdxComponents: MDXComponents = {
   ),
   Note,
   Shot,
+  Phones,
   Keys,
   State,
   MoodBoard,

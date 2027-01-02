@@ -1,0 +1,134 @@
+---
+title: Diagnostics and repair
+summary: When something is odd, Koda can check its database, rebuild its lists and pack what a bug report needs into one zip. Nothing leaves your computer by itself. Crash reports are off until you turn them on.
+live: /settings/privacy
+source: docs/spec/logic/L26-settings-profile-first-run.md
+---
+
+## Something is odd
+
+Try these in order. None of them deletes what you made.
+
+| What you notice                                         | Where to go                                                                                          |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| A list misses something, a count is wrong, search finds too little | **Settings → Privacy & data → Maintenance → Lists and search**, press **Rebuild**         |
+| The size shown for an agent's files is wrong            | The same group, **Agent storage**, press **Recount storage**                                         |
+| Previews look old, or the disk is filling up            | The same group, **Agent caches**, press **Clear cache**                                              |
+| You suspect damage, for example after the computer lost power | The same group, **Check the database**, press **Check now**                                    |
+| The app stops again and again                           | [Safe mode](#safe-mode) starts by itself                                                             |
+| None of it helps                                        | Make a [diagnostics zip](#the-diagnostics-zip) and report it                                         |
+
+**Maintenance** is folded. Press its title to open it.
+
+## Check and repair
+
+The check of the database runs by itself every week. **No damage found** is the good answer. If it finds damage, the
+Inbox says **Koda found a problem in its database. Restore a backup to fix it.** Koda repairs damaged indexes alone,
+because it can make them again. It does not guess at lost data. [Restore a backup](/docs/care/backup).
+
+**Rebuild** makes the lists of messages, the Inbox, usage and the search index again from the records they come from.
+It takes longer the more you have, and nothing is lost.
+
+The same group has limits that few people change.
+
+| Row                                | What it does                                                                        |
+| ---------------------------------- | ----------------------------------------------------------------------------------- |
+| **Workspace storage limit**        | New files are refused at the limit. Nothing is deleted. No limit at first           |
+| **Keep detailed usage for**        | After this only hourly totals stay                                                  |
+| **Refresh the model list online**  | Reads names, prices and limits of models from [models.dev](https://models.dev). Off uses the list inside Koda |
+
+Koda also watches the disk. Below 2 GB of free space it tells you once a day. Below 500 MB it makes no new files,
+backups or exports. Below 100 MB it only reads, until you free some space.
+
+## Safe mode
+
+If the Core stops five times within two minutes, Koda starts in safe mode and shows a banner. Automations, remote
+access and connections are off, so that whatever caused it does not start again. Your data is there, and you can
+read, export and restore.
+
+- **Restart normally** tries again with everything on.
+- **Export diagnostics** packs what happened.
+- **Go back to Koda** with an earlier version appears when the trouble began with an update.
+
+If it stops in safe mode too, a dialog of the system says **Koda could not start**, with **Restart**, **Restore
+backup**, **Open logs** and **Quit**.
+
+## The diagnostics zip
+
+**Settings → Privacy & data → Diagnostics → Export diagnostics**. Press **Export…**, then **Choose folder**. Koda
+writes one zip there and sends it nowhere. You decide who gets it.
+
+| Inside                                     | Notes                                                                                 |
+| ------------------------------------------ | ------------------------------------------------------------------------------------- |
+| Versions of Koda and of your system        |                                                                                       |
+| Slow operations and the load of the last ten minutes |                                                                             |
+| Logs of the last three days                | Without saved keys and without the name of your home folder                           |
+| Crash dumps of the last seven days         | Only if you tick the box. They can contain passwords, keys and conversation text, and nothing is removed from them |
+
+Look through it before you attach it to a public report. For the report itself, **About → This build → Copy details**
+copies the version, and [the issues on GitHub](https://github.com/OpenKodaAI/koda/issues) are the place. If you think you
+found a hole in the security, follow [SECURITY.md](https://github.com/OpenKodaAI/koda/blob/main/SECURITY.md) instead of
+opening an issue.
+
+## Logs
+
+**Settings → About → Logs folder** opens it. It is `logs/` in the data folder, with one file per day that has one
+record per line. Koda keeps 14 days and at most 200 MB. MCP servers have files of their own in `logs/mcp/`, one per
+server, and they are the first place to look when a server does not start.
+
+The logs say what Koda did and how long it took. Saved keys are masked before a line is written.
+
+## Crash reports
+
+Koda sends no usage data. It sends reports of crashes only if you turn on **Send crash reports**, and first shows a
+whole report as an example. **What is sent** shows it again at any time.
+
+| A report has                                                         | It never has                     |
+| -------------------------------------------------------------------- | -------------------------------- |
+| The type and code of the error, and places in Koda's own code        | The text of an error             |
+| Which part crashed, whether in safe mode, and about how long it had run | Conversations                 |
+| Versions of Koda, its data and what it is built on                   | Files                            |
+| The name and main version of your system, and the processor          | Keys                             |
+| The time, and an identifier of the report                            | Names or folders of this computer |
+
+The server that gets a report sees your internet address, as with any connection.
+
+A build you made yourself has no address to send to. You can enter your own under **Address for crash reports**: a
+project of Sentry, or of a server that works like Sentry. Without an address the reports wait on your computer for 30
+days at most. Turning the switch off deletes the ones not sent yet.
+
+**Crash reports folder** opens what Koda keeps about its crashes on this computer, sent or not.
+
+## Who changed what
+
+### Security log
+
+**Settings → Privacy & data → Security log** lists what happened to keys, folders, devices and hosts, and who did
+it: you, Koda, a device being paired or a webhook. A wrong passphrase for the vault is in it, and so is a device that
+connected. It is read only and goes back one year, or 90 days for commands on hosts. **Export as CSV** makes a table of it. What agents
+did and were refused is in another list, the decision log of [Permissions and approvals](/docs/safety/permissions).
+
+### Changes made outside Koda
+
+Koda signs the settings that protect you: rules, budgets, allowed hosts, permissions of agents, trusted folders. If
+another program changes one in the database, Koda puts it back to a safe value and tells you in the Inbox.
+
+Go to **Settings → Safety → Changes made outside Koda**, read what changed, and press **I have reviewed these**. Until
+then agents may ask before every change.
+
+If the signature itself cannot be read, for example after you moved data by hand, the row **Signature that could not be
+read** appears. Check the settings it names and press **Confirm these settings**.
+
+## The About page
+
+**Settings → About** answers which Koda you run.
+
+| Row                                                     | What it has                                                            |
+| ------------------------------------------------------- | ---------------------------------------------------------------------- |
+| The line under the logo                                 | The version, and the version of the contract between interface and Core. **Koda Core is not responding** if it does not answer |
+| **Check for updates**, **Update by itself**, **Versions** | See [Install and update](/docs/care/install)                         |
+| **This build**                                          | The commit and its date, and whether it is signed                      |
+| **Logs folder**                                         | **Open**                                                               |
+| **Changelog**, **License**, **Third-party notices**, **Source code** | Links and texts. The notices are only in an installed Koda |
+
+For the other direction, what Koda reaches on the network while it works, see [Your data](/docs/safety/data).

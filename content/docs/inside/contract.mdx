@@ -1,0 +1,191 @@
+---
+title: The contract
+summary: Everything the interface can ask of the Core is one typed contract of 640 procedures. Each says what it takes, what it gives back and who may call it, and the Core checks all three, every time.
+source: src/contracts/rpc/index.ts
+---
+
+The contract lives in `src/contracts`, which imports nothing of Koda. It is written first. The Core implements it, the mock
+Core of the browser preview implements it too, and the interface takes its types from it. The library is
+[oRPC](https://orpc.dev), the schemas are Zod.
+
+| In `src/contracts`                          | You find                                                                 |
+| ------------------------------------------- | ------------------------------------------------------------------------ |
+| `rpc/`                                      | The procedures, one file for each area, with their input and output      |
+| `procedure-meta.ts`, `rpc/meta.ts`, `*-meta.ts` | Who may call each one, and its limits                                |
+| `entities/`, `views/`                       | The shapes that are stored, and the ones assembled for a screen          |
+| `events.ts`                                 | 287 domain events, such as `run.started`. Payloads hold ids, numbers and message keys, at most 16 KiB |
+| `errors.ts`                                 | Every error code, and whether a retry makes sense                        |
+| `settings/`, `topics.ts`, `ids.ts`, `version.ts` | The settings registry, the change feed's grammar, id prefixes, the version |
+| `link/`                                     | What a desktop and the Core of a host say to each other                  |
+| `host-bridge.ts`                            | What main and the Core say to each other                                 |
+
+## Three shapes
+
+| Shape       | How many | For                               | Returns                                                  |
+| ----------- | -------- | --------------------------------- | -------------------------------------------------------- |
+| **Query**   | 190      | Reading. Safe to repeat           | A value, or a page `{ items, nextCursor }` for what can grow |
+| **Command** | 429      | Changing something                | `{ value, changeSeq }`                                   |
+| **Stream**  | 21       | Following something as it happens | Frames, one after the other                              |
+
+Names are `<area>.<verb><Noun>`: `agents.list`, `sessions.send`, `sessions.events`. A procedure is two
+declarations. This is all of `agents.pause`:
+
+```ts
+// src/contracts/rpc/agents.ts
+export const pause = oc.input(commandInput(ById)).output(AgentResult);
+
+// src/contracts/rpc/agents-meta.ts
+'agents.pause': {
+  kind: 'command',
+  access: 'remote-allowed',
+  scope: 'manage',
+  since: SINCE,
+  maxInputBytes: SMALL_INPUT,
+  allowedAtCriticalDisk: true,
+},
+```
+
+## Who is asking
+
+Every call carries a **principal**. The Core takes it from the channel the call came in on; no field of a
+message can set it.
+
+| Principal                 | Is                                                       |
+| ------------------------- | -------------------------------------------------------- |
+| `local-desktop`           | A window of the app on this computer                     |
+| `device:<id>`             | A paired phone or browser                                |
+| `pairing`                 | A device in the middle of pairing. Three procedures, no more |
+| `host:<id>`               | Another Core                                             |
+| `agent:<id>`              | An agent that acts through a tool, inside the Core only  |
+| `webhook:<id>`            | A delivery to an automation or a routine                 |
+| `system`                  | The Core itself: the scheduler, recovery, a sync          |
+
+And every procedure carries an access tag:
+
+| Tag                    | Procedures | For a phone                                                                  |
+| ---------------------- | ---------- | ---------------------------------------------------------------------------- |
+| `remote-allowed`       | 363        | Allowed if the phone was given the scope that the procedure names             |
+| `remote-with-approval` | 48         | The call waits until somebody says yes at the desktop, then runs once         |
+| `local-only`           | 229        | Refused, whatever its scopes                                                  |
+
+The scopes are `read`, `chat`, `approve`, `manage` and `observe`. Some procedures also have an `accessFor`
+function that looks at the input: sending a model switch to another provider, for example, needs an approval
+where a switch inside the same one does not. It can only make a tag stricter. A tag that got weaker counts as a bug, and
+the call is refused. What you choose when you pair a phone is in [How the connection is
+protected](/docs/remote/protection).
+
+## What happens to a call
+
+One interceptor, [`interceptor.ts`](https://github.com/OpenKodaAI/koda/blob/main/src/core/api/interceptor.ts),
+stands before every handler and goes through the same list:
+
+1. Is there such a procedure, and may this principal call it, with this scope?
+2. Is the caller within its rate? For a window, 200 calls a second with bursts of 400.
+3. Does the disk still have room? Below 100 MiB only commands that stop, narrow or free something run.
+4. Is the input small enough? 1 MiB unless the procedure says otherwise.
+5. Is the Core on its way out? Then it takes no new work.
+6. Does the input match its schema? Unknown fields are refused.
+7. Was this command run already? See below.
+8. Has the deadline passed? 30 seconds for a query, 60 for a command, 10 minutes where a person has to answer a dialog.
+
+The output is checked against its schema too, in every build. A failure leaves as a `KodaError`:
+
+```ts
+{
+  code: 'agent.not_found',
+  retryable: false,
+  message: { key: 'agent.not_found', params: {} }, // the interface translates it
+  detail: '…', // for developers, never with a secret
+}
+```
+
+The log gets one line per call, without input or output. A procedure marked `sensitive`, 80 of them, does not even
+say which field was wrong.
+
+**Twice is once.** A command may carry an `idempotencyKey`, a fresh ULID for each thing a person did. The Core
+stores it in the same transaction as the change. Send the command again, after a crash for example, and you get the first
+answer back instead of a second change. Keys last 24 hours. Sensitive commands store no key and never retry by themselves.
+
+## The change feed
+
+A command that changes something also writes one row per changed thing to a numbered feed, in the same
+transaction: a **topic**, an id and `upsert`, `delete` or `invalidate`. The interface follows `feed.changes` and
+refetches what it shows of that.
+
+| Form       | Example             | You hear about                          |
+| ---------- | ------------------- | --------------------------------------- |
+| Collection | `agents`            | Any agent                               |
+| Entity     | `agent:<id>`        | That one                                |
+| Scoped     | `memory:agent:<id>` | The memory of that agent                |
+
+A query names its topics in its metadata, so nobody writes invalidation by hand. A caller who was away for too long,
+or comes back to a restored database, gets a `resync` and reads everything again. The feed keeps a day, and never less than 50,000 rows.
+
+Fast things do not go through the feed. Tokens, terminal output and the mood of an agent have streams of their own.
+
+## Streams
+
+| Frame       | Says                                                                     |
+| ----------- | ------------------------------------------------------------------------ |
+| `items`     | Up to 500 new things, and the cursor to resume from                      |
+| `snapshot`  | The whole state. Replace what you have                                   |
+| `lagged`    | You were too slow. Subscribe again from here                             |
+| `resync`    | Your cursor means nothing any more. Read again                           |
+| `heartbeat` | Still here. Every 15 seconds on a quiet stream; 45 without one means dead |
+| `end`       | Over: deleted, revoked, completed or shutting down                       |
+
+A `MessagePort` cannot tell the sender that the other side is behind, so the client acknowledges
+what it applied with `streams.ack`, and the Core stops at 2,000 items or 1 MiB without an answer.
+
+## Versions
+
+`CONTRACT_VERSION` is `0.12.0`. Before 1.0, both sides need the same `0.<minor>`; from 1.0, the same major.
+`system.hello` compares them, and its answer lists every procedure as `<name>@<since>`, so a client can look before it asks.
+
+Four procedures never change and skip the check: `system.v1.version`, `metrics`, `listRuns` and `stopRuns`. A
+desktop can always see and stop what runs on a host, even when their versions no longer match.
+
+## The mock Core
+
+`src/renderer/src/services/mock-core` answers the same contract inside the page, with sample data and a simulator of
+running agents. It starts no program and opens no connection. The suites in `test/contract` run
+against it and against a real Core, so the two cannot drift apart unnoticed.
+
+Three procedures, `test.*`, exist only in test builds: they script the fake model and crash the Core on purpose.
+
+## Call it while you develop
+
+**From the browser.** Start a real Core and the web interface, each in a terminal:
+
+```bash
+pnpm dev:core
+```
+
+```bash
+pnpm dev:web
+```
+
+Open `http://localhost:5173/?core=attach`. The page asks the dev server for the Core's token, and every screen now reads
+`.koda-dev-data/`. One page at a time may attach, and the Core accepts only that origin on the loopback. On another port, set
+`KODA_ATTACH_PORT` for the dev server and `--listen` for the Core.
+
+**From a test**, with no transport but the same checks:
+
+```ts
+import { createInProcessClient } from '../client';
+import { openTestCore } from '../testing';
+
+const { core } = openTestCore();
+const desktop = createInProcessClient(core);
+const phone = createInProcessClient(core, 'device:dev_01JF0000000000000000000000');
+```
+
+The second argument is the principal, which makes "may a phone do this?" a test of two lines.
+
+**From a screen**, by name, with types all the way:
+
+```tsx
+const pause = useCommand('agents.pause');
+```
+
+To add a procedure of your own, follow the [recipes](/docs/contribute/recipes).

@@ -1,47 +1,115 @@
 ---
 title: House rules
-summary: A short list of rules keeps a fast-moving codebase calm. Most are checked by tools, so you will find out early.
+summary: Imports go one way, time and chance come in from outside, and no sentence lives in the code. Most of it is checked by a tool, so you find out early and nobody has to be rude about it.
 source: AGENTS.md
 ---
 
+`pnpm check` holds most of these. What a tool cannot see, a reviewer reads for. The short version for the
+Core is in [`AGENTS.md`](https://github.com/OpenKodaAI/koda/blob/main/AGENTS.md), and the one for the screens in
+[`CONTRIBUTING.md`](https://github.com/OpenKodaAI/koda/blob/main/CONTRIBUTING.md).
+
+## What may import what
+
+Inside the interface (`src/renderer/src`), imports go down and never up. ESLint enforces the table.
+
+| Folder             | Holds                                                         | May import                                   |
+| ------------------ | ------------------------------------------------------------- | -------------------------------------------- |
+| `app/`             | The shell, the router, the list of features                   | Everything below                             |
+| `features/<name>/` | One area of the product                                       | The `index.ts` of another feature, and below |
+| `design-system/`   | Tokens, primitives, mascots, charts, brands, motion           | `shared`, `domain`                           |
+| `services/`        | Queries, commands, streams, and the mock Core                 | `mocks`, `domain`, contract types            |
+| `shared/`          | Translations, layout stores, preferences, hooks, formatters   | `domain`                                     |
+| `mocks/`           | Typed sample data                                             | `domain`                                     |
+| `domain/`          | Plain types                                                   | Contract types                               |
+
+Between the processes the walls are higher:
+
+- `src/contracts` imports `zod`, `@orpc/contract` and its own files. Nothing else.
+- A Core module reaches another one through its `index.ts` or `ports.ts`. What it needs at run time is
+  handed to it in `core/api/compose.ts`.
+- The Core never imports Electron, React or the renderer.
+- The renderer imports contract **types**, plus a short list of files without Zod that is written in
+  `eslint.config.js`. Zod itself never enters it.
+
+Some things have one door in the whole Core: starting a program (`processes`), calling a model or the network
+(`provider-net`), opening SSH (`hosts/ssh`), driving a browser (`computer`). If you need one of them, ask
+its owner for a function.
+
+## Size and names
+
+| What                 | Rule                                                                             |
+| -------------------- | -------------------------------------------------------------------------------- |
+| A file of the Core   | One responsibility, under about 250 lines                                        |
+| A component          | One per file, under about 200 lines, props interface above it                    |
+| Files of components  | `PascalCase.tsx`                                                                 |
+| Exports              | Named. No default exports                                                        |
+| A test               | Next to the code, `*.test.ts` or `*.test.tsx`                                    |
+| A module of the Core | `index.ts` for what it offers, `ports.ts` for the interfaces                     |
+
 ## For everything
 
-1. **The specification comes first.** Behaviour is described in `docs/spec`. If the code needs to be
-   different, change the document in the same commit and say why.
-2. **TypeScript, strict.** No `any`, named exports only.
-3. **Tests come with the code,** next to it.
-4. **Honest numbers.** Never invent, hard-code or mock a value the desktop app shows. *Unknown* is a
-   valid value.
-5. **No silent exceptions.** A lint rule turned off needs a comment with the reason.
+1. **The specification comes first.** Behaviour is described in `docs/spec`. If the code has to differ, change
+   the document in the same commit and say why. A structural decision gets an
+   [ADR](/docs/contribute/specs).
+2. **TypeScript, strict.** No `any`, and no `!` on data that came from outside.
+3. **Tests come with the code.** They test what can break: states, formats, limits. Not markup.
+4. **Honest numbers.** Never invent or hard-code a value that the desktop app shows. Unknown is a valid value.
+5. **No silent exceptions.** A lint rule turned off needs a comment with the reason. Warnings count as errors.
 
 ## For the interface
 
-- **Tokens only.** No hex colours and no pixel font sizes. Tailwind's own palette does not exist here, so
-  `bg-zinc-900` does nothing. Use `bg-surface`, `text-fg-muted`, `border-line`.
-- **Two languages, always.** Every string goes in `en.json` and `pt-BR.json`. A test compares the keys.
-- **Data comes from `services`.** A feature never imports `mocks`.
+- **Tokens only.** No hex colour, no font size in pixels. Tailwind's own palette is removed, so `bg-zinc-900` does
+  nothing. Use `bg-control`, `text-fg-muted`, `rounded-2xl`. The list is in
+  [Design system](/docs/contribute/design-system).
+- **No literal strings.** Every text sits in the feature's `i18n/en.json` **and** `i18n/pt-BR.json`, with the same
+  keys. A test compares them. Read it with `useTranslation('<feature id>')`, and shared words with
+  `t('common:actions.save')`.
+- **Data comes from `@/services`.** `useQuery` or `usePagedQuery` to read, `useCommand` or `runCommand` to
+  write. A feature never imports `@/mocks`. While nothing has arrived, show a skeleton.
 - **Look before you build.** The button, menu, dialog or badge you need is probably in
-  `design-system/primitives`.
-- **Keyboard and contrast.** Real buttons, visible focus, labels on icons, AA contrast in both themes.
-- **Quiet motion.** Presets from `design-system/motion`, nothing over 300 ms except ambient loops, and
-  nothing at all under reduced motion.
+  `design-system/primitives`. If it is missing and useful to others, add it there, with an entry in the gallery.
+- **Accessibility.** Real buttons, an `aria-label` on a button that is only an icon, visible focus, every action
+  within reach of the keyboard, AA contrast in both themes. Axe runs on the screens in `pnpm e2e`.
+- **Motion** comes from the presets in `design-system/motion`. Nothing waits for an animation, and everything stops
+  under reduced motion.
+- **Numbers and dates** go through `shared/lib/format.ts` and `useDates()`. The lint refuses `toLocaleString`.
 
 ## For the Core
 
-- **Stay inside your module.** Export through `index.ts`, ask for things through `ports.ts`.
-- **Be deterministic.** Time from `kernel/clock`, ids from `kernel/ids`, randomness passed in.
-- **Validate every boundary.** Anything from a file, a model, a webhook or another process goes through
-  Zod before use.
-- **Secrets never leave.** Not in logs, not in events, not in errors.
-- **No sentences.** Send a message key and values.
+- **Be deterministic.** Time from `kernel/clock`, ids from `kernel/ids`, randomness passed in. `Date.now()`,
+  `Math.random()` and `setTimeout` do not pass the lint.
+- **Validate every boundary.** Whatever comes from a file, a model, a webhook, a screen or another process goes
+  through Zod before use.
+- **Secrets never leave.** Not in a log, an event, an error or an answer. Pass a `secret://` reference. A child
+  process gets a list of allowed variables, not your environment.
+- **No sentences.** Send a message key and its values. The words go in the two locale files.
+- **Errors are `KodaError`** with a code from the catalogue in `src/contracts`.
+- **No real network in a test.** A guard fails any connection that leaves the computer. Use `test/fake-model` and
+  `test/fake-provider-http`.
 
-## Working with coding agents
+## What needs a word first
 
-Koda is largely written with coding agents, and the repository is ready for yours.
+The contract, `package.json`, the lockfile, the lint and TypeScript configuration and the API router are shared
+ground: a change there reaches everybody's work. Open an issue before the pull request.
 
-- `AGENTS.md` at the root has the commands, the map and these rules. `CLAUDE.md` points to it.
-- `.claude/skills` has step-by-step skills for the common jobs, such as adding a tool, a provider, an
-  endpoint or a migration.
-- `.claude/agents` defines an implementer, a reviewer and a specification auditor.
+A new dependency is a decision too. The [ADRs](https://github.com/OpenKodaAI/koda/tree/main/docs/adr) say why the
+present ones are there, and yours gets its reason in the same place. This lists the high and critical advisories in
+what ships:
 
-You are responsible for what you send, however it was written. Read the diff before anyone else has to.
+```bash
+pnpm audit:prod
+```
+
+An exception to that check lives in `scripts/audit-exceptions.json`, with a reason and a date on which it ends.
+
+## Commits
+
+Small, one module or concern each, in the imperative, with the area first:
+
+```text
+core/db: add migration runner
+```
+
+The body says what changed and why. Never commit a secret, a database or the output of a build. Work is done when
+the criteria of the specification have a passing test, `pnpm check` passes, `pnpm e2e` passes if the interface
+changed, and the documents agree with the code.

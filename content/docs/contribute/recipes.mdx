@@ -1,63 +1,211 @@
 ---
 title: Recipes
-summary: The steps for the changes people make most often. Each one lists the files to touch, in order.
+summary: The usual additions, file by file. Nine of them, from a button to a service, each ending in a test that tells you what you forgot.
 source: CONTRIBUTING.md
 ---
 
-## Add a component
+Paths without a prefix start at `src/renderer/src`. Every recipe ends with `pnpm check`, and with `pnpm e2e` when
+the interface changed.
 
-1. Create `design-system/primitives/<Name>.tsx` with a named export and its props interface above it.
-2. Export it from `primitives/index.ts`.
-3. Add it to the gallery in `features/gallery/sections/`.
-4. Check it in both themes at `#/_ds`, with the keyboard.
+| You want to add                 | Go to                                                    |
+| ------------------------------- | -------------------------------------------------------- |
+| Something to click or read      | [A component](#a-component)                              |
+| A new area of the product       | [A feature](#a-feature)                                  |
+| A page in an area that exists   | [A screen](#a-screen)                                    |
+| A question to the Core          | [A procedure](#a-procedure)                              |
+| A choice for the person         | [A setting](#a-setting)                                  |
+| A table or a column             | [A migration](#a-migration)                              |
+| Something an agent can do       | [A tool](#a-tool)                                        |
+| A service to connect            | [An integration](#an-integration)                        |
+| Words                           | [A translation](#a-translation)                          |
 
-Add it there only if it is generic. If one feature needs it, keep it in that feature.
+## A component
 
-## Add a feature
+1. Look in the gallery, `/#/_ds`. If something close is there, give it a variant.
+2. Write `design-system/primitives/<Name>.tsx`: a named export, the props interface above it, tokens only.
+3. Export it from `design-system/primitives/index.ts`.
+4. Show it in a file of `features/gallery/sections/`. A new file exports a `section`, and the gallery finds it by
+   itself. Draw every state: rest, disabled, error, loading, a long text.
 
-1. Create `features/<name>/` with `components/`, `i18n/en.json`, `i18n/pt-BR.json`, `routes.tsx` and
-   `index.ts`.
-2. Export a `FeatureManifest` from `index.ts`.
-3. Add it to `app/registry.ts`.
-4. On each page, call `usePageTab({ title, icon })`.
-5. Add its routes to `e2e/routes.ts`, so every test covers them.
+   ```tsx
+   export const section: GallerySection = {
+     id: 'effort',
+     title: 'Effort',
+     order: 24,
+     Component: Effort,
+   };
+   ```
 
-## Add a string
+5. Look at it in both themes, with the keyboard, and with reduced motion. `/#/_ds?s=<id>` opens one section.
 
-1. Put it in the feature's `i18n/en.json` and in `i18n/pt-BR.json`, with the same key.
-2. Read it with `useTranslation('<feature id>')`.
-3. Words used everywhere, such as *Save*, already exist in `common`.
+A component that only one feature needs stays in that feature's `components/`.
 
-## Add a model provider
+## A feature
 
-1. Add the brand to `src/contracts/providers/brands.ts` (name, base address, how the key travels, how to
-   list models) and to the brand type in `src/contracts/views/platform.ts`.
-2. Write its adapter in `src/core/provider-net`.
-3. Teach `test/fake-provider-http` its responses, including its errors.
-4. Add the logo in `design-system/brands`.
+1. Create `features/<name>/` with `components/`, `i18n/en.json` and `i18n/pt-BR.json`.
+2. List the pages in `routes.tsx`. `lazyPage` keeps their code out of what a window loads first.
 
-Changes to `src/contracts` are coordinated, so open an issue first. A provider that speaks the OpenAI protocol
-needs none of this: connect it as a custom endpoint.
+   ```tsx
+   export const routes: RouteObject[] = [
+     { path: 'reports', element: lazyPage(() => import('./components/ReportsPage'), 'ReportsPage') },
+   ];
+   ```
 
-## Add a tool
+3. Describe the feature in `manifest.ts`: `id` (the folder name, which is also the name of its translations),
+   `routes`, `locales: { en }` and `commands` for the search. A dialog that the shell shows goes in `parts.ts`, with
+   `lazyPart`.
+4. Export the manifest, and what other features may use, from `index.ts`. That file holds re-exports only.
+5. Add one line to `app/registry.ts`.
 
-1. Define it in `src/core/tools`: a name, a description for the model, a Zod schema, and its risk
-   classes, such as `read`, `write` or `network`.
-2. Let the guardrails decide whether it runs. A tool never checks permissions itself.
-3. Test that it works, and test that it is refused when it should be.
+Routes, translations and search commands follow from the manifest. The Portuguese file is found by its folder.
 
-## Change the database
+## A screen
 
-1. Write a new migration with a timestamp name. Never edit one that has been merged.
-2. Register it in `src/core/db/migrations/index.ts`.
-3. Only the module that owns a table may change it.
-4. Test the upgrade from the previous version with data in it.
+1. Add the route to the feature's `routes.tsx`.
+2. Build it from `Page`, `PageHeader`, `PageToolbar` and `PageBody`, and call `usePageTab({ title, icon })`. What
+   belongs at the side goes through `RightPanelContent`.
+3. Read with `useQuery` or `usePagedQuery` from `@/services`.
+4. Draw five states: loading (a skeleton), empty (one sentence and one action), full, too much, and a narrow window
+   of 960 × 600. Then look at it at the width of a phone.
+5. Add it to `e2e/routes.ts`. The smoke test, the accessibility checks and the screenshots all walk that list.
+6. Describe it in its document in `docs/spec`.
 
-## Add a mascot accessory
+A page of the settings works the same way, with `SettingGroup` and `SettingRow` in `features/settings/sections/`.
 
-1. Draw it in `design-system/mascots/accessories/<Name>.tsx`, using the anchors it receives instead of
-   fixed positions, so it fits all eight bodies.
-2. Register it in `catalog.ts` and `MascotAccessory.tsx`, and add its name in both languages.
-3. Add it to the contract, in `src/contracts/views/agent.ts` and `src/contracts/entities/agent-parts.ts`,
-   and write a migration, because the database checks the list too.
-4. Look at it in the gallery on every shape, at 24 and at 184 pixels.
+## A procedure
+
+1. Write its input and output in `src/contracts/rpc/<module>.ts`. Inputs are strict, with limits. A command wraps
+   its input in `commandInput`, so that sending it twice does it once.
+
+   ```ts
+   setPresence: oc.input(commandInput(PresenceSchema.shape)).output(OkResultSchema),
+   ```
+
+2. Give it metadata in the file of its area (for example `src/contracts/team-meta.ts`): `kind` (`query`, `command` or
+   `stream`), `access` (`local-only`, `remote-allowed` or `remote-with-approval`), the `scope` a phone needs, `since`,
+   and for a query the `topics` that make it load again. A procedure without metadata fails
+   `contract.test.ts`.
+3. Write the handler in `src/core/api/routes/<module>.ts`. It is one line: call the service of the module. The
+   service is connected in `src/core/api/compose/`. Who is asking comes from the context, never from the input.
+4. New errors go into the catalogue in `src/contracts/errors*.ts`, with their text in `shared/i18n/errors/` in both
+   languages.
+5. Answer it in the mock Core: a handler in `services/mock-core/handlers/`, and its path with the version in
+   `services/mock-core/implemented.ts`. Without that line the browser preview says **Coming soon**.
+6. Add a scenario in `test/contract/`, then run both Cores against it.
+
+   ```bash
+   pnpm test:contract:real
+   ```
+
+If a screen calls a command in a new place, `pnpm contract:top-commands --write` updates the count that
+`pnpm check` compares. An incompatible change raises the minor number of `CONTRACT_VERSION`.
+[The contract](/docs/inside/contract) explains the rest.
+
+## A setting
+
+1. Define it in `src/contracts/settings/general.ts` or `engine.ts`: whether it belongs to the workspace or the
+   device, who may change it, its schema, its default, the document that owns it, and who reacts to it.
+
+   ```ts
+   confirmClose: def(W, 'L', bool, v(true), 'L01 §5.5', M_),
+   ```
+
+2. Add its row to the table in section 5.1 of
+   [L26](https://github.com/OpenKodaAI/koda/blob/main/docs/spec/logic/L26-settings-profile-first-run.md). A test compares
+   the table with the code, in both directions.
+3. Decide in `src/core/settings/import-sanitizer.ts` what an import does with it: `keep`, `reset`, `here`,
+   `permission` or `covered`. A setting of the workspace without an answer does not compile.
+4. Add its default to `services/mock-core/settings-defaults.ts`.
+5. Show it: a `SettingRow` in the right section, an entry in `features/settings/lib/settings-index.ts` so the search of
+   the settings finds it, and `rows.<id>.label` in both languages.
+6. If an import does not take it, name its row in `features/settings/import-report/setting-rows.ts`.
+
+## A migration
+
+1. Create `src/core/db/migrations/<YYYYMMDDHHmmss>_<module>_<what>.ts` with the UTC time, later than every other.
+
+   ```ts
+   export const extraInit: Migration = {
+     id: '20270601120000_kernel_extra',
+     sql: `
+   CREATE TABLE extra (
+     id         TEXT    NOT NULL PRIMARY KEY,
+     enabled    INTEGER NOT NULL DEFAULT 1 CHECK (enabled IN (0, 1)),
+     created_at INTEGER NOT NULL
+   ) STRICT;
+   `,
+   };
+   ```
+
+2. Add it to `MIGRATIONS` in `src/core/db/migrations/index.ts`.
+3. Follow the conventions: tables are `STRICT`, ids are text, times are milliseconds in UTC, money is an integer in
+   millionths of a dollar, JSON has `CHECK (json_valid(…))`. Touch only the tables of your own module.
+4. Test the result on a fresh database and on one that has rows. `src/core/db/migrate.test.ts` shows how.
+5. Write the columns into section 2 of the module's document.
+
+<Note title="Never edit a migration that has run">
+Koda keeps a checksum of each one. Change a character of its SQL and every database that has it refuses to open. Fix a
+mistake with another migration. There is no way down, which is why Koda makes a backup before it goes up.
+</Note>
+
+## A tool
+
+1. Write it with `defineTool`, in the folder of its kind in `src/core/tools/`: `context`, `files`, `forge`, `git`,
+   `shell`, `ui`, `web`, `secret`, `meta` or `work`. Tools for the browser and the screen sit in `src/core/computer/tools/`.
+2. Fill in what the pipeline needs to know:
+
+   | Field             | What it decides                                                                                       |
+   | ----------------- | ----------------------------------------------------------------------------------------------------- |
+   | `name`            | snake_case, as the model sees it                                                                      |
+   | `description`     | English, for the model, at most 1,024 characters                                                      |
+   | `input`           | A strict Zod schema. Bad input never reaches `execute`                                                |
+   | `classes`         | `read`, `write`, `execute`, `network`, `send`, `spend`, `delete`, `publish`, `computer`. Guardrails decide on these |
+   | `taints`          | Whether the result holds text by strangers                                                            |
+   | `timeout`         | Taken from its group                                                                                  |
+   | `maxResultTokens` | 8,000 unless you say otherwise. The rest is stored, and the agent pages through it with `read_tool_output` |
+   | `concurrency`     | `parallel` only if it changes nothing                                                                 |
+   | `view`            | The kind of step and the keys of its words in the chat                                                |
+
+3. Return it from the list of that folder, which is its `catalogue.ts` or `index.ts`.
+4. In `execute`, reach files and commands through `ctx.scope.workspace`, which may be a host on the other side of an SSH
+   connection. Throw a `KodaError` when it fails.
+5. Add the words for `view` in both languages, and the row in section 5.10 of
+   [L08](https://github.com/OpenKodaAI/koda/blob/main/docs/spec/logic/L08-tools.md).
+6. Test bad input, the limits and the wrong side: a path outside the folder, a cancelled run, a refusal.
+
+A tool never changes an agent's permissions, rules or budgets. A test goes through the whole catalogue to make sure.
+
+## An integration
+
+1. Read what the vendor publishes, and write down what you saw, with links and the date, in
+   `docs/research/integrations/<id>.md`. Add the steps for the person in `guides/<id>.md` next to it.
+2. Add the entry to `resources/catalogue/integrations.json`: name, brand, category, the kind of connection, the ways to
+   sign in from the best to the last resort, the scopes, and a `toolPolicy` with risk classes for each tool.
+   Scopes that write start off.
+3. Most entries point at the vendor's MCP server and need no code. A `native` one names a `connector`, with its
+   operations in `src/core/integrations/native/` and their registration in its `index.ts`.
+4. Add the name and the logo in `design-system/brands/labels.ts` and `marks.ts`. Without a logo, Koda draws
+   the initials. Never draw a logo yourself.
+5. Put the description and the scopes in `features/integrations/i18n/` in both languages, and a sample in
+   `mocks/integrations.ts`. The catalogue test compares the sample with the real list.
+6. Add its row to section 5.2 of
+   [L16](https://github.com/OpenKodaAI/koda/blob/main/docs/spec/logic/L16-integrations-accounts.md), then compare the
+   catalogue with what the vendors say in public:
+
+   ```bash
+   pnpm check:integrations --live
+   ```
+
+The Core refuses an unsafe entry when it loads the catalogue: a tool without a class, a scope that writes and is on by
+default, sign-in methods in the wrong order, or no path to the evidence.
+
+## A translation
+
+1. Find the text: a screen's words are in its feature's `i18n/en.json`, shared words in `shared/i18n/locales/`, errors in
+   `shared/i18n/errors/`, and the dialogs of the system in `src/main/strings-table.ts`.
+2. Change both `en.json` and `pt-BR.json`. The keys have to match.
+3. Read it on the screen, in a narrow window: `/?lang=pt-BR`.
+4. Keep a text that carries a state, a cost, a risk or an error. Cut one that explains what the label already says.
+
+Koda has two languages. The list is `LocaleSchema` in `src/contracts/entities/settings.ts`, and a third one also touches
+`shared/i18n/index.ts`, the bundle in `app/portuguese.ts` and the tables of the main process. Open an issue first.

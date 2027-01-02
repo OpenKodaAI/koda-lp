@@ -1,61 +1,103 @@
 ---
 title: Model providers
-summary: Koda brings no models of its own. You connect the providers you already pay for, or run models on your computer, and then choose which model does what.
+summary: Koda brings no models of its own. Paste a key, paste an address, or use an account that is already signed in on this computer, and then choose which model does what.
 live: /providers
 source: docs/spec/10-providers.md
 ---
 
-## Supported providers
+The page is called **Models** and has two tabs. **Providers** is where models come from. **Models** is who does what.
 
-| Provider                          | How you connect                                 |
-| --------------------------------- | ----------------------------------------------- |
-| Anthropic                         | API key                                         |
-| OpenAI                            | API key                                         |
-| Google                            | API key                                         |
-| xAI                               | API key                                         |
-| OpenRouter                        | API key, for hundreds of models behind one      |
-| Mistral                           | API key                                         |
-| DeepSeek                          | API key                                         |
-| Ollama and LM Studio              | The address of the local server, no key         |
-| Anything OpenAI-compatible        | Base URL, and a key if it needs one             |
+<Shot name="providers" alt="The Providers tab: five connected providers with one status line each, then the field that takes a key or an address and the logos of other providers" />
 
-You can also sign in with a subscription you already have, through the vendor's own command-line tool.
+## Add one
 
-## Connect one
+Paste what you have in the field **Paste a key or an address**.
 
-1. Open **Models** and choose **Connect** next to the provider.
-2. Paste the key. It goes straight to the [vault](/docs/safety/data#the-vault). You can reveal it later for
-   thirty seconds, after confirming in a system dialog.
-3. **Test connection** tells you how long the round trip took, or what is wrong.
+- **A key.** Koda knows whose it is by how it starts, and tries it at once. Quotes or the name of a variable around the key do not matter. If the key could be anybody's, Koda asks **Whose key is it?**
+- **An address.** Anything that starts with `http://` or `https://` is a model server that speaks the OpenAI format. A second field appears for its key, if it needs one.
 
-When a provider connects for the first time, Koda switches on up to six of its current models. OpenRouter
-starts with none, because its list is so long, and a local server starts with all of them. Switch
-others on or off in its list. Only models that are on appear in pickers.
+The key goes to the [vault](/docs/safety/secrets). A key that is refused is not kept. Each logo opens the page of that provider, with **Where do I find my key?** and the models it would bring.
 
-<Shot name="providers" alt="The Providers tab: connected providers with status, and one with an invalid key" />
+### Found on this computer
 
-If a key stops working, the row says so and the button becomes **Fix**.
+Koda also looks around, and offers what it finds with **Use**:
 
-## Run models on your computer
+- the command line programs of Claude Code, Codex, GitHub Copilot and Grok Build, if they are installed;
+- Ollama on port 11434 and LM Studio on port 1234, if they answer. It tries only this computer, never your network.
 
-With Ollama running, Koda finds it at `localhost:11434` and lists the models you have. You can pull
-another from the same page. Local models cost nothing per token and nothing leaves your machine. They
-also need a good graphics card and patience, so try them first on small, frequent jobs.
+## Every provider
+
+| Provider | How it signs in | Key starts with |
+| --- | --- | --- |
+| Anthropic | API key, or your plan through Claude Code | `sk-ant-` |
+| OpenAI | API key, or your plan through Codex | `sk-proj-`, `sk-svcacct-` |
+| xAI | API key, or your plan through Grok Build | `xai-` |
+| Google | API key | `AIza`, `AQ.` |
+| OpenRouter | API key | `sk-or-` |
+| Mistral | API key | nothing special, so Koda asks |
+| DeepSeek | API key | `sk-`, so Koda asks |
+| GitHub Copilot | Your plan, through its CLI | |
+| Ollama | The address of the server, no key | |
+| LM Studio or any OpenAI-compatible server | The address, and a key if it needs one | |
+| ACP agents | Their own login, after you review the command | |
+
+Google does not allow other apps to use a Gemini login, so there is only the key.
+
+When a provider connects for the first time, Koda turns on up to six of its current models. OpenRouter starts with none, because its list is very long. A server found on this computer starts with all of them, and one whose address you typed waits for you to pick. After that, only you turn models on or off.
+
+## A plan or a key
+
+With a **key**, Koda calls the provider itself. You pay per token, and every [limit and permission](/docs/safety/permissions) is enforced before the action.
+
+With a **plan**, Koda starts the vendor's own program, which you have signed in to. Koda never reads its login, and usage counts against your plan under the provider's terms. The price of that is control: the program can act before Koda sees it. The first time, **Enable Claude Code?** (or the name of the other program) says exactly what Koda cannot guarantee there, and nothing starts before **Accept and enable**. You turn it off again in **Settings → Providers**, under **Agent CLIs**. [Terminals and agent CLIs](/docs/work/terminals) has the details.
+
+A provider can hold up to eight credentials, keys and logins mixed. Under **Credentials** you pick the default. The switch **When at limit** lets another one take over when the default has nothing left. Without that switch, work never moves to another account. An agent can also be tied to one of them on its page.
+
+On a plan, **Plan for …** takes its name and the price you pay per month, used in [reports](/docs/connect/usage). Koda never guesses that price.
 
 ## Which model does what
 
-The **Defaults** tab sets a model for each role:
+<Shot name="providers-roles" alt="The Models tab: one row each for Chat, Coding, Fast tasks and Titles and summaries with its model, then the list of all models with switches" />
 
-- **Chat**: everyday conversation.
-- **Coding**: writing and reviewing code.
-- **Fast tasks**: small, frequent work.
-- **Titles & summaries**: naming conversations and compacting them. Choose something cheap.
+| Role | Used for |
+| --- | --- |
+| **Chat** | Conversations and channel replies |
+| **Coding** | Sessions in worktrees, reviews and fixes |
+| **Fast tasks** | Routing, triage and quick lookups, and putting agents' memories in order |
+| **Titles & summaries** | Naming chats and summarizing runs |
 
-An agent with its own model ignores these. You can also set a default effort, and a fallback model for
-when a provider is down or out of quota.
+The first provider you connect fills **Chat** and **Coding** by itself. An agent with its own model ignores these.
 
-## Prices
+**Fast tasks** and **Titles & summaries** see text of every agent, so the row names the provider that receives it. When neither can be served, Koda does not call another provider behind your back: a title becomes the first words of the first message, and memories are not consolidated.
 
-Each model shows its context window and price per million tokens. Koda ships a dated copy of the public
-[models.dev](https://models.dev) catalogue and works out costs from it. You can correct a price, for
-example when you have a discount. A model without a known price shows its cost as *unknown*.
+## When something goes wrong
+
+The fold **When something goes wrong** has three rows:
+
+- **Fallback when a limit is reached**: the model that continues the work. It also steps in when a key is refused, a bill is unpaid, a model is gone, or the provider is still down after the retries. The chat says "… was unavailable; continued with …".
+- **Fall back to another provider**: off at first. Without it, work does not leave the provider you chose, and never moves from a plan to a key that costs money.
+- **Reasoning effort by default**: **Medium** until you change it. A model without that level gets the nearest one it has.
+
+Before any fallback, Koda tries again up to four times, with a growing pause. One run changes model at most twice. If nothing is left, the run waits **On hold** and tells you why.
+
+## The list of models
+
+**All models** groups them by provider. Search, or filter by provider and by what a model can do: vision, tools, reasoning, audio, code, fast. The menu also orders by price or context. Open a model to see its context window, its prices, which agents use it, and **Set as default for…**.
+
+Context windows and prices come from [models.dev](https://models.dev), a public list. A copy ships with Koda and is refreshed once a day; you can turn that off in **Settings → Privacy & data**, under **Maintenance**. If a number is wrong for you, change it under **Facts and price**: limits and reports then use yours. A model without a known price says **Price unknown**, and is never counted as free.
+
+## One provider, in detail
+
+Click a connected row for the rest:
+
+- **Test connection**, which says how long the answer took, and replacing or revealing a key;
+- **Usage limits**, for plans that report them;
+- **Refresh models**, and a switch per model;
+- **Base URL**, if your traffic goes through a proxy of your own;
+- **At the same time**: how many agents may work on it (1 to 16, at first 4, or 2 on a plan) and how many requests may be open (1 to 32, at first 4);
+- for Ollama, **Pull a model**, one at a time;
+- **Remove provider** in the `⋯` menu. Agents that used it switch to the fallback model.
+
+<Note title="Models on your own computer">
+With Ollama or LM Studio, text goes to the model and back without leaving your machine, and costs nothing per token. Agents need a model that can use tools and has a long context. Try one on small, frequent work first.
+</Note>

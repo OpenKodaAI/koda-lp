@@ -1,68 +1,154 @@
 ---
 title: Runs and recovery
-summary: A run is one turn of work, from your message to a final state. Runs can wait, pause and survive a crash, and an action with outside effects is never repeated blindly.
+summary: A run is one turn of work, from your message to a final state. Runs wait, pause and survive a crash, and Koda asks you before it repeats an action that may have already reached the outside world.
 source: docs/spec/logic/L06-sessions-runs.md
 ---
 
+The engine is in `src/core/engine`. It takes messages in, decides what runs now, and writes down everything that happens, so
+that a Core that dies in the middle can tell what it was doing.
+
 ## Four words
 
-| Word             | Meaning                                                                         |
-| ---------------- | ------------------------------------------------------------------------------- |
-| **Conversation** | The place where you talk                                                        |
-| **Session**      | One continuous context inside it. Clearing or forking starts another            |
-| **Run**          | One turn of work, from an input to a final state                                |
-| **Step**         | One call to a model or to a tool                                                |
+| Word             | Is                                                                                     |
+| ---------------- | -------------------------------------------------------------------------------------- |
+| **Conversation** | A place where you talk: a chat with one agent, a channel, a coding session             |
+| **Session**      | One history that a model can see. Clearing, rewinding or a move to another runtime closes it and opens the next in the same conversation |
+| **Run**          | One turn of work of one agent, from an input to a final state                          |
+| **Step**         | One call to a model, or one call of a tool                                             |
+
+A session is a log: numbered events that are only added. Messages, previews and unread counts are made
+from it, and can be made again. Tokens do not go into the log one at a time. The open block is saved every 500 ms, or every 8 KB of
+new text, and as a whole when it closes.
 
 ## The states of a run
 
-| State                  | Meaning                                                     | Ends with                            |
-| ---------------------- | ----------------------------------------------------------- | ------------------------------------ |
-| **Queued**             | Waiting for its turn                                        | Starting                             |
-| **Running**            | A model or a tool is working                                | Any of the below                     |
-| **Waiting for you**    | An approval, a question or a sign-in                        | Your answer, or its expiry           |
-| **Held**               | Waiting for something that is not a person                  | The reason going away                |
-| **Paused**             | You paused it, or used the kill switch                      | You resuming it                      |
-| **Interrupted**        | The app stopped in the middle                               | Resuming, automatic or by you        |
-| **Completed, failed, cancelled** | Over                                              |                                      |
+| State                  | Waits for                                                    | Leaves when                                       |
+| ---------------------- | ------------------------------------------------------------ | ------------------------------------------------- |
+| `queued`               | Its turn                                                     | The scheduler starts it                           |
+| `running`              | Nothing. A model or a tool is at work                        | It ends, asks, or something below happens         |
+| `waiting_approval`     | Your yes or no                                               | You answer, or the request expires                |
+| `waiting_input`        | An answer, a form, a sign-in                                 | You answer, or the request expires                |
+| `held`                 | Something that is not a person. It always carries a reason   | The reason goes away                              |
+| `paused`               | You, or the release of the kill switch                       | You resume it                                     |
+| `interrupted`          | A decision after Koda closed in the middle                   | It is resumed, by you or by the rule below        |
+| `completed`, `failed`, `cancelled` | Nothing                                          | Never                                             |
 
-*Held* always comes with a reason you can read: the agent is busy, a provider limit was reached and
-resets at four, you are offline, a key expired, a budget ran out.
+Only `running` holds a slot. A run that waits for you does not keep others from working. An agent CLI is the exception: its
+turn stays open while it asks, so it keeps the slot.
+
+### Why a run is on hold
+
+The chat shows the reason in words; in the code it is one of these.
+
+| Reason                | In the chat                                                | Ends when                                            |
+| --------------------- | ---------------------------------------------------------- | ---------------------------------------------------- |
+| `agent-busy`          | **On hold: the agent is busy with another run**            | One of that agent's runs stops working               |
+| `task-limit`          | **On hold: too many runs are going at once**               | A slot is free: app, connection or host              |
+| `channel-limit`       | **On hold: this channel is at its limit of runs**          | A worker of that conversation ends                   |
+| `usage-limit`         | **On hold: the provider's usage limit was reached**        | The window resets, you change the model, or retry    |
+| `budget`              | **On hold: a budget was reached**                          | The day or month turns, or you raise or remove it    |
+| `offline`             | **On hold: no connection**                                 | The provider or host answers again                   |
+| `credentials`         | **On hold: a sign-in or key is missing**                   | You sign in, or unlock the vault                     |
+| `runtime-unavailable` | **On hold: the agent's runtime is not available**          | The CLI is there and signed in                       |
+| `agent-paused`        | **On hold: the agent is paused**                           | You resume the agent                                 |
+| `approval-expired`    | **On hold: a request expired before anyone answered**      | You retry, continue without it, or stop              |
+| `worktree-busy`       | **On hold: another run is using this worktree**            | The other run is done with it                        |
+| `computer-busy`       | **On hold: another run is using the computer**             | The other session ends                               |
+| `storage`             | **On hold: storage is full or unavailable**                | There is room on the disk                            |
+| `home`                | **On hold: the agent's home is not reachable**             | On a host: the link to the desktop is back           |
 
 ## The queue
 
-Messages in one session run in order, one at a time. Limits on each agent, each provider and the whole app
-decide how many run at once, so ten eager agents do not exhaust your plan in a minute.
+Each session has one line. The first run works, the others wait behind it, up to 20. Across sessions, a run starts when all
+of these have a free slot:
 
-While an agent works you can:
+| Limit                            | Default                                     | Range   |
+| -------------------------------- | ------------------------------------------- | ------- |
+| One agent                        | 2                                           | 1 to 8  |
+| Everything (**Runs at the same time**) | 6                                     | 1 to 32 |
+| One provider connection          | 4, or 2 where the default login is a CLI    | 1 to 16 |
+| One host                         | Set on the host                             | 1 to 16 |
 
-- **Queue** another message for when it finishes.
-- **Steer**: send a message into the current run, and it takes it into account at its next step.
-- **Stop**: end it. What it already wrote stays.
+Work that a person started goes before automations, until one of those has waited for 10 minutes. The scheduler looks after every
+change of state, and every 5 seconds.
 
-## What the model sees
+While a run works, you can:
 
-For each call, Koda assembles the context in a fixed order: the tools, who the agent is, its
-instructions, then the conversation. The parts that change least come first, so providers can reuse their cache
-and you pay less. The context of a run is frozen at its start, so a memory edited halfway through does not
-change the rules under it.
+- **Queue.** Your message becomes the next run.
+- **Steer.** Your message enters this run. Text that is streaming is cut and the model goes on with your words; a tool that is
+  working finishes first. Requests that were open close as a no. A runtime that cannot be steered queues it and says so.
+- **Pause.** The current step finishes, then the run parks.
+- **Stop.** The model call ends now. A command gets `SIGTERM`, and `SIGKILL` after 3 seconds. What was written stays.
+
+After a run of yours fails, the line stops, and the chat says **The queue is paused after a failed run**. Your next message, or
+**Continue**, moves it again.
+
+## Inside a run
+
+For Koda's own loop, a step is: assemble [the context](/docs/inside/context), check the budget, call the model, collect the tool calls
+it asked for, and put each one through [the guardrails](/docs/inside/guardrails) before it runs. The tools
+are declared to the model without code to execute, so nothing happens before Koda says so, and a stream that breaks halfway
+can be repeated safely. The blocks of the failed attempt are dropped, the finished steps before it stay.
+
+A connection that signs in through an agent CLI brings that CLI as the runtime. Koda starts the official program, sends it
+the turn, and translates its events to the same log.
+
+| Runtime                       | Koda talks to it through         | Koda hears about a tool call                                |
+| ----------------------------- | -------------------------------- | ----------------------------------------------------------- |
+| Koda's own loop               | No extra process                 | Before it runs, always                                      |
+| Claude Code                   | JSON lines on stdin and stdout   | Before it runs, through a hook on every tool                |
+| Codex                         | Its app server, JSON-RPC         | Before it runs, for what Codex sends out for approval       |
+| GitHub Copilot                | Its SDK over the loopback        | Before it runs, for every permission request                |
+| Grok Build, other ACP agents  | The Agent Client Protocol        | Before it runs, for the calls that the agent chooses to ask about |
+
+What a CLI does inside its own commands is beyond Koda's reach, and budgets stop it after the turn that
+crosses them, not before. The agent's **Permissions** tab lists, for its runtime, what Koda cannot
+promise. A conversation keeps its runtime: a model on another one gets a summary and a new session.
+
+## Limits and budgets
+
+| Limit                                  | Default                        | What happens                                        |
+| -------------------------------------- | ------------------------------ | --------------------------------------------------- |
+| Steps in a run                         | 60, per agent                  | It asks to go on                                    |
+| Working time of a run                  | 30 minutes, per agent          | It asks to go on. Waiting does not count            |
+| Failed tool calls in a row             | 10                             | It asks to go on                                    |
+| The same call with the same arguments  | 3 run, the next is refused     | The third refusal ends the run                      |
+| Budget of a run                        | $5, or 2 million tokens where there is no price | It asks for more                   |
+| Budget of an agent for a day           | $25                            | It goes on hold until the day turns                 |
+| Budget of the workspace for a month    | None until you set one         | It goes on hold until the month turns               |
+
+The budget of a run covers the workers it started. Before each call the Core adds the most that the call can cost, and
+calls that are already on their way count too, so ten runs cannot pass a limit together.
 
 ## After a crash
 
-When Koda starts again, before anything new runs, it goes through what the last session left behind:
+Before a tool with an effect outside runs, its step goes to the disk as `running`. When the Core starts again and finds
+steps in that state, it knows where the last one died. Then, in this order:
 
-1. It stops any command still running from before.
-2. It marks runs that were working as **interrupted**.
-3. It sorts the open tool calls. Something harmless, like reading a file, counts as failed and can be
-   repeated. Something with an outside effect counts as **unknown**.
-4. It keeps the approvals that were waiting. You can still answer them.
-5. It resumes a run on its own only when that is safe: nothing unknown, less than six hours old, and not
-   already recovered once.
+1. Processes left over from the last Core are stopped.
+2. Runs that were working become `interrupted`, and so do CLI runs that were waiting for an answer.
+3. Open tool calls are sorted. A read or a file write counts as failed, and the model is told to look again. A
+   call that sends, spends, publishes or deletes, a command, and an action on the screen count as `unknown`.
+4. Text that was streaming is closed where it was last saved.
+5. Approvals of Koda's own loop stay open. Answer one tomorrow and the call runs then, once.
+6. Some runs go on by themselves, if **Resume interrupted runs** is on. All of this must hold: no unknown step, interrupted less than
+   6 hours ago, not recovered from a crash before, and the last start lasted a minute or closed cleanly. The
+   others wait for you in the inbox.
 
-For an unknown action, Koda asks: *Did this happen?* You can say it did, skip it, or run it again.
+For an unknown step Koda asks **Did this happen?** You answer **It happened**, **Skip it** or **Run it again**. The last one
+repeats the call with the same key, so a service that knows about keys does it once. It is not offered for what a CLI
+did by itself, nor for a run that is over. No permission mode and no rule answers this question for you.
 
-Text that was streaming is saved every half second, so a crash costs you at most that.
+A normal quit uses the same path with better manners: the scheduler stops, running steps are cut, and the runs go on
+at the next start.
 
 ## Going back
 
-Because a session is a list of events, you can **rewind** to an earlier message, or **fork** a conversation
-and try another way without losing this one. A rewind keeps the changes made to files.
+**Rewind to here** closes the session and opens one that inherits the history up to that message. The later messages stay,
+folded. Files stay as they are, unless you choose to restore them. In a Git worktree, Koda keeps a snapshot from the start
+and the end of each run; elsewhere it keeps a copy of each file before a tool first writes to it. What a shell
+command changed outside Git cannot come back. Snapshots live 14 days, 200 for each session.
+
+**Fork from here** copies the history to a new conversation, and the two have nothing more to do with each other. **Retry** makes a second
+version of an answer and keeps the first. All three carry [taint](/docs/inside/guardrails#taint) along: a session that read something
+from outside does not become clean because you went back a little.

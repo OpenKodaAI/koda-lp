@@ -1,0 +1,148 @@
+---
+title: Computers over SSH
+summary: Any computer you reach over SSH can be a place where your agents work. Nothing has to be installed there. Compare the key of the host before you trust it, and Koda keeps watching it after that.
+live: /settings/hosts
+source: docs/spec/logic/L24b-remote-hosts-ssh.md
+---
+
+<Shot name="hosts" alt="Computers over SSH: this computer, a Mac that is online and sandboxed, a cloud server that is not connected, and a Windows computer that is blocked because its key changed">
+  win-build shows another key than before, so Koda sent it nothing.
+</Shot>
+
+## Add a host
+
+1. Open **Settings → Devices** and select **Add host** under **Computers over SSH**.
+2. If the host is in your `~/.ssh/config`, choose it in **From your SSH configuration**. It fills in the rest. Otherwise enter
+   **Name** and **Address**, and **Port** and **User** if they are not the usual ones.
+3. Choose how to **Sign in with**.
+4. Select **Test connection**. Each step shows **Passed** or **Failed**, so you see where it stops.
+5. Select **Add host**, then **Connect**.
+
+The other fields:
+
+| Field                                   | What it does                                                                                               | At first              |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------- | --------------------- |
+| **Connect through**                     | Goes through another host of the list. At most three in between                                             | **Directly**          |
+| **Connect with**                        | **Koda**, or **The ssh program of this computer**                                                            | **Koda**              |
+| **How Koda works there**                | **Over SSH only**, or [**Koda on the host**](/docs/remote/host-service)                                     | **Over SSH only**     |
+| **Default folder**                      | Where new work starts. **Browse folders** works once the host is connected                                  | `~/koda`              |
+| **Runs at the same time**               | From 1 to 16. More runs wait                                                                                | 4                     |
+| **Keep connected**                      | Koda connects by itself and again after a break. Off, it hangs up ten minutes after the last use              | Off                   |
+| **Forward the SSH agent**               | For Git with your keys. Any program on the host can use them while you are connected                         | Off                   |
+| **Environment variables**               | Up to 50. Tick **Secret** to store one encrypted                                                             | None                  |
+
+## Sign in
+
+| **Sign in with** | What happens                                                                         |
+| ---------------- | ------------------------------------------------------------------------------------ |
+| **SSH agent**    | Uses the keys your system already holds                                              |
+| **Key file**     | A private key on this computer, with its passphrase if it has one                    |
+| **Password**     | Stored encrypted on this computer. Koda never shows it again                         |
+
+A server may also ask for a one-time code. Koda shows the question as it came, with **Answer** and **Send**. If nobody is
+there to answer, the host waits with the state **needs you**.
+
+Koda reads `~/.ssh/config`: the address, the user, the port, the keys, the agent, jump hosts and files of known keys. If an
+entry has a `ProxyCommand`, Koda shows you the command before it runs, and again when it changes.
+
+Some options Koda does not support, such as `Match`, certificates, GSSAPI and hardware keys. For those, choose
+**The ssh program of this computer** under **Connect with**. It needs OpenSSH 8.5 or newer, and a Windows computer does not
+offer it.
+
+## The key of the host
+
+The first time, Koda shows the fingerprint and the command that prints it on the host itself. Run that command there,
+compare, and select **Trust and connect**. If the key is already in your `known_hosts`, Koda accepts it. It reads
+that file and never writes to it.
+
+If a host shows another key later, its state is **blocked**, and Koda has sent nothing: no password, no command.
+**Compare keys** shows both side by side.
+
+- **Do not connect** if you do not know why it changed. Somebody may be in the middle.
+- **Trust the new key** if the host was set up again. Koda then also forgets what you allowed there before, such as folders
+  you trusted and work without a sandbox.
+
+A key marked as revoked in your SSH files cannot be trusted. Koda shows the file and the line; if it is out of date, remove
+it and select **Check again**. Hosts on the way are checked the same as the last one.
+
+## Work on a host
+
+- **A conversation**: `+` in the sidebar, **New chat on a host**. Choose the agent and the computer.
+- **A project**: **Add project**, choose the host under **Computer**, then open a folder there or clone a repository. Its
+  [changes, branches and terminals](/docs/work/code) work as they do here, and tasks of the project run there.
+- **An automation**: open **Advanced** and choose the host under **Run on**.
+- **Programs with a page**: details of the host, **Open ports**, **Open port**. Port 3000 there becomes a port of this computer,
+  which only this computer reaches. At most 32 at once.
+- **Agent CLIs**: they use the login of the host. Koda never copies a login between computers. See
+  [Terminals and agent CLIs](/docs/work/terminals).
+
+With **Over SSH only**, the agent thinks on this computer and its commands run over there. Your model keys, the accounts of
+your integrations and the approvals stay here. Koda puts small helpers and temporary files into `~/.koda` on the host, and
+an agent without a project works in a folder of its own under `agents` in the default folder.
+
+Secrets that a command needs travel inside the connection. They are never part of a command line and never a file on the host.
+
+## When the connection breaks
+
+Koda notices within about 45 seconds and tries again by itself, after 1, 2, 4, 8, 16, 30 and 60 seconds, then
+every five minutes. A command that was running goes on, and Koda reads its result when the line is
+back. The run waits for that long.
+
+Terminals survive a break if `tmux` is installed on the host. Without it, they close. Work on a host stops if the
+host restarts.
+
+To go on while this computer is off, the host needs [Koda's own service](/docs/remote/host-service).
+
+## The sandbox there
+
+The row of each host says how commands are kept in their folder:
+
+| Label                      | Meaning                                                                                         |
+| -------------------------- | ----------------------------------------------------------------------------------------------- |
+| **Sandboxed · bubblewrap** | Linux with `bubblewrap` installed                                                               |
+| **Sandboxed · Seatbelt**   | macOS 13 or newer                                                                                |
+| **No sandbox**             | Commands run with the rights of your user. Koda asks before agents work like that               |
+
+Windows hosts never have a sandbox. What the sandbox does is in [The sandbox](/docs/safety/sandbox). If the SSH server forbids
+forwarding, commands in the sandbox have no network at all, even for addresses you allowed.
+
+## Systems that work
+
+| The host                                        | What to know                                                                                  |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| **Linux**, x64 and arm64                        | Install `git`, and `tmux` and `bubblewrap` if you can                                         |
+| **macOS** 13 or newer                           | Turn on remote login                                                                          |
+| **Windows** 10 (1809) or Server 2019 and newer  | With the OpenSSH server. Koda drives it with PowerShell, and the row lists what differs       |
+| Another Unix                                    | Works if the checks of **Test connection** pass                                               |
+
+On Windows, terminals close with the connection, and on some hosts all work does.
+
+Open a row to see what Koda found: system, shell, Git, screen, load, memory, disk, the trusted key and when it
+looked. **Check host again** repeats it, which you need after you installed something. MCP servers from packages need Node or
+uv there, and Koda can install its own copy of each after it asks you.
+
+## Limits for all hosts
+
+Under **Settings → Devices → Time limits of hosts**:
+
+| Setting                                | Default    |
+| -------------------------------------- | ---------- |
+| **Pause runs on a host after**         | 24 hours   |
+| **Stop Koda on a host after**          | 24 hours   |
+| **Keep closed sessions on a host for** | 7 days     |
+| **Look for changed files every**       | 5 seconds  |
+
+The first two matter only with Koda on the host.
+
+## Remove a host
+
+- **Remove host** deletes what Koda put there and forgets how to sign in.
+- **Delete Koda data there** does only the first part. The host stays in the list.
+
+Your files stay in both cases. If the host does not answer, Koda does it the next time it does, and lists it until then
+under **Still to clean up**. **Give up** ends the waiting: then the folder `~/.koda` is yours to delete by hand.
+
+When another computer answers at the address, Koda says so and sends nothing. Go back to the old address, or give the old
+computer up.
+
+Hosts can be added, connected, trusted and removed only on the computer that runs Koda, not from a phone.

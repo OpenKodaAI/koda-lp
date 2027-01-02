@@ -1,0 +1,220 @@
+---
+title: Events, webhooks and variables
+summary: Every event that an automation can start from, how to call one from your own program, what the answers mean, and the eight variables you can use in the instructions.
+live: /automations
+source: src/core/work/automations/hooks.ts
+---
+
+This page is for the **When** part of an [automation](/docs/work/automations), and for routines, which use the same triggers.
+
+## Events
+
+The name on the left is what the form shows. **Filter** can use the fields on the right.
+
+### Koda
+
+| Event | Name | Fields |
+| --- | --- | --- |
+| Task created | `task.created` | `status` `agent` |
+| Task changes status | `task.status_changed` | `status` `from` `agent` |
+| Task assigned | `task.assigned` | `status` `agent` |
+| An agent's run fails | `run.failed` | `agent` |
+| An automation fails | `automation.run_failed` | `automation` `code` |
+| An account needs to sign in again | `integration.account_expired` | `integration` `account` |
+
+These arrive at once.
+
+### GitHub, GitLab and Bitbucket
+
+| Event | Name | Fields |
+| --- | --- | --- |
+| New GitHub issue | `issues.opened` | `author` `status` `label` |
+| GitHub issue closed | `issues.closed` | `author` `status` `label` |
+| Pull request opened | `pull_request.opened` | `author` `status` `label` `branch` `base` |
+| Pull request merged | `pull_request.merged` | The same |
+| Review requested | `pull_request.review_requested` | The same and `reviewer` |
+| CI run fails | `workflow_run.failed` | `status` `branch` `workflow` |
+| Release published | `release.published` | `tag` `prerelease` |
+| New GitLab issue | `issue.opened` | `author` `status` `label` |
+| Merge request opened | `merge_request.opened` | `author` `status` `label` `branch` `base` |
+| Merge request merged | `merge_request.merged` | The same |
+| Pipeline fails | `pipeline.failed` | `status` `branch` `workflow` |
+| Pull request opened (Bitbucket) | `pullrequest:created` | `author` `status` `label` `branch` `base` |
+| Pull request merged (Bitbucket) | `pullrequest:fulfilled` | The same |
+
+With no repository chosen, Koda watches every repository of the account that you opened and trusted in Koda.
+
+### Other services
+
+| Event | Name | Fields | Limited to |
+| --- | --- | --- | --- |
+| New Linear issue | `issue.created` | `status` `assignee` `label` `author` `priority` `team` | Teams |
+| Linear issue changes status | `issue.status_changed` | The same | Teams |
+| Linear issue assigned | `issue.assigned` | The same | Teams |
+| New Linear comment | `comment.created` | `author` | Teams |
+| Koda mentioned in Slack | `app_mention` | `author` `channel` `reply` | Channels, which you name by id |
+| New message in a channel | `message.channels` | `author` `channel` `reply` | Channels, which you name by id |
+| New Sentry error | `issue.created` | `status` `level` `project` | Organization |
+| Sentry error regressed | `issue.regressed` | The same | Organization |
+| Sentry error resolved | `issue.resolved` | The same | Organization |
+| New email | `message.received` | `from` `to` `subject` `label` | Gmail labels and a Gmail search |
+| Payment failed | `invoice.payment_failed` | `status` `customer` `currency` `amount` `live` | |
+| Subscription cancelled | `customer.subscription.deleted` | The same | |
+
+For Stripe, **Event name** takes any other event name that Stripe sends. Linear, Sentry and Stripe need an API key on the account for events, and the form says so.
+
+In Slack, the mention it waits for is the one of the account that you connected.
+
+Sentry sends Koda no history, so a change starts an automation only from the second time Koda has seen the error.
+
+## How events arrive
+
+| Choice | What happens |
+| --- | --- |
+| **Automatic** | A webhook when one works, otherwise polling |
+| **Polling** | Koda asks the service every 60 seconds |
+| **Webhook** | The service tells Koda at once. Until the first delivery arrives, Koda keeps asking |
+
+Polling needs no address and no setup. The first look after you turn an automation on starts nothing: what was there before is not new. After this computer was off, Koda goes on from where it stopped.
+
+**Receive instantly** sets up a webhook at the service. It is there for GitHub, GitLab, Bitbucket, Stripe and Slack. Choose **Koda makes it**, or **I make it** and paste the address yourself. Slack is always by hand. While the webhook works, Koda still looks for missed events every 15 minutes.
+
+Both intervals are in **Settings → Agents**, under **How often to look for events**.
+
+## An address that others can reach
+
+A webhook address starts as `http://127.0.0.1:47823`. Only programs on this computer can call it. To let the internet in, **Settings → Agents → Webhooks** has two ways:
+
+- **Webhook address**: the `https` address of a tunnel that you run, such as Tailscale Funnel, pointed at the port above.
+- **Receive webhooks through the relay**, if you use [your own relay](/docs/remote/relay). Whoever runs the relay can read the content of these webhooks. Slack does not work this way.
+
+Koda answers only on the addresses of triggers that are on, and the port is open only while you have one.
+
+## Call an automation from your program
+
+Choose **Webhook** and save. The form then shows the **Webhook URL** and the **Signing secret**. Send JSON with `POST`:
+
+```http
+POST /hooks/<token>
+Content-Type: application/json
+Koda-Signature: t=1767300000,v1=<signature>
+Koda-Delivery: deploy-42
+
+{"title": "Deploy finished", "url": "https://example.com/deploys/42"}
+```
+
+The signature is the HMAC-SHA256 of the time, a dot and the exact body, written in hex. In a shell:
+
+```sh
+body='{"title":"Deploy finished","url":"https://example.com/deploys/42"}'
+time=$(date +%s)
+sign=$(printf '%s.%s' "$time" "$body" | openssl dgst -sha256 -hmac "$SECRET" | sed 's/^.* //')
+
+curl "$WEBHOOK_URL" \
+  -H 'Content-Type: application/json' \
+  -H "Koda-Signature: t=$time,v1=$sign" \
+  --data-raw "$body"
+```
+
+`Koda-Delivery` is a name that you choose for this delivery, up to 200 characters without spaces. Send the same one when you try again, and Koda runs it once.
+
+**Send test** sends a signed sample to the address and says how it was answered. It starts no run.
+
+### Signatures
+
+| **Signature** | Headers | What is signed | A repeat is known for |
+| --- | --- | --- | --- |
+| **Koda** | `Koda-Signature`, `Koda-Delivery` | Time and body. The time may be 5 minutes off | 7 days |
+| **Standard Webhooks** | `webhook-id`, `webhook-timestamp`, `webhook-signature` | Id, time and body. The time may be 5 minutes off | 7 days |
+| **GitHub** | `X-Hub-Signature-256`, `X-GitHub-Delivery` | The body only | 90 days |
+
+If the sender makes the secret, paste it under **Use the sender's secret**. **New secret** makes the old one stop at once.
+
+### Answers
+
+| Status | Meaning | Try again? |
+| --- | --- | --- |
+| 202 `{"accepted":true,"runId":"…"}` | A run waits to start | No |
+| 202 `{"accepted":false}` | The filter did not match | No |
+| 200 `{"duplicate":true}` | Koda already has this delivery | No |
+| 400 | The body is not JSON, or the id of the delivery is missing | After a fix |
+| 401 | The signature or the time is wrong | After a fix |
+| 404 | No such address, or the automation is off | No |
+| 413 | The body is larger than 256 KB | After a fix |
+| 415 | The content type is not `application/json` | After a fix |
+| 429 | More than 60 requests in a minute | After `Retry-After` |
+| 503 | All agents are stopped, or the vault is locked | After `Retry-After` |
+
+A request from a web page gets 404, because browsers send an `Origin` header. Call it from a server.
+
+Koda answers before the agent starts. The result goes where the automation says, not to the caller.
+
+## Filters
+
+A filter is a list of `field:value`, separated by spaces. All of them must match.
+
+| Write | It matches |
+| --- | --- |
+| `label:bug` | One of the labels is `bug` |
+| `label:bug branch:main` | Both |
+| `branch:release/*` | `*` stands for any text |
+| `!author:octocat` | Everyone except `octocat` |
+| `label:"good first issue"` | Quotes allow spaces |
+| `/repository/name:web` | The value at this path in the original JSON |
+
+Case does not matter. The limit is 10 parts and 512 characters. A field of the wrong name is refused when you save.
+
+A webhook has no fixed fields. There, `label`, `branch`, `base`, `author`, `repo`, `action`, `status` and `conclusion` are looked up where GitHub puts them. For any other body, use a path.
+
+## Variables
+
+**Insert variable** in the form lists them.
+
+| Variable | What the agent gets | Example |
+| --- | --- | --- |
+| `{{date}}` | The day, in the time zone of the automation | `2026-03-09` |
+| `{{time}}` | The time there | `09:00` |
+| `{{last_run}}` | One line on what the last run did | `Two pull requests wait for review.` |
+| `{{event}}` | The whole event or body as JSON, up to 16,000 characters | `{"title": "Deploy finished", …}` |
+| `{{event.title}}` | Its title, subject or name | `Login fails on Safari` |
+| `{{event.url}}` | Its address | `https://github.com/acme/web/issues/42` |
+| `{{event.author}}` | Who did it | `octocat` |
+| `{{precheck}}` | What **Check before running** printed, up to 8,000 characters | `3 packages are outdated` |
+
+A variable that has nothing to say becomes empty. A name that Koda does not know stays as you wrote it.
+
+### What is in an event
+
+`{{event}}` of a service has the same shape everywhere:
+
+| Key | Content |
+| --- | --- |
+| `source`, `event` | The service and the name of the event |
+| `accountId` | The account in Koda |
+| `occurredAt` | When it happened |
+| `actor` | Who did it: `id` and perhaps `name` |
+| `resource` | What it is about: `kind`, `id` and perhaps `key` and `url` |
+| `thread` | The thread it belongs to, or `null` |
+| `title`, `url` | If it has them |
+| `fields` | The fields of the tables above |
+| `createdByKoda` | Whether an agent of yours made it |
+| `raw` | The original object of the service |
+
+For a webhook, `{{event}}` is the body as it was sent. Koda looks for the title, the address and the author in the places where GitHub, GitLab, Linear and Stripe put them, and at the top of the body.
+
+## What an event can't do
+
+Everything that comes from outside reaches the agent marked as untrusted data, and the run is [treated that way](/docs/safety/permissions). It informs the agent and gives no orders. **Treat the event as the request** and **Treat the payload as the request** change that, and only the computer that runs Koda can turn them on.
+
+An automation does not start from what it did itself. A chain in which automations start each other ends at the third.
+
+## Limits
+
+| | |
+| --- | --- |
+| Runs of one automation per hour | 20. You can set 1 to 200 |
+| Runs of all automations per hour | 100 |
+| Runs that wait while another is going | 3 |
+| Body of a webhook | 256 KB, nested 32 levels at most |
+| Requests per minute | 60 to an automation, 600 to a webhook of a connected app |
+| Repositories, teams or channels in one trigger | 20 |

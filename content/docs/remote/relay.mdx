@@ -1,0 +1,175 @@
+---
+title: Run your own relay
+summary: A relay is a small program on a server with a public name. Your computer calls it and your phone calls it, so neither needs an open port. It forwards what it cannot read.
+live: /settings/remote
+source: packages/relay/README.md
+---
+
+You need a server with a name of its own, such as `relay.example.com`, and a certificate from a public authority
+for that name. The relay does not work under a path of another site.
+
+If Tailscale or a tunnel is possible for you, they are less work. See
+[Ways to reach your computer](/docs/remote/reach).
+
+## Get the program
+
+Koda has no published release yet, so you build the relay from the repository. It carries the app of the phone,
+so build that first:
+
+```bash
+pnpm build:pwa
+```
+
+```bash
+pnpm build:relay
+```
+
+The result is the folder `release/koda-relay` and the same thing as a `.tgz` file beside it. Copy either to your server. It is one
+JavaScript file with the phone app, its licences and a `Dockerfile`. It needs Node 24 and installs nothing else.
+
+At every start the relay compares the files of the phone app with a list of checksums, and it does not start when one
+is missing or changed.
+
+For a container, build the image in that folder:
+
+```bash
+docker build -t koda-relay .
+```
+
+## Set it up
+
+1. In Koda, open **Settings → Devices**. Turn on **Allow remote access** and choose **Relay**.
+2. Enter the address of your server in **Relay URL**, for example `https://relay.example.com`, without a path, and select
+   **Save address**.
+3. Koda shows the command that starts the relay, with the id of your room in it. Select **Copy command**.
+4. Run it on the server, with one of the two ways below.
+5. When the state says **Ready**, [pair your phone](/docs/remote/phone#pair-your-phone).
+
+The relay serves only the rooms you name. A room is the place of one computer. Its id is not a secret, and
+it belongs to this relay address: another address gives another id. For several computers, give `--room` once for each of them,
+up to 100.
+
+### With its own certificate
+
+```bash
+koda-relay --room <id> --tls-cert fullchain.pem --tls-key privkey.pem
+```
+
+It listens on port 443 of all addresses. A certificate that only you trust does not work, because the phone and
+Koda check it like any website.
+
+### Behind a proxy
+
+```bash
+koda-relay --room <id> --behind-proxy --port 8443
+```
+
+Here the proxy has the certificate, and the relay listens on `127.0.0.1` only.
+
+### With Docker
+
+```bash
+docker run --read-only -p 443:8443 -v /etc/koda-relay:/tls:ro koda-relay \
+  --room <id> --port 8443 --tls-cert /tls/fullchain.pem --tls-key /tls/privkey.pem
+```
+
+Behind a proxy on the same machine, use `--network host` in place of `-p`. The program in the image does not run as root.
+
+## Options
+
+| Option                       | What it does                                                          | Default                                  |
+| ---------------------------- | --------------------------------------------------------------------- | ---------------------------------------- |
+| `--room <id>`                | A room to serve. At least one, at most 100                            | None, you must give it                   |
+| `--tls-cert`, `--tls-key`    | The certificate with its chain, and its key, as PEM files             | None                                     |
+| `--behind-proxy`             | No certificate of its own, on `127.0.0.1` only                        | Off                                      |
+| `--port`                     | The port                                                              | 443, or 8443 behind a proxy              |
+| `--host`                     | The address to listen on, with a certificate                          | All addresses                            |
+| `--help`                     | Lists the options                                                     |                                          |
+
+## Settings for the proxy
+
+The proxy must pass on `Host` with its port, `Origin` and WebSockets, set `X-Forwarded-For`, allow a connection to be
+quiet for 60 seconds, and accept bodies of 1 MiB.
+
+The address of a webhook is a secret, and proxies like to write addresses to their log. These settings also turn that off.
+
+Caddy, which gets the certificate itself:
+
+```text
+{
+    log default {
+        exclude http.log.error
+    }
+}
+
+relay.example.com {
+    reverse_proxy 127.0.0.1:8443
+}
+```
+
+nginx:
+
+```nginx
+map $http_upgrade $relay_connection {
+    default upgrade;
+    ''      close;
+}
+
+server {
+    listen 443 ssl;
+    server_name relay.example.com;
+    ssl_certificate     /etc/koda-relay/fullchain.pem;
+    ssl_certificate_key /etc/koda-relay/privkey.pem;
+    access_log off;
+    error_log /var/log/nginx/error.log crit;
+    client_max_body_size 1m;
+
+    location / {
+        proxy_pass http://127.0.0.1:8443;
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $relay_connection;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_read_timeout 75s;
+        proxy_send_timeout 75s;
+    }
+}
+```
+
+## Webhooks through the relay
+
+A computer without a tunnel has no address that GitHub or Stripe could call. Turn on **Receive webhooks through
+the relay** in **Settings → Agents**, under **Webhooks**, and the relay passes them on to your
+[automations](/docs/work/automations).
+
+- While your computer is off, senders are told to try again after a minute. The relay does not keep the webhook.
+- A body can have 1 MiB. Your computer has ten seconds to answer.
+- One address takes 10 webhooks a second, and one room 30.
+- Slack and WhatsApp do not send through the relay. They need a tunnel.
+
+<Note title="The relay can read webhooks">
+Webhooks are not encrypted for your computer, so whoever runs the relay can read their content. That is why the setting is off
+until you turn it on.
+</Note>
+
+## What it sees and keeps
+
+It sees which rooms are connected, when, and how much they send. It cannot read, change or repeat what your phone
+and Koda say to each other. It serves the phone app, though, and whoever runs the relay could serve
+a changed one. So run it yourself, or let somebody run it whom you would also trust with your computer.
+
+It writes nothing to disk. Its output is a line of counts each minute, without addresses, paths or content.
+
+Each room has room for four paired devices at once, and for four that are not paired yet, for five seconds each. That is
+what keeps strangers from filling it up.
+
+## Upkeep
+
+- **A renewed certificate**: send `SIGHUP` to the process, and it reads the files again. Nobody is disconnected.
+- **A restart**: send `SIGTERM`. Koda and the phone come back by themselves. Koda waits one second before the first try
+  and up to a minute between later ones.
+- **An update of Koda**: update the relay too. When the two are too far apart, the phone shows **Update the relay**.
+- **Koda says that the relay does not accept this computer**: its room is not in the command. Copy the command
+  again and restart the relay.
+- **The relay does not answer. Koda keeps trying.**: check the name, the certificate and that the proxy passes WebSockets.

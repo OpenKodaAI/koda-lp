@@ -1,0 +1,184 @@
+---
+title: Built-in tools
+summary: Every tool that Koda itself gives to agents, by family, with what it does and when it asks.
+source: src/core/tools/work/catalogue.ts
+---
+
+You meet these names in the steps of an answer, on cards and in rules. How tools reach an agent is in [Tools](/docs/safety/tools).
+
+The last column says how a call counts. What that means in each mode is in [Permissions and approvals](/docs/safety/permissions).
+
+| Counts as | Ask first | Auto-edit | And |
+| --- | --- | --- | --- |
+| Nothing | Runs | Runs | |
+| Read | Runs | Runs | Asks for files outside the agent's folders |
+| Write | Asks | Runs | Asks outside the agent's folders |
+| Change elsewhere | Asks | Asks | |
+| Command | Asks | Asks | |
+| Send, Delete, Publish | Asks | Asks | The switch of that name |
+
+## Files
+
+| Tool | What it does | Counts as |
+| --- | --- | --- |
+| `read_file` | Reads text, PDF, Office documents and images, 2,000 lines at a time | Read. `.env` and key files ask |
+| `list_dir` | Lists a folder, up to 5 levels deep and 1,000 entries | Read |
+| `search_files` | Searches text with a regular expression, or names with a pattern. Skips what `.gitignore` names | Read |
+| `write_file` | Creates or overwrites a file, up to 10 MB. It must have read the current version first | Write |
+| `edit_file` | Replaces exact text, 1 to 50 edits at once, all or none | Write |
+| `move_path` | Moves or renames a file or folder | Write |
+| `delete_path` | Moves a file or folder to Koda's trash | Write and Delete |
+| `read_attachment` | Reads more of a file that you attached | Read |
+| `read_tool_output` | Pages through a result that was cut | Read |
+| `create_artifact` | Makes a file in the output folder and shows it in the chat, with versions | Write |
+
+Nothing in a `.git` folder can be written with these.
+
+## Commands
+
+| Tool | What it does | Counts as |
+| --- | --- | --- |
+| `shell` | Runs a command line, or starts a background job | Command. Read, if the line only reads and the sandbox works |
+| `job_list` | Lists the background jobs of this session | Read |
+| `job_output` | Reads the output of a job | Read |
+| `job_kill` | Stops a job | Command |
+
+## Web
+
+| Tool | What it does | Counts as |
+| --- | --- | --- |
+| `web_search` | Searches the web: titles, addresses and short texts | Read |
+| `web_fetch` | Fetches one page as Markdown or plain text, or the text of a PDF | Read |
+
+What they return is untrusted. After that, a new address asks first, unless it came from you or from a search.
+
+## Browser
+
+They are there while **Settings → Computer use → Let agents use a browser** is on.
+
+| Tool | What it does | Counts as |
+| --- | --- | --- |
+| `browser_open` | Opens a page | Read |
+| `browser_back` | Goes back one page | Read |
+| `browser_snapshot` | Reads the page as a list of elements | Read |
+| `browser_extract` | Reads the text of the page or of one element | Read |
+| `browser_screenshot` | Takes a picture of the page | Read |
+| `browser_tabs` | Lists, opens, switches and closes tabs, four at most | Read |
+| `browser_scroll`, `browser_hover` | Scrolls, or points at an element | Asks for each site |
+| `browser_click`, `browser_type`, `browser_press`, `browser_select` | Uses the page | Asks for each site. Each time when it looks like buying, sending, publishing or deleting |
+| `browser_upload` | Gives the page one of your files | Asks each time |
+| `browser_fill_secret` | Fills a saved sign-in, without seeing it | Asks each time |
+| `browser_download` | Saves a file from the page into the output folder | Write |
+| `browser_take_over` | Hands the page to you, for a sign-in or a CAPTCHA, and waits | Nothing |
+
+## Your screen
+
+| Tool | What it does | Counts as |
+| --- | --- | --- |
+| `computer` | Looks at the screen and uses the mouse and the keyboard | The start of a session asks in every mode, then the first use. Never in automations |
+
+It is there only after you turn on **Let agents control this computer**.
+
+## In the chat
+
+| Tool | What it does | Counts as |
+| --- | --- | --- |
+| `ask_user` | Shows a form with 1 to 12 fields and waits | Nothing |
+| `request_decision` | Asks you to choose one of 2 to 6 options and waits. It is a question and gives no permission | Nothing |
+| `request_secret` | Opens a secure form. The agent gets a reference, never the value | Nothing. Gone after untrusted content |
+| `update_plan` | Shows its plan as a checklist of up to 20 steps | Nothing |
+| `render_block` | Shows cards, a list, numbers, a table, a chart, links, images, sources or a file | Nothing, or Read for a file or a page |
+| `react` | Adds or removes an emoji on a message of this conversation | Write |
+
+## Memory and knowledge
+
+| Tool | What it does | Counts as |
+| --- | --- | --- |
+| `memory_search` | Finds memories | Read |
+| `remember` | Saves a fact, a preference, a note or feedback | Write. Pinning, and memory for the whole workspace, always ask |
+| `forget_memory` | Removes a memory | Delete, without the switch |
+| `knowledge_search` | Finds passages in the agent's documents, with a reference | Read |
+
+They are hidden while the memory of the agent is off, or when it has no knowledge.
+
+## Skills
+
+| Tool | What it does | Counts as |
+| --- | --- | --- |
+| `skill_search` | Finds skills | Read |
+| `load_skill` | Loads the instructions of a skill, and the tools it names | Read |
+| `read_skill_file` | Reads a file of a skill. It runs nothing | Read |
+| `create_skill` | Writes a new skill | Write. A skill for every agent always asks |
+| `revise_skill` | Changes a skill, with a note | Write |
+
+## Tasks and routines
+
+| Tool | What it does | Counts as |
+| --- | --- | --- |
+| `task_list`, `task_get` | Reads the board, or one task | Read |
+| `task_create` | Creates a task, 20 per run at most. It starts no agent | Write |
+| `task_update` | Changes title, state, priority, labels, due date, subtasks or assignee | Write |
+| `task_comment` | Comments on a task. `@you` calls you | Write |
+| `routine_list` | Lists the agent's own routines | Read |
+| `routine_create`, `routine_update`, `routine_delete` | Changes them, 5 times per run at most | Asks, in Full access too |
+| `routine_run_now` | Starts one now | Write |
+
+A routine that starts from an event or a webhook stays paused until you confirm it.
+
+## Other agents
+
+| Tool | What it does | Counts as |
+| --- | --- | --- |
+| `delegate` | Gives a part of the work to an agent, or to a helper without a name, and waits for the result | Nothing. What the other side does is judged by itself |
+| `team_list` | Lists your agents and the channels it is in | Read |
+| `agent_create` | Creates up to 5 agents, when you ask for it | Asks, in Full access too |
+| `channel_create`, `channel_invite` | Creates a channel, or adds agents to one | Asks, in Full access too |
+| `channel_assign` | The lead gives a member a part of the request | Nothing |
+| `channel_transfer` | The lead hands the whole request to a member | Nothing |
+| `channel_cancel` | The lead cancels work that it gave | Nothing |
+| `channel_reply` | Posts in the channel and goes on | Nothing |
+| `channel_result` | A member posts its result and is done | Nothing |
+
+The `channel_` tools exist only for a run in a channel.
+
+## Git
+
+In a [code session](/docs/work/code).
+
+| Tool | What it does | Counts as |
+| --- | --- | --- |
+| `git_status`, `git_diff`, `git_log`, `git_show` | Reads the state, the changes and the history | Read |
+| `git_branch`, `git_switch` | Creates a branch, or switches to one | Write |
+| `git_stash` | Puts changes aside, or brings them back | Write, and Command if a hook or filter runs |
+| `git_commit` | Commits what is staged, named files or all tracked changes | Write, and Command if hooks run |
+| `git_fetch` | Fetches from a remote | Change elsewhere |
+| `git_pull` | Fast-forwards the branch | Change elsewhere |
+| `git_push` | Pushes one branch | Change elsewhere. Publish for the main or a protected branch. Delete with force |
+
+## Pull requests, pipelines and issues
+
+For projects on GitHub, GitLab or Bitbucket, with the access that you gave the agent.
+
+| Tool | What it does | Counts as |
+| --- | --- | --- |
+| `pr_list`, `pr_get`, `pr_diff` | Reads pull requests, their threads, checks and changes | Read |
+| `pr_create` | Opens a pull request, as a draft unless told otherwise | Send |
+| `pr_comment`, `pr_reply`, `pr_review` | Comments on a line or the whole, replies to a thread, submits a review | Send |
+| `pr_merge` | Merges at the reviewed commit, squashed by default. Keeps the branch | Publish |
+| `ci_list`, `ci_logs` | Reads pipelines and the end of their logs | Read |
+| `ci_rerun` | Runs failed jobs again, or the whole pipeline | Change elsewhere |
+| `ci_cancel` | Cancels a pipeline | Change elsewhere |
+| `ci_dispatch` | Starts a workflow on the pushed branch | Command and Publish |
+| `issue_list`, `issue_get` | Reads issues | Read |
+| `issue_create`, `issue_comment` | Opens an issue, or comments on one | Send |
+| `issue_close` | Closes an issue | Change elsewhere |
+
+A card for a change with these tools never offers **Always allow**.
+
+## Finding more
+
+| Tool | What it does | Counts as |
+| --- | --- | --- |
+| `tool_search` | Finds tools that were left out to save context, and loads them for the next step | Nothing |
+
+Tools of an app are named `<app>__<tool>`, such as `postgres__execute`. Tools of an MCP server are named `mcp__<server>__<tool>`.

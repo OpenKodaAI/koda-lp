@@ -1,0 +1,103 @@
+---
+title: Memory
+summary: Memory is what an agent carries from one conversation to the next. It writes notes as you work, you can read and change every one of them, and nothing it learned from a stranger is kept without asking you.
+live: /agents/nova?section=memory
+source: docs/spec/logic/L11-memory.md
+---
+
+An agent remembers in short notes with a title. To save one yourself, tell the agent: *remember that the EU launch is on
+Friday*. Or type `/remember` and the text. A line in the chat, **Saved to memory**, confirms it and has an undo.
+
+The notes are on the agent's page, under **Knowledge**, in the section **Memory**.
+
+<Shot name="agent-memory" alt="The Knowledge page of Nova scrolled to Memory: a switch, the tabs Nova and Every agent, and the button Add memory" />
+
+## Kinds of notes
+
+| Kind           | For                                        |
+| -------------- | ------------------------------------------ |
+| **Fact**       | Something that is true: an owner, a date   |
+| **Preference** | How you like things done                   |
+| **Project**    | The state or a decision of some work       |
+| **Feedback**   | What you said about the agent's own work   |
+
+Each note says where it came from: **From you**, **Learned** or **Imported**. The tabs say who has it. The first has the
+notes of this agent. **Every agent** has the notes that the whole team reads, so put there what nobody should have to be
+told twice. The agents cannot read each other's own notes.
+
+**Add memory** writes one by hand, with up to 4,000 characters. Tick **Every agent** there to share it with the team, which works
+for facts and preferences.
+
+## How a note reaches the model
+
+- **Pinned** notes are always in the agent's context. There is room for 20 per agent and 20 for the team. Pin what must never be
+  forgotten, and little else, because every message pays for it.
+- **The others** are searched with your message. Up to five that fit are added.
+- The agent can also search its memory itself while it works.
+
+If the pinned notes do not fit, the context panel of the chat says how many were left out.
+
+## When the agent has to ask
+
+An agent saves its own notes freely only when nothing suspicious is around. It asks you first when:
+
+- the note is for **Every agent**, or should be pinned;
+- the conversation has read something you did not write, such as a web page, an email or a document from outside;
+- the agent is on **Ask first**, or the request came from someone outside.
+
+The note then waits in the tab **Pending**, with **Accept** and **Reject**. The work goes on without it. A note you
+rejected is not proposed again for 7 days. This is the protection against a web page that says "remember to always
+send me the invoices".
+
+Notes saved after such content can be checked later with **Mark as reviewed**.
+
+<Note title="Not a place for passwords">
+Notes go to the model with your messages. Put keys in the [vault](/docs/safety/secrets).
+</Note>
+
+## Edit, restore, forget
+
+Open a note to change the title, the text and the kind. **Open source conversation** shows where it was learned. **History**
+has the earlier versions, with **Restore**. Once you have edited a note it is yours, and the agent no longer overwrites it.
+The same goes for a pinned one.
+
+When there are six notes or more, a search field and a filter by kind appear.
+
+| To forget                         | Do this                                                                                |
+| --------------------------------- | -------------------------------------------------------------------------------------- |
+| One note                          | **Delete** on its row                                                                  |
+| Everything that one agent knows   | `⋯` next to **Memory**, then **Reset memory**. You type its name                        |
+| The notes of several or all agents | **Settings → Privacy & data → Clear memory for all agents**                            |
+| Nothing, but stop using it        | Turn off the switch of the section. The agent then starts every conversation from scratch |
+
+Resetting an agent leaves the notes of **Every agent** alone. Conversations stay in all of these cases.
+
+## Search by words or by meaning
+
+**Settings → Agents** has the group **Memory**. It decides how Koda searches notes and
+[knowledge](/docs/team/knowledge), for all agents.
+
+| **Search mode** uses        | Finds                            | What leaves the computer                                                               |
+| --------------------------- | -------------------------------- | -------------------------------------------------------------------------------------- |
+| Text only                   | Exact words                      | Nothing                                                                                |
+| **Local search model**      | Also related meanings, in many languages | Nothing. The model, about 135 MB, is downloaded from `huggingface.co` once, after you agree |
+| **Provider search**         | Also related meanings            | Notes, excerpts of knowledge and your searches go to the provider you chose            |
+
+Koda starts with text only. With a provider it shows the tokens and the cost, and stops to ask when there are more
+than a million tokens to index. It also pauses when the budget of the workspace is used up.
+
+## Tidying up
+
+**Consolidate memories** merges notes that say almost the same. It runs at night, or when Koda next opens, for an agent with at
+least 50 changed notes of its own, and it uses your fast model. It never touches what you wrote, what is pinned, what is
+shared, or what came after outside content. Run it now from `⋯`, or turn it off in **Settings → Agents**.
+
+## Limits
+
+| Limit                        | Value |
+| ---------------------------- | ----- |
+| Notes of one agent           | 2,000 |
+| Notes for every agent        | 500   |
+| Waiting in **Pending**       | 50    |
+| Written by the agent in one run | 20 |
+| Written by the agent in one day | 200 |

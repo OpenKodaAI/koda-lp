@@ -1,6 +1,6 @@
 # koda-lp
 
-The website and documentation of [Koda](https://github.com/ryan-mf-eloy/koda), an open source desktop
+The website and documentation of [Koda](https://github.com/OpenKodaAI/koda), an open source desktop
 app where AI agents are teammates.
 
 ```bash
@@ -21,7 +21,8 @@ pnpm dev
 | `src/components/docs/`    | The docs shell and the components available in MDX                           |
 | `src/koda/mascots/`       | Koda's mascot engine, copied from the app                                    |
 | `public/live/`            | Koda's browser build, embedded as the live app. Generated, do not edit       |
-| `public/screens/`         | Screenshots taken from that build, in both themes. Generated                 |
+| `public/screens/`         | Screenshots taken from that build, in both themes, some as a phone. Generated |
+| `scripts/`                | Everything that is copied, generated or checked against a Koda checkout      |
 | `DESIGN.md`               | The idea behind the site and the rules that keep it coherent                 |
 
 ## When Koda changes
@@ -40,7 +41,12 @@ node scripts/capture-screens.mjs
 ```
 
 Finally, update the pages in `content/docs` that the change touches. Each page names its source document
-in the Koda repository.
+in the Koda repository. This compares every page with that checkout: links and anchors between pages, paths of
+source files, `pnpm` scripts, screenshots and the routes of the live app.
+
+```bash
+pnpm check:docs ../koda
+```
 
 ## When models change
 
@@ -59,8 +65,8 @@ The table in `content/docs/team/agents.mdx` repeats them.
 1. Create `content/docs/<section>/<page>.mdx` with `title` and `summary`. The summary is what the
    section's host says at the top, so write it to be spoken: two sentences, no jargon.
 2. Add it to `src/lib/docs/nav.ts`. The sidebar, search, sitemap and previous/next links follow.
-3. Available in MDX: `<Shot name alt>`, `<Keys of="mod K" />`, `<Note title>`, `<State kind hue>`,
-   `<MoodBoard />`, `<ProcessMap />`.
+3. Available in MDX: `<Shot name alt>`, `<Phones shots={[["phone-home", "alt"]]}>`, `<Keys of="mod K" />`,
+   `<Note title>`, `<State kind hue>`, `<MoodBoard />`, `<ProcessMap />`.
 
 ```bash
 pnpm lint && pnpm build
