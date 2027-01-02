@@ -1,0 +1,1364 @@
+/* Scrolling writes it on the sun and on the dark. Nothing inside them has to hear of it. */
+@property --set {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+/* The way home: the day ends here. The sky is the dusk between the white of the page and the night. */
+.away {
+  /* From the bottom of the stage to the grass everybody stands on. */
+  --floor: 150px;
+  /* Below the stage. */
+  --below: 120px;
+  --horizon: calc(var(--below) + var(--floor));
+  --hill-1: #7a5596;
+  --hill-2: #4a3569;
+  position: relative;
+  overflow: clip;
+  scroll-margin-top: calc(48px - clamp(88px, 15vh, 160px));
+  padding-top: clamp(88px, 15vh, 160px);
+  background: #000;
+  isolation: isolate;
+}
+
+.away-room {
+  position: relative;
+  max-width: 1320px;
+  margin-inline: auto;
+  padding: 0 clamp(20px, 6vw, 88px) var(--below);
+}
+
+.away-show > .presenter {
+  right: clamp(26px, 6vw, 94px);
+  bottom: 62px;
+  color: #b9b2c9;
+}
+
+.away-show > .presenter u,
+.away-show > .presenter:hover {
+  color: #fff;
+}
+
+/* ---- Words above ---- */
+
+.away-head {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  justify-items: start;
+  width: fit-content;
+}
+
+.away-head .stop-title {
+  max-width: 8.6em;
+}
+
+.away-way {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 0.7em;
+  margin-top: 26px;
+  font-size: clamp(17px, 1.5vw, 21px);
+  letter-spacing: -0.02em;
+}
+
+.away-way .words label {
+  color: #59484a;
+}
+
+.away-way .words label:hover,
+.away-way .words label[data-on="true"] {
+  color: var(--fg);
+}
+
+.away-about {
+  margin-top: 10px;
+  color: #59484a;
+  font-size: 15px;
+}
+
+/* ---- Sky ---- */
+
+.away-sky {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(
+    in oklab to bottom,
+    #fff 0,
+    #fffaf6 130px,
+    #ffe6d0 min(30%, 100% - var(--horizon) - 420px),
+    #ffc39f calc(100% - var(--horizon) - 330px),
+    #f2919a calc(100% - var(--horizon) - 200px),
+    #b56fae calc(100% - var(--horizon) - 80px),
+    #7a5596 calc(100% - var(--horizon))
+  );
+  pointer-events: none;
+}
+
+/* Night comes over it while you read. */
+.away-dark {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 12% 46%, #fff4d2 1px, transparent 1.8px), radial-gradient(circle at 24% 34%, #fff4d2 1.4px, transparent 2.2px),
+    radial-gradient(circle at 37% 42%, #fff4d2 1px, transparent 1.8px), radial-gradient(circle at 46% 31%, #fff4d2 1.2px, transparent 2px),
+    radial-gradient(circle at 58% 45%, #fff4d2 1px, transparent 1.8px), radial-gradient(circle at 66% 35%, #fff4d2 1.5px, transparent 2.3px),
+    radial-gradient(circle at 81% 40%, #fff4d2 1px, transparent 1.8px), radial-gradient(circle at 92% 33%, #fff4d2 1.3px, transparent 2.1px),
+    linear-gradient(
+      in oklab to bottom,
+      transparent 120px,
+      rgb(30 28 78 / 0.9) 42%,
+      rgb(20 16 52 / 0.78) calc(100% - var(--horizon)),
+      rgb(8 6 20 / 0.7) calc(100% - var(--horizon) + 60px),
+      transparent calc(100% - var(--horizon) + 142px)
+    );
+  opacity: calc(var(--set) * var(--set) * 0.94);
+  will-change: opacity;
+}
+
+.away-sun {
+  position: absolute;
+  top: calc(100% - var(--horizon) - 420px);
+  left: 57%;
+  translate: -50% calc(var(--set) * 330px);
+  will-change: translate;
+}
+
+.away-sun::before {
+  content: "";
+  position: absolute;
+  inset: -230px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 236 170 / 0.85), rgb(255 190 120 / 0.34) 38%, transparent 70%);
+}
+
+.away-sun > svg {
+  position: relative;
+}
+
+.away-cloud {
+  position: absolute;
+  top: var(--y);
+  left: 0;
+  width: var(--w);
+  height: calc(var(--w) * 0.24);
+  background:
+    radial-gradient(closest-side, rgb(255 250 244 / 0.9), transparent) 0 100% / 52% 62% no-repeat,
+    radial-gradient(closest-side, rgb(255 244 232 / 0.95), transparent) 42% 0 / 50% 100% no-repeat,
+    radial-gradient(closest-side, rgb(255 238 222 / 0.85), transparent) 100% 90% / 48% 66% no-repeat;
+  translate: 30vw 0;
+}
+
+.away-hills {
+  position: absolute;
+  right: 0;
+  bottom: calc(var(--horizon) - 142px);
+  left: 0;
+  width: 100%;
+  height: 420px;
+}
+
+.away-track {
+  position: absolute;
+  bottom: calc(var(--horizon) + 15px);
+  left: 0;
+}
+
+.away-train {
+  display: block;
+  translate: 46vw 0;
+  filter: drop-shadow(0 0 22px rgb(255 214 140 / 0.35));
+}
+
+.away-ground {
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(var(--horizon) - 141px);
+  background: #000;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .away[data-live="true"] .away-cloud {
+    animation: away-drift var(--t) var(--d) linear infinite;
+  }
+
+  .away[data-live="true"] .away-train {
+    animation:
+      away-pass 34s -4s linear infinite,
+      away-rattle 520ms var(--ease-in-out) infinite alternate;
+  }
+}
+
+@keyframes away-drift {
+  from {
+    translate: -380px 0;
+  }
+  to {
+    translate: 104vw 0;
+  }
+}
+
+/* It comes by, and then there is a while without one. */
+@keyframes away-pass {
+  from {
+    translate: -460px 0;
+  }
+  62%,
+  to {
+    translate: calc(100vw + 40px) 0;
+  }
+}
+
+@keyframes away-rattle {
+  to {
+    transform: translateY(-1.4px);
+  }
+}
+
+/* ---- The stage ---- */
+
+.away-stage {
+  position: relative;
+  height: 640px;
+  /* The phone stands next to the words. */
+  margin-top: -136px;
+}
+
+.away-stage > i {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+/* Where everybody stands. */
+.away-stage {
+  --desk: 11%;
+  --p1: 53%;
+  --p2: 61%;
+  --p3: 69%;
+  --pole: 184px;
+}
+
+[data-at="computer"] {
+  bottom: calc(var(--floor) + 182px);
+  left: calc(var(--desk) + 226px);
+}
+
+[data-at="pole-1"] {
+  bottom: calc(var(--floor) + 4px + var(--pole) - 9px);
+  left: var(--p1);
+}
+
+[data-at="pole-2"] {
+  bottom: calc(var(--floor) + 22px + var(--pole) - 9px);
+  left: var(--p2);
+}
+
+[data-at="pole-3"] {
+  bottom: calc(var(--floor) - 6px + var(--pole) - 9px);
+  left: var(--p3);
+}
+
+[data-at="relay"] {
+  bottom: calc(var(--floor) + 108px);
+  left: var(--p2);
+}
+
+[data-at="in"] {
+  bottom: calc(var(--floor) + 24px);
+  left: calc(var(--p2) - 94px);
+}
+
+[data-at="deep"] {
+  bottom: calc(var(--floor) + 14px);
+  left: var(--p2);
+}
+
+[data-at="out"] {
+  bottom: calc(var(--floor) + 24px);
+  left: calc(var(--p2) + 94px);
+}
+
+[data-at="phone"] {
+  right: 296px;
+  bottom: 372px;
+}
+
+[data-at="loose"] {
+  right: 372px;
+  bottom: 112px;
+}
+
+.away-who {
+  position: relative;
+  display: grid;
+  justify-items: center;
+}
+
+.away-who > svg,
+.away-desk svg {
+  display: block;
+}
+
+.away-says {
+  position: absolute;
+  z-index: 2;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  translate: -50% 0;
+  border-radius: 18px;
+  background: #fff;
+  color: #0a0a0b;
+  padding: 7px 13px 8px;
+  box-shadow: 0 8px 22px -8px rgb(20 10 40 / 0.5);
+  font-size: 14px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .away-says {
+    animation: away-say 420ms var(--ease-open);
+  }
+}
+
+@keyframes away-say {
+  from {
+    opacity: 0;
+    scale: 0.8;
+  }
+}
+
+/* A computer that stays on, further back. */
+.away-host {
+  position: absolute;
+  bottom: calc(var(--floor) + 20px);
+  left: -2%;
+  display: flex;
+  align-items: flex-end;
+}
+
+.away-host .away-who {
+  margin-left: -18px;
+  margin-bottom: -5px;
+}
+
+.away-rack {
+  position: relative;
+  display: block;
+}
+
+/* Its lights. */
+.away-rack > i {
+  position: absolute;
+  top: calc(23px + var(--i) * 37.6px);
+  left: 22px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 18px 0 0 #34d399, 36px 0 0 rgb(125 180 255 / 0.9);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .away[data-live="true"] .away-rack > i {
+    animation: away-blink 1.1s calc(var(--i) * -370ms) steps(2, jump-none) infinite;
+  }
+}
+
+@keyframes away-blink {
+  to {
+    opacity: 0.45;
+  }
+}
+
+.away-desk {
+  position: absolute;
+  bottom: calc(var(--floor) - 6px);
+  left: var(--desk);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 452px;
+  padding-bottom: 17px;
+}
+
+.away-desk .away-who {
+  z-index: 1;
+  margin-bottom: -6px;
+}
+
+.away-table {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+}
+
+.away-computer {
+  position: relative;
+  display: block;
+  margin-inline: 8px;
+}
+
+.away-screen {
+  position: absolute;
+  top: 26px;
+  left: 28px;
+  display: grid;
+  align-content: center;
+  gap: 7px;
+  width: 112px;
+  height: 78px;
+  padding-inline: 14px;
+  color: #fff;
+  transition: opacity 260ms var(--ease-out);
+}
+
+.away[data-awake="false"] .away-screen {
+  opacity: 0;
+}
+
+.away-screen > i {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: #8ef0cb;
+  transform-origin: left;
+}
+
+.away-screen > i:nth-child(3n + 2) {
+  background: #ffb9a0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .away[data-live="true"] .away-screen > i {
+    animation: away-type 2.6s calc(var(--i) * 210ms) var(--ease-in-out) infinite alternate;
+  }
+}
+
+@keyframes away-type {
+  from,
+  20% {
+    scale: 0.12 1;
+  }
+}
+
+.away-screen > b {
+  font-family: var(--font-mono);
+  font-size: 21px;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.away-screen[data-matched="true"] > b {
+  color: #34d399;
+}
+
+/* ---- What stands in between. It grows out of the grass. ---- */
+
+.away-pole,
+.away-mound,
+.away-relay {
+  position: absolute;
+  bottom: var(--floor);
+  transform-origin: 50% 100%;
+  transform: translateX(-50%) scale(0.7, 0);
+  opacity: 0;
+  transition:
+    transform 420ms var(--ease-page) var(--wait, 0ms),
+    opacity 160ms 120ms;
+}
+
+.away-pole[data-n="1"] {
+  bottom: calc(var(--floor) + 4px);
+  left: var(--p1);
+}
+
+.away-pole[data-n="2"] {
+  --wait: 60ms;
+  bottom: calc(var(--floor) + 22px);
+  left: var(--p2);
+}
+
+.away-pole[data-n="3"] {
+  --wait: 120ms;
+  bottom: calc(var(--floor) - 6px);
+  left: var(--p3);
+}
+
+.away-mound {
+  bottom: calc(var(--floor) - 6px);
+  left: var(--p2);
+}
+
+.away-relay {
+  bottom: calc(var(--floor) - 8px);
+  left: var(--p2);
+  display: grid;
+  justify-items: center;
+}
+
+.away-relay > svg:first-child {
+  position: relative;
+  z-index: 1;
+  margin-bottom: -12px;
+}
+
+.away-lock {
+  position: absolute !important;
+  top: 62px;
+  left: 50%;
+  margin-left: -12px;
+  transform-origin: 50% 0;
+}
+
+[data-way="relay"] .away-lock {
+  display: none;
+}
+
+[data-way="tailscale"] .away-pole,
+[data-way="relay"] .away-pole:not([data-n="2"]),
+[data-way="tunnel"] .away-mound,
+[data-way="relay"] .away-relay {
+  transform: translateX(-50%);
+  opacity: 1;
+  transition:
+    transform 640ms var(--ease-open) calc(160ms + var(--wait, 0ms)),
+    opacity 120ms calc(160ms + var(--wait, 0ms));
+}
+
+/* ---- The line ---- */
+
+.away-yarn {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  pointer-events: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.yarn {
+  stroke: #ff7a5c;
+  stroke-width: 6;
+}
+
+.yarn-twist {
+  stroke: #ffb39b;
+  stroke-dasharray: 2 7;
+  stroke-width: 3;
+}
+
+.yarn-inside {
+  stroke: rgb(255 122 92 / 0.32);
+  stroke-dasharray: 1 11;
+  stroke-width: 5;
+}
+
+.away-plug {
+  position: absolute;
+  z-index: 6;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+}
+
+/* A knot, so that it does not slip out. */
+.away-plug > i {
+  position: absolute;
+  top: -10px;
+  left: -10px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #ffb39b, #ff7a5c 52%, #dd563a);
+  box-shadow: 0 3px 8px rgb(20 10 40 / 0.4);
+}
+
+.away-mail {
+  position: absolute;
+  z-index: 7;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+.away-mail > span {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 999px;
+  background: #fff;
+  color: #0a0a0b;
+  padding: 7px 14px 8px;
+  box-shadow: 0 10px 24px -8px rgb(20 10 40 / 0.55);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.2;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.away-mail > span::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--from, #0a0a0b);
+}
+
+.away-power {
+  position: absolute;
+  bottom: calc(var(--floor) - 74px);
+  left: calc(var(--desk) + 226px);
+  translate: -50% 0;
+  background: rgb(255 255 255 / 0.13);
+  color: #fff;
+}
+
+.away-power:hover {
+  background: rgb(255 255 255 / 0.2);
+}
+
+/* ---- The phone ---- */
+
+.pocket {
+  position: absolute;
+  z-index: 5;
+  right: 0;
+  bottom: 0;
+  width: 296px;
+  height: 610px;
+  border-radius: 50px;
+  background: #08080a;
+  color: var(--fg);
+  padding: 8px;
+  box-shadow:
+    inset 0 0 0 1.5px #4a4655,
+    0 44px 80px -22px rgb(6 2 20 / 0.75),
+    0 8px 22px rgb(6 2 20 / 0.3);
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+.pocket-glass {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 42px;
+  background:
+    radial-gradient(120% 46% at 0 0, var(--glow-a), transparent),
+    radial-gradient(120% 46% at 100% 100%, var(--glow-b), transparent),
+    var(--bg-frame);
+}
+
+.pocket-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 42px;
+  padding: 2px 24px 0 26px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.pocket-island {
+  position: absolute;
+  top: 9px;
+  left: 50%;
+  width: 78px;
+  height: 23px;
+  border-radius: 999px;
+  background: #000;
+  translate: -50% 0;
+}
+
+.pocket-battery {
+  width: 22px;
+  height: 11px;
+  border: 1px solid var(--fg-muted);
+  border-radius: 4px;
+  padding: 1.5px;
+}
+
+.pocket-battery > i {
+  display: block;
+  width: 62%;
+  height: 100%;
+  border-radius: 1.5px;
+  background: var(--fg);
+}
+
+.pocket-page {
+  display: flex;
+  flex-direction: column;
+  margin-inline: 5px;
+  overflow: hidden auto;
+  border-radius: 20px;
+  background: var(--bg-canvas);
+  padding: 16px 14px;
+  scrollbar-width: none;
+}
+
+.pocket-page h4 {
+  margin: 18px 4px 6px;
+  color: var(--fg-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.pocket-hello,
+.pocket-title {
+  margin: 6px 4px 14px;
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: -0.04em;
+}
+
+.pocket-title {
+  margin-bottom: 4px;
+}
+
+.pocket-title > span {
+  margin-left: 4px;
+  color: var(--fg-muted);
+  font-size: 14px;
+  letter-spacing: 0;
+}
+
+.pocket-line {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  border-radius: 999px;
+  background: var(--control);
+  color: var(--fg-muted);
+  padding: 8px 12px 8px 9px;
+}
+
+.pocket-faces {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-top: 18px;
+}
+
+.pocket-faces > li {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 2px;
+  font-size: 12.5px;
+}
+
+.pocket-faces > li > span {
+  font-size: 11px;
+}
+
+.pocket-tasks {
+  display: grid;
+  margin-inline: -6px;
+}
+
+.pocket-tasks > li:not(:has(button)),
+.pocket-tasks button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 40px;
+  border-radius: 12px;
+  padding: 4px 10px;
+  text-align: left;
+}
+
+.pocket-tasks button:hover,
+.pocket-rows button:hover {
+  background: var(--bg-hover);
+}
+
+.pocket-tasks span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pocket-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-inline: 2px;
+}
+
+.pocket-head > span {
+  display: grid;
+  color: var(--fg-muted);
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.pocket-head b {
+  color: var(--fg);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.pocket-talk {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 9px;
+  min-height: 0;
+  overflow: hidden auto;
+  padding: 14px 2px 12px;
+  scrollbar-width: none;
+}
+
+.pocket-talk > p {
+  flex: none;
+  max-width: 88%;
+  text-wrap: pretty;
+}
+
+.pocket-talk > p:first-child {
+  margin-top: auto;
+}
+
+.pocket-talk small {
+  display: block;
+  color: var(--fg-muted);
+  font-size: 11.5px;
+}
+
+.pocket-mine {
+  align-self: flex-end;
+  border-radius: 18px;
+  background: var(--control);
+  padding: 7px 13px 8px;
+}
+
+.pocket-typing {
+  display: flex;
+  gap: 4px;
+  padding-block: 7px;
+}
+
+.pocket-typing > i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--fg-muted);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pocket-typing > i {
+    animation: away-dot 720ms var(--ease-in-out) infinite alternate;
+  }
+  .pocket-typing > i:nth-child(2) {
+    animation-delay: 160ms;
+  }
+  .pocket-typing > i:nth-child(3) {
+    animation-delay: 320ms;
+  }
+  .pocket-page {
+    animation: away-page 300ms var(--ease-page);
+  }
+}
+
+@keyframes away-dot {
+  to {
+    opacity: 0.25;
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes away-page {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+}
+
+/* A question, raised over the conversation. */
+.pocket-ask {
+  display: grid;
+  gap: 8px;
+  border-radius: 20px;
+  background: var(--bg-raised);
+  padding: 13px 13px 12px 15px;
+  box-shadow: var(--shadow-float);
+}
+
+.pocket-ask > p {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.pocket-ask > b {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.32;
+  text-wrap: balance;
+}
+
+.pocket-ask > code {
+  overflow: hidden;
+  color: var(--fg-muted);
+  font-size: 11.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pocket-ask > span {
+  display: flex;
+  gap: 7px;
+  justify-content: flex-end;
+  margin-top: 2px;
+}
+
+.pocket-ask button,
+.pocket-chips button {
+  border-radius: 999px;
+  background: var(--control);
+  padding: 7px 14px 8px;
+  transition:
+    background-color 140ms var(--ease-out),
+    scale var(--duration-press) var(--ease-press);
+}
+
+.pocket-ask button:hover,
+.pocket-chips button:hover {
+  background: var(--control-hover);
+}
+
+.pocket button:active {
+  scale: 0.97;
+}
+
+.pocket-ask [data-yes] {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+
+.pocket-ask [data-yes]:hover {
+  background: var(--accent-hover);
+}
+
+.pocket button:disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.pocket-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pocket-chips button {
+  font-size: 12.5px;
+  padding: 6px 12px 7px;
+}
+
+.pocket-composer {
+  display: flex;
+  align-items: center;
+  margin-top: 10px;
+  border-radius: 999px;
+  background: var(--control);
+  padding: 5px 5px 5px 15px;
+}
+
+.pocket-composer:focus-within {
+  box-shadow: 0 0 0 1.5px var(--ring);
+}
+
+.pocket-composer > input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  outline: none;
+  /* Smaller, and a phone zooms in when you tap it. */
+  font-size: 16px;
+  letter-spacing: -0.01em;
+  transform: scale(0.86);
+  transform-origin: 0 50%;
+  margin-right: -14%;
+}
+
+.pocket-composer > input::placeholder {
+  color: var(--fg-muted);
+  opacity: 1;
+}
+
+.pocket-composer > button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-fg);
+  position: relative;
+}
+
+.pocket-rows {
+  display: grid;
+  gap: 2px;
+  margin-inline: -6px;
+}
+
+.pocket-row,
+.pocket-rows button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  border-radius: 14px;
+  padding: 7px 8px;
+  text-align: left;
+}
+
+.pocket-rows span {
+  display: grid;
+  min-width: 0;
+}
+
+.pocket-rows b {
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.pocket-rows small {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--fg-muted);
+  font-size: 12px;
+}
+
+.pocket-more a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  border-radius: 12px;
+  padding-inline: 10px;
+  font-size: 15px;
+}
+
+.pocket-more a:hover {
+  background: var(--bg-hover);
+}
+
+.pocket-real {
+  display: inline-flex;
+  align-items: center;
+  align-self: start;
+  gap: 5px;
+  margin-top: 14px;
+  border-radius: 999px;
+  background: var(--control);
+  padding: 9px 16px 10px;
+}
+
+.pocket-real:hover {
+  background: var(--control-hover);
+}
+
+.pocket-bar {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  margin: 7px 8px 9px;
+  border-radius: 999px;
+}
+
+.pocket-bar > button {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  border-radius: 999px;
+  color: var(--fg-muted);
+  padding: 7px 0 6px;
+  font-size: 10.5px;
+  line-height: 1.2;
+}
+
+.pocket-bar > button > svg {
+  position: relative;
+}
+
+.pocket-bar > button[aria-current] {
+  color: var(--fg);
+}
+
+.pocket-bar > button > i {
+  position: absolute;
+  inset: 0;
+  background: var(--thumb);
+}
+
+.pocket-bar em {
+  position: absolute;
+  top: 6px;
+  left: calc(50% + 8px);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--fg);
+}
+
+.pocket-bar em[data-tone="warning"] {
+  background: var(--warning-mark);
+}
+
+.pocket-toast {
+  position: absolute;
+  z-index: 2;
+  top: 40px;
+  right: 9px;
+  left: 9px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border-radius: 22px;
+  background: #2b2a31;
+  padding: 7px 14px 8px 9px;
+  box-shadow: 0 14px 30px -8px rgb(0 0 0 / 0.7);
+}
+
+.pocket-toast > span {
+  display: grid;
+  line-height: 1.3;
+}
+
+.pocket-toast b {
+  font-weight: 500;
+}
+
+.pocket-digits {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  background: #0b0b10;
+  color: var(--fg-secondary);
+  font-size: 14px;
+}
+
+.pocket-digits > output {
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 42px;
+  letter-spacing: -0.06em;
+  transition: color 200ms;
+}
+
+.pocket-digits > output[data-matched="true"] {
+  color: var(--success-mark);
+}
+
+/* The computer does not answer. */
+.pocket-lost {
+  position: absolute;
+  z-index: 2;
+  top: 98px;
+  left: 50%;
+  border-radius: 999px;
+  background: #2b2a31;
+  color: var(--warning);
+  opacity: 0;
+  padding: 6px 14px 7px;
+  font-size: 12.5px;
+  translate: -50% -14px;
+  transition:
+    opacity 200ms var(--ease-out),
+    translate 420ms var(--ease-open);
+  white-space: nowrap;
+}
+
+.pocket-lost-on {
+  opacity: 1;
+  translate: -50% 0;
+}
+
+/* ---- Less room ---- */
+
+@media (max-width: 1240px) {
+  .away-host {
+    display: none;
+  }
+  .away-stage {
+    --desk: -2%;
+    --p1: 47%;
+    --p2: 56%;
+    --p3: 65%;
+  }
+}
+
+@media (max-width: 980px) {
+  /* Words keep clear of the phone. */
+  .away-head {
+    max-width: calc(100% - 316px);
+  }
+  .away-stage {
+    --desk: -3%;
+    --p1: 41%;
+    --p2: 48%;
+    --p3: 55%;
+  }
+  .away-juno {
+    display: none !important;
+  }
+  .away-desk {
+    width: 320px;
+  }
+  [data-at="computer"] {
+    left: calc(var(--desk) + 106px);
+  }
+  .away-power {
+    left: calc(var(--desk) + 150px);
+  }
+}
+
+/* The phone in front, and the office on the hill behind it. */
+@media (max-width: 760px) {
+  .away {
+    --floor: 640px;
+    --below: 130px;
+  }
+
+  .away-head {
+    max-width: none;
+  }
+
+  .away-head .stop-title {
+    max-width: none;
+  }
+
+  .away-stage {
+    --desk: -14px;
+    --p1: 62%;
+    --p2: 77%;
+    --p3: 92%;
+    --pole: 96px;
+    height: 850px;
+    margin-top: 84px;
+  }
+
+  .away-way {
+    margin-top: 20px;
+    font-size: 15.5px;
+  }
+
+  .away-way .words {
+    flex-wrap: nowrap;
+    margin-left: -0.64em;
+  }
+
+  .away-way .words label {
+    padding-inline: 0.64em;
+    white-space: nowrap;
+  }
+
+  .away-desk {
+    scale: 0.58;
+    transform-origin: 0 100%;
+  }
+
+  .away-pole > *,
+  .away-relay > *,
+  .away-mound > * {
+    zoom: 0.52;
+  }
+
+  .away-sun {
+    top: calc(100% - var(--horizon) - 312px);
+    left: 74%;
+  }
+
+  .away-sun > svg {
+    --km-size: 96px !important;
+  }
+
+  .away-cloud {
+    margin-top: 60px;
+  }
+
+  [data-at="computer"] {
+    bottom: calc(var(--floor) + 102px);
+    left: calc(var(--desk) + 62px);
+  }
+  [data-at="relay"] {
+    bottom: calc(var(--floor) + 54px);
+  }
+  [data-at="in"] {
+    bottom: calc(var(--floor) + 11px);
+    left: calc(var(--p2) - 53px);
+  }
+  [data-at="deep"] {
+    bottom: calc(var(--floor) + 6px);
+  }
+  [data-at="out"] {
+    bottom: calc(var(--floor) + 11px);
+    left: calc(var(--p2) + 53px);
+  }
+  [data-at="phone"] {
+    right: auto;
+    bottom: 608px;
+    left: 66%;
+  }
+  [data-at="loose"] {
+    right: auto;
+    bottom: 622px;
+    left: 84%;
+  }
+
+  .pocket {
+    right: 50%;
+    bottom: 0;
+    translate: 50% 0;
+  }
+
+  .away-power {
+    bottom: -62px;
+    left: 50%;
+  }
+
+  .yarn {
+    stroke-width: 5;
+  }
+
+  .away-show > .presenter {
+    right: 20px;
+    bottom: 6px;
+  }
+
+  .away-says {
+    font-size: 22px;
+    border-radius: 26px;
+    padding: 9px 18px 11px;
+  }
+}

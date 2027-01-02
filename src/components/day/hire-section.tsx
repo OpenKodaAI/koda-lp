@@ -2,7 +2,7 @@
 
 import { memo, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { AnimatePresence, motion, useInView } from "framer-motion";
-import { Binoculars, BookOpen, Bug, CalendarDays, ListChecks, Rocket, ScrollText, type LucideIcon } from "lucide-react";
+import { Binoculars, BookOpen, Bug, CalendarDays, ChevronRight, ListChecks, Rocket, ScrollText, type LucideIcon } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
 import { effortNames, EffortRange, EffortSlider } from "@/components/effort/effort-slider";
 import type { Brand } from "@/koda/brands";
@@ -66,7 +66,29 @@ const levels = [
 ] as const;
 type Access = (typeof levels)[number][0];
 
-const tabs = ["Look", "Brain", "Abilities"] as const;
+/** Say what it does in a sentence, and Koda sets up the rest. These are a few ways to say it. */
+const jobs = [
+  "Reviews pull requests, carefully and kindly",
+  "Watches what rivals charge and tells us on Slack",
+  "Writes the release notes every Friday",
+  "Sorts new bugs and asks who should take them",
+];
+
+/** What a sentence asks for. In the app a model reads it; here a few words do. */
+const hints: { words: RegExp; role?: string; skill?: string; access?: Record<string, Access> }[] = [
+  { words: /review|pull request|code/i, role: "Reviewer", skill: "Code review" },
+  { words: /rival|competitor|price|charge|market/i, role: "Market watch", skill: "Rival watch" },
+  { words: /release|notes|changelog/i, role: "Release notes", skill: "Release notes", access: { Notion: "Read & write" } },
+  { words: /bug|issue|triage/i, role: "Bug triage", skill: "Bug triage", access: { Slack: "Read" } },
+  { words: /launch|ship/i, role: "Launch manager", skill: "Launch list" },
+  { words: /week|recap|report|digest/i, skill: "Weekly recap" },
+  { words: /slack|tell|ask|post/i, access: { Slack: "Read & write" } },
+  { words: /mail/i, access: { Gmail: "Read" } },
+  { words: /design|figma|poster/i, role: "Design", access: { Figma: "Read" } },
+  { words: /doc|drive|sheet/i, access: { "Google Drive": "Read" } },
+];
+
+const tabs = ["Job", "Look", "Brain", "Abilities"] as const;
 type Tab = (typeof tabs)[number];
 
 const Option = memo(function Option({ spec }: { spec: MascotSpec }) {
@@ -96,13 +118,14 @@ function useTyped(text: string): { shown: string; typing: boolean } {
 }
 
 export function HireSection() {
-  const [tab, setTab] = useState<Tab>("Look");
+  const [tab, setTab] = useState<Tab>("Job");
   const [name, setName] = useState("Pip");
-  const [role, setRole] = useState("Release manager");
+  const [role, setRole] = useState("Release notes");
+  const [does, setDoes] = useState(jobs[2]!);
   const [spec, setSpec] = useState<MascotSpec>({ seed: "pip", shape: "cloud", hue: "honey", accessory: "cap" });
   const [model, setModel] = useState(models[0]!);
   const [effort, setEffort] = useState<Effort>(models[0]!.start ?? "medium");
-  const [access, setAccess] = useState<Record<string, Access>>({ Slack: "Read" });
+  const [access, setAccess] = useState<Record<string, Access>>({ Notion: "Read & write" });
   const [learned, setLearned] = useState<string[]>(["Release notes"]);
   // After a change of effort it thinks for as long as the new level takes.
   const [pondering, setPondering] = useState(false);
@@ -128,20 +151,36 @@ export function HireSection() {
     if (teammate.effort) setEffort(nearestEffort(teammate.effort, chosen.efforts));
     if (teammate.access) setAccess(teammate.access as Record<string, Access>);
     if (teammate.skills) setLearned(teammate.skills);
+    if (teammate.does !== undefined) setDoes(teammate.does);
   }, [teammate]);
 
   const known = name.trim();
   const greeting = useTyped(
     known ? `Hi, I'm ${known}!` : "Hi! What is my name?",
   );
+  const sentence = does.trim().replace(/[.!]+$/, "");
+  const written = useTyped(
+    sentence
+      ? `You are ${known || "Pip"}. Your job: ${sentence[0]!.toLowerCase()}${sentence.slice(1)}. Say where each fact comes from, and ask before anything leaves the team.`
+      : "",
+  );
   const connected = tools.filter((tool) => (access[tool.name] ?? "Off") !== "Off");
-  const draft: Teammate = { name: known || "Pip", role: role.trim(), spec, model: model.id, effort, access, skills: learned };
+  const draft: Teammate = { name: known || "Pip", role: role.trim(), spec, model: model.id, effort, access, skills: learned, does: does.trim() };
   const joined = teammate !== null && JSON.stringify({ ...teammate, spec: { ...teammate.spec } }) === JSON.stringify(draft);
 
   const react = (kind: MascotReaction["kind"]) => setReaction((r) => ({ kind, key: Number(r?.key ?? 0) + 1 }));
   const change = (part: Partial<MascotSpec>) => {
     setSpec((s) => ({ ...s, ...part }));
     react("curious");
+  };
+  /** One sentence fills in the rest of the form, and every part of it can still be changed. */
+  const describe = (sentence: string) => {
+    setDoes(sentence);
+    const asked = hints.filter((hint) => hint.words.test(sentence));
+    if (!asked.length) return;
+    setRole(asked.find((hint) => hint.role)?.role ?? role);
+    setLearned([...new Set(asked.flatMap((hint) => hint.skill ?? []))]);
+    setAccess(Object.assign({}, ...asked.map((hint) => hint.access)));
   };
   const ponder = (level: Effort) => {
     clearTimeout(pondered.current);
@@ -168,12 +207,17 @@ export function HireSection() {
     if (teammate && !wide) return;
     if (teammate) {
       // You already have someone: only turn the pages.
-      for (const t of ["Brain", "Abilities", "Look"]) {
+      for (const t of ["Look", "Brain", "Abilities", "Job"]) {
         await act.press(`#maker-tab-${t}`);
         await act.wait(1600);
       }
       return;
     }
+    await act.press('[data-job="1"]');
+    act.say("One sentence is enough");
+    await act.wait(2200);
+    await act.press("#maker-tab-Look");
+    await act.wait(300);
     await act.press('label[title="Star"]');
     await act.wait(350);
     await act.press('label[title="Mint"]');
@@ -308,12 +352,77 @@ export function HireSection() {
                 tabIndex={t === tab ? 0 : -1}
                 onClick={() => setTab(t)}
               >
-                {t}
+                {t === tab ? (
+                  <motion.i layoutId={reduced ? undefined : "maker-tab"} className="tabs-thumb" transition={{ type: "spring", stiffness: 520, damping: 42 }} style={{ borderRadius: 999 }} />
+                ) : null}
+                <span>{t}</span>
               </button>
             ))}
           </div>
 
           <div id="maker-panel" role="tabpanel" aria-labelledby={`maker-tab-${tab}`} className="maker-controls">
+            {tab === "Job" ? (
+              <>
+                <div>
+                  <label htmlFor="maker-does" className="maker-legend">
+                    What it does
+                  </label>
+                  <textarea
+                    id="maker-does"
+                    className="maker-does"
+                    rows={2}
+                    maxLength={120}
+                    value={does}
+                    placeholder="Say it in one sentence"
+                    onChange={(event) => describe(event.target.value)}
+                  />
+                  <div className="maker-jobs" role="group" aria-label="Ideas">
+                    {jobs.map((job, i) => (
+                      <button
+                        key={job}
+                        type="button"
+                        data-job={i}
+                        aria-pressed={does === job}
+                        onClick={() => {
+                          describe(job);
+                          react("nod");
+                        }}
+                      >
+                        {job}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <p className="maker-legend">Koda sets up the rest</p>
+                  <dl className="maker-rest">
+                    <div>
+                      <dt>Instructions</dt>
+                      <dd className="maker-written">{written.shown || " "}</dd>
+                    </div>
+                    {(
+                      [
+                        ["Model", "Brain", <><BrandLogo key="logo" brand={model.brand} size={18} /> {model.name}</>],
+                        ["Tools", "Abilities", connected.length ? connected.map((tool) => <BrandLogo key={tool.name} brand={tool.brand} size={18} />) : "None yet"],
+                        ["Skills", "Abilities", learned.join(", ") || "None yet"],
+                      ] as const
+                    ).map(([what, where, value]) => (
+                      <div key={what}>
+                        <dt>{what}</dt>
+                        <dd>
+                          <button type="button" onClick={() => { setTab(where); focusLater(ref.current, `#maker-tab-${where}`); }}>
+                            <span className="sr-only">Change the {what.toLowerCase()}: </span>
+                            {value}
+                            <ChevronRight className="size-4 text-fg-muted" aria-hidden />
+                          </button>
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              </>
+            ) : null}
+
             {tab === "Look" ? (
               <>
                 <fieldset>
@@ -441,7 +550,7 @@ export function HireSection() {
             ) : null}
           </div>
 
-          <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2">
+          <div className="mt-7 flex flex-wrap items-center gap-2.5">
             <button type="button" className="btn btn-primary" data-join onClick={join} aria-disabled={joined}>
               {joined ? `${draft.name} is on the team` : teammate ? `Update ${teammate.name}` : "Add to the team"}
             </button>

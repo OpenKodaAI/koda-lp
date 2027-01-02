@@ -30,7 +30,7 @@
 
 .items label[data-on="true"] {
   color: var(--fg);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .items label[data-on="true"] .plush {
@@ -62,7 +62,7 @@
   height: 398px;
   margin-top: 20px;
   overflow: hidden;
-  border-radius: 28px 31px 26px 30px / 30px 27px 31px 26px;
+  border-radius: 28px;
   background: radial-gradient(60% 90% at 88% 20%, #26305e, transparent), linear-gradient(#0c1230, #1a2047);
 }
 
@@ -259,11 +259,11 @@
   max-width: 280px;
   margin-bottom: 12px;
   padding: 10px 16px;
-  border-radius: 20px 17px 22px 18px / 18px 21px 17px 20px;
+  border-radius: 20px;
   background: #fbf3e2;
   color: #241b12;
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.3;
   text-align: center;
   text-wrap: balance;
@@ -312,7 +312,7 @@
 
 .keep-foot .words {
   margin-left: 0.3em;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 /* One big button, like the ones on machines. */
@@ -321,7 +321,7 @@
   align-items: center;
   gap: 14px;
   min-height: 60px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .stop-all > span {

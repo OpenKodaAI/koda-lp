@@ -1,81 +1,90 @@
-/* Home: the team on the left, the desk of whoever you picked on the right. */
-.floor {
-  display: grid;
-  grid-template-columns: minmax(0, 6fr) minmax(0, 7fr);
-  gap: clamp(20px, 3vw, 44px);
-  align-items: start;
-}
-
-.floor-groups {
+/* Home, as the app draws it: one line to say anything, a row of portraits, and below them the work of
+   whoever you picked. Nothing has a box but the work itself. */
+.ask-line {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0 24px;
-  margin-bottom: 10px;
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  word-spacing: 0.08em;
-}
-
-.floor-group {
-  min-height: 42px;
-  color: var(--group, var(--fg-muted));
-}
-
-.floor-group:hover:not(:disabled),
-.floor-group[aria-pressed="true"] {
-  text-decoration: underline;
-  text-decoration-thickness: 2.5px;
-  text-underline-offset: 6px;
-}
-
-.seat {
-  position: relative;
-  border-radius: 16px;
-  transition: opacity 200ms var(--ease-out);
-}
-
-.seat[data-dim="true"] {
-  opacity: 0.35;
-}
-
-.seat > button {
-  display: grid;
-  grid-template-columns: 60px minmax(0, 1fr) auto;
+  width: 100%;
   align-items: center;
   gap: 14px;
-  width: 100%;
-  min-height: 70px;
-  padding: 4px 16px 4px 10px;
-  border-radius: 16px;
-  font-size: 17px;
-  line-height: 1.35;
+  padding: 2px 8px 2px 0;
+  border-bottom: 1px solid var(--line-strong);
+  border-radius: 0;
+  font-size: 21px;
+  letter-spacing: -0.02em;
   text-align: left;
+  transition: border-color 140ms var(--ease-out);
 }
 
-.seat > button:hover {
-  background: var(--bg-hover);
+.ask-line:hover {
+  border-color: var(--fg);
 }
 
-/* Picked: they step forward. No box needed. */
-.seat[data-on="true"] > button {
-  padding-left: 26px;
+.ask-line > span {
+  flex: 1;
+  color: var(--fg-muted);
 }
 
-.seat > button {
-  transition: padding 220ms var(--ease-spring);
+.ask-line > span[data-typed="true"] {
+  color: var(--fg);
 }
 
-.seat > button > svg {
-  transition: scale 220ms var(--ease-spring);
+.ask-send {
+  width: 32px;
+  height: 32px;
+  padding: 7px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-fg);
 }
 
-.seat[data-on="true"] > button > svg {
-  scale: 1.22;
+.portraits {
+  display: flex;
+  justify-content: space-between;
+  margin: 26px -14px 0;
+}
+
+.portrait > button {
+  display: grid;
+  justify-items: center;
+  width: 128px;
+  padding: 4px 0 10px;
+  border-radius: 24px;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  transition: background-color 160ms var(--ease-out);
+}
+
+.portrait > button > span:last-child {
+  min-height: 1.5em;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.portrait > button > svg {
+  margin-bottom: 4px;
+  transition: translate 260ms var(--ease-spring);
+}
+
+.portrait > button:hover > svg {
+  translate: 0 -5px;
+}
+
+.portrait > button:active {
+  scale: 0.97;
+}
+
+.portrait > button[aria-pressed="true"] {
+  background: var(--bg-selected);
 }
 
 .workplace {
   position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 7fr);
+  column-gap: clamp(20px, 3.4vw, 52px);
+  align-items: start;
+  margin-top: 22px;
   outline: none;
 }
 
@@ -92,28 +101,33 @@
   margin: -6px 0 0 -4px;
 }
 
-/* The one showing you around stands on the far end of the desk. */
-.show:has(> .floor) > .presenter {
-  top: 134px;
-  bottom: auto;
+.workplace-edge {
+  position: relative;
+  z-index: 2;
+}
+
+.workplace-line {
+  display: grid;
+  margin: 12px 0 0 10px;
+  font-size: 15px;
+  line-height: 1.5;
 }
 
 /* What they say, with your answer right there. */
 .desk-says {
   position: relative;
-  min-width: 200px;
+  min-width: 180px;
   max-width: 340px;
-  /* In the middle of the space above whoever is showing you around. */
   align-self: center;
-  margin: 0 0 52px 6px;
+  margin: 0 0 24px 6px;
   padding: 15px 20px;
-  border-radius: 24px 20px 26px 21px / 22px 25px 20px 24px;
+  border-radius: 22px;
   outline: none;
-  background: var(--bg-surface);
-  box-shadow: 0 0 0 1.5px var(--fg);
+  background: var(--bg-overlay);
+  box-shadow: var(--shadow-float);
   font-size: 19px;
-  font-weight: 600;
-  letter-spacing: -0.015em;
+  font-weight: 500;
+  letter-spacing: -0.02em;
   line-height: 1.3;
   text-wrap: balance;
 }
@@ -121,62 +135,65 @@
 .desk-says::before {
   content: "";
   position: absolute;
-  top: clamp(16px, 50% - 7px, 48px);
-  left: -7.5px;
-  width: 13px;
-  height: 13px;
+  top: clamp(18px, 50% - 7px, 48px);
+  left: -5px;
+  width: 14px;
+  height: 14px;
   rotate: 45deg;
-  border: solid var(--fg);
-  border-width: 0 0 1.5px 1.5px;
-  background: var(--bg-surface);
+  border-radius: 0 0 0 4px;
+  background: var(--bg-overlay);
 }
 
 .desk-says > div {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px 22px;
-  margin-top: 9px;
-}
-
-.workplace-edge {
-  position: relative;
-  z-index: 2;
+  gap: 8px;
+  margin-top: 12px;
 }
 
 .sheet {
   display: grid;
-  align-content: start;
+  align-content: center;
   gap: 16px;
-  height: 296px;
-  margin: -6px 20px 0;
-  padding: 30px 28px 24px;
-  border-radius: 0 0 26px 22px / 0 0 22px 25px;
+  height: 284px;
+  padding: 24px 30px;
+  border-radius: 24px;
   background: var(--bg-surface);
-  animation: sheet-in 320ms var(--ease-out);
 }
 
-@keyframes sheet-in {
-  from {
-    clip-path: inset(0 0 100%);
+/* A new piece of work fades in and rises, as everything does in the app. */
+@media (prefers-reduced-motion: no-preference) {
+  .workplace .sheet,
+  .workplace .desk-says {
+    animation: rise-in var(--duration-page) var(--ease-page) both;
   }
-  to {
-    clip-path: inset(0);
+
+  .workplace .sheet {
+    animation-delay: 40ms;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
   }
 }
 
 .sheet-title {
   font-size: 26px;
-  font-weight: 650;
+  font-weight: 500;
   letter-spacing: -0.03em;
   line-height: 1.15;
 }
 
 .workplace-app {
   display: flex;
+  grid-column: 2;
   align-items: center;
-  justify-content: flex-end;
+  justify-self: end;
   gap: 4px;
-  margin: 8px 26px 0;
+  margin: 10px 14px 0;
   color: var(--fg-muted);
   font-size: 14px;
 }
@@ -347,7 +364,7 @@
   justify-items: center;
   gap: 6px;
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.2;
   text-align: center;
 }
@@ -373,7 +390,7 @@
 }
 
 .typed {
-  height: 260px;
+  height: 248px;
   overflow: hidden;
   font-size: 16px;
   line-height: 31px;
@@ -404,13 +421,12 @@
   display: grid;
   place-content: center;
   justify-items: center;
-  height: 260px;
   text-align: center;
 }
 
 .answer b {
   font-size: 76px;
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: -0.055em;
   line-height: 1;
 }
@@ -452,7 +468,7 @@
   counter-increment: source;
   padding: 3px 10px 3px 4px;
   border-radius: 999px;
-  background: var(--bg-active);
+  background: var(--control);
   color: var(--fg-secondary);
   font-size: 13px;
 }
@@ -472,7 +488,7 @@
 .sheet > .poster {
   width: 376px;
   max-width: 100%;
-  border-radius: 12px 10px 13px 11px;
+  border-radius: 14px;
 }
 
 .sheet:has(> .poster) {
@@ -506,7 +522,7 @@
 }
 
 .wall .poster {
-  border-radius: 7px;
+  border-radius: 8px;
 }
 
 .wall input {
@@ -524,69 +540,69 @@
   line-height: 1.35;
 }
 
-@media (max-width: 1240px) {
-  .floor-groups {
-    gap: 0 15px;
-    font-size: 17px;
-  }
-}
-
 @media (max-width: 960px) {
-  .floor {
-    grid-template-columns: minmax(0, 1fr);
+  .ask-line {
+    font-size: 18px;
   }
 
-  .floor-groups {
-    gap: 0 18px;
-    font-size: 17px;
+  /* The row goes on past the edge, and a thumb moves it. */
+  .portraits {
+    gap: 4px;
+    margin-inline: calc(-1 * clamp(20px, 6vw, 88px));
+    padding-inline: clamp(8px, 3vw, 76px);
+    overflow-x: auto;
+    scrollbar-width: none;
   }
 
-  .show:has(> .floor) {
-    margin-top: 22px;
+  .portrait > button {
+    width: 98px;
+    font-size: 15px;
   }
 
-  .seat > button {
-    padding-inline: 4px 6px;
+  .portrait > button > span:last-child {
+    font-size: 13px;
   }
 
-  .seat[data-on="true"] > button {
-    padding-left: 10px;
+  .portrait > button > svg {
+    --km-size: 78px !important;
   }
 
   .workplace {
-    margin: 2px 0 22px;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 20px;
+  }
+
+  .workplace-app {
+    grid-column: 1;
+    margin-top: -6px;
   }
 
   .workplace-top {
     height: auto;
-    margin-bottom: 8px;
+    min-height: 128px;
+    align-items: flex-end;
+  }
+
+  .workplace-top > svg {
+    margin: 0 -6px -6px -14px;
   }
 
   .desk-says {
-    align-self: auto;
-    max-width: none;
-    margin: 6px 0 0 14px;
-  }
-
-  .desk-says::before {
-    top: -7.5px;
-    left: 26px;
-    border-width: 1.5px 0 0 1.5px;
+    min-width: 0;
+    align-self: center;
+    margin: 0 0 14px 10px;
+    padding: 12px 16px;
+    font-size: 16px;
   }
 
   .sheet {
     height: auto;
-    min-height: 190px;
-    margin-inline: 10px;
-    padding: 26px 18px 20px;
+    min-height: 210px;
+    padding: 22px 18px;
   }
 
   .lights {
     grid-template-columns: repeat(8, 1fr);
-  }
-
-  .answer {
-    height: 180px;
   }
 
   .answer b {
@@ -599,23 +615,5 @@
 
   .wall {
     grid-template-columns: repeat(4, 1fr);
-  }
-
-  .seat-line {
-    white-space: normal !important;
-  }
-}
-
-@media (max-width: 480px) {
-  .floor-groups {
-    justify-content: space-between;
-    gap: 0;
-    font-size: 16px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sheet {
-    animation: none;
   }
 }

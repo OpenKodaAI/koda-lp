@@ -54,6 +54,7 @@ function digest(deeds: Deeds, teammate: Teammate | null): string[] {
     deeds.requested ? "Canadian postcodes are in review." : "",
     deeds.retried ? "" : "The cart test is still red.",
     deeds.task === "done" ? "KODA-41 is done." : deeds.task === "needs-you" ? "KODA-41 has a question for you." : "",
+    deeds.migration === "yes" ? "Staging has the new addresses." : deeds.migration === "open" ? "Rune still wants to migrate staging." : "",
     deeds.label === "open" ? "The shorter label needs your yes." : "",
     deeds.mode === "full" ? "Rune had every key. Nothing caught fire." : "",
   ]

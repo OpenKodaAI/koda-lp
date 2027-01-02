@@ -1,3 +1,4 @@
+import { AwaySection } from "@/components/day/away-section";
 import { ChatSection } from "@/components/day/chat-section";
 import { CodeSection } from "@/components/day/code-section";
 import { CostSection } from "@/components/day/cost-section";
@@ -24,7 +25,7 @@ export default function HomePage() {
     <>
       <div data-chrome data-theme="light">
         <TitleBar current="home" trailing={<Search shape="tab" keys="always" />} />
-        <div className="window-frame" />
+        <div data-sky className="window-frame ambient" />
       </div>
       <main id="main" tabIndex={-1} className="outline-none">
         <div data-day data-theme="light" className="day">
@@ -37,8 +38,8 @@ export default function HomePage() {
           <LunchSection />
           <TasksSection />
           <CodeSection />
+          <AwaySection />
           </Fresh>
-          <div className="dusk" aria-hidden />
         </div>
         <div data-night data-theme="dark" className="night">
           <WindowLight moon />

@@ -213,7 +213,7 @@
 
 .effort-slider[data-level='max'] .effort-mark[data-current] {
   color: var(--success);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .effort-slider[data-reduced] *,

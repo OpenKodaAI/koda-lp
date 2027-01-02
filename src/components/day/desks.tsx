@@ -48,17 +48,25 @@ function Behind({ agent, row, reaction, says, answer, children }: DeskProps & { 
   const wide = useWide();
   return (
     <div className="workplace" role="group" aria-label={`${agent.name}'s desk`}>
-      <div className="workplace-top">
-        {wide ? <Mascot spec={agent.spec} mood={row.mood} size={208} reaction={reaction} /> : null}
-        <div className="desk-says" tabIndex={-1} aria-live="polite">
-          <p>{says}</p>
-          {answer ? <div>{answer}</div> : null}
+      <div className="workplace-who">
+        <div className="workplace-top">
+          <Mascot spec={agent.spec} mood={row.mood} size={wide ? 208 : 128} reaction={reaction} />
+          <div className="desk-says" tabIndex={-1} aria-live="polite">
+            <p>{says}</p>
+            {answer ? <div>{answer}</div> : null}
+          </div>
         </div>
+        <Rail className="workplace-edge" />
+        <p className="workplace-line">
+          <span>
+            {agent.name} <span className="text-fg-muted">{agent.role}</span>
+          </span>
+          <span className="text-fg-secondary">{row.line}</span>
+        </p>
       </div>
-      <Rail className="workplace-edge" />
       <div className="sheet">{children}</div>
       {inApp[agent.id] ? (
-        <a className="workplace-app" href={liveHref(inApp[agent.id]!)} target="_blank" rel="noopener" aria-label={`See ${agent.name}'s work in the live app`}>
+        <a className="workplace-app" href={liveHref(inApp[agent.id]!)} target="_blank" rel="noopener" aria-label={`In the app: ${agent.name}'s work`}>
           In the app
           <ArrowUpRight className="size-3.5" aria-hidden />
         </a>

@@ -25,7 +25,8 @@ export function DayTracker() {
     const root = document.documentElement;
     const chrome = document.querySelectorAll<HTMLElement>("[data-chrome]");
     const slot = document.querySelector<HTMLElement>("[data-team-slot]");
-    const clocks = document.querySelectorAll<HTMLElement>("[data-clock]");
+    // Live: the phone on the way home has a clock too, and it starts over with every new day.
+    const clocks = document.getElementsByClassName("clock-now") as HTMLCollectionOf<HTMLElement>;
     const costs = document.querySelectorAll<HTMLElement>("[data-cost]");
     const sun = document.querySelector<HTMLInputElement>("[data-sun]");
     const night = document.querySelector<HTMLElement>("[data-night]");
@@ -36,6 +37,10 @@ export function DayTracker() {
     const bar = document.querySelector<HTMLElement>(".daybar");
     // Live: the light by day is drawn anew every morning.
     const lights = document.getElementsByClassName("light") as HTMLCollectionOf<HTMLElement>;
+
+    // Live, for the same reason: what goes down and what goes dark on the way home.
+    const sunsets = document.getElementsByClassName("sunset") as HTMLCollectionOf<HTMLElement>;
+    const AWAY = chapters.findIndex((c) => c.id === "away");
 
     let tops: number[] = [];
     let end = 0;
@@ -77,7 +82,7 @@ export function DayTracker() {
       const looking = current.id === "night" ? clockStore.get() : null;
       const time = formatClock(looking ?? mix(current.at, next?.at ?? DAY_END, t));
       const cost = `$${mix(current.cost, next?.cost ?? current.cost, t).toFixed(2)}`;
-      for (const node of clocks) node.textContent = time;
+      for (const node of Array.from(clocks)) node.textContent = time;
       for (const node of costs) node.textContent = cost;
 
       chapterStore.set(index);
@@ -90,8 +95,13 @@ export function DayTracker() {
         sun.setAttribute("aria-valuetext", `${time}, ${current.label}`);
       }
 
-      // The lights go off when the dusk band is half way up the window.
-      const dark = night ? y + window.innerHeight * 0.5 > tops[NIGHT_FROM]! - window.innerHeight * 0.35 : false;
+      // The sun sets while the way home passes through the window.
+      const dusk = tops[AWAY]! - window.innerHeight * 0.05;
+      const set = clamp((y - dusk) / Math.max(1, tops[NIGHT_FROM]! - window.innerHeight * 0.35 - dusk)).toFixed(4);
+      for (const node of Array.from(sunsets)) put(node, "--set", set);
+
+      // The lights go off when the hills are in the window.
+      const dark = night ? y + window.innerHeight * 0.95 > tops[NIGHT_FROM]! : false;
       for (const node of chrome) node.dataset.theme = dark ? "dark" : "light";
 
       if (lights[0]) put(lights[0], "--day", clamp(y / Math.max(1, tops[NIGHT_FROM]!)).toFixed(4));

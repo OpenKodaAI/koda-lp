@@ -1,6 +1,8 @@
 .day,
 .night {
   position: relative;
+  /* Somebody may lean out of the window without making it wider. */
+  overflow-x: clip;
   background: var(--bg-canvas);
 }
 
@@ -68,9 +70,9 @@
 .stop-title {
   max-width: 17em;
   font-size: clamp(34px, 4.7vw, 68px);
-  font-weight: 600;
-  line-height: 1.02;
-  letter-spacing: -0.04em;
+  font-weight: 400;
+  line-height: 1.03;
+  letter-spacing: -0.05em;
 }
 
 .stop-intro {
@@ -86,19 +88,6 @@
     grid-template-columns: minmax(0, 1fr);
     row-gap: 20px;
   }
-}
-
-/* Dusk: the wall goes from day to night between Code and Overnight. */
-.dusk {
-  height: 72vh;
-  background: linear-gradient(
-    in oklab to bottom,
-    transparent,
-    #e9d9cf 26%,
-    #a08a9c 52%,
-    #3a3646 76%,
-    #111112
-  );
 }
 
 /* ---- Home ---- */
@@ -167,17 +156,20 @@
 .chat {
   display: flex;
   flex-direction: column;
-  border-radius: 22px;
-  background: var(--bg-surface);
-  box-shadow: var(--shadow-float);
+}
+
+.chat-page {
+  display: flex;
+  flex-direction: column;
+  /* The list of names opens over the page's edge. */
+  overflow: visible;
 }
 
 .chat-head {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 14px 20px;
-  border-bottom: 1px solid var(--line);
+  padding: 6px 12px 12px;
   font-size: 14px;
 }
 
@@ -259,7 +251,7 @@
 .bubble {
   padding: 10px 16px;
   border-radius: 18px;
-  background: var(--bg-inset);
+  background: var(--bg-surface);
   overflow-wrap: anywhere;
 }
 
@@ -269,17 +261,18 @@
   align-items: center;
   gap: 12px;
   margin: 0 12px;
-  padding: 10px 14px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
+  padding: 12px 16px;
+  border-radius: 20px;
   font-size: 14px;
   transition:
     opacity 240ms var(--ease-out),
-    border-color 240ms var(--ease-out);
+    box-shadow 240ms var(--ease-out);
 }
 
+/* A question is the one thing that lifts off the page: its shadow is its only edge. */
 .decision[data-open="true"] {
-  border-color: color-mix(in oklab, var(--warning) 45%, transparent);
+  background: var(--bg-overlay);
+  box-shadow: var(--shadow-float);
 }
 
 .mention-menu {
@@ -288,24 +281,24 @@
   bottom: calc(100% + 8px);
   left: 0;
   width: 250px;
-  padding: 5px;
-  border-radius: 14px;
-  background: var(--bg-surface);
-  box-shadow: var(--shadow-float);
+  padding: 6px;
+  border-radius: 20px;
+  background: var(--bg-overlay);
+  box-shadow: var(--shadow-md);
 }
 
 .mention-menu li {
   display: flex;
   align-items: center;
   gap: 9px;
-  padding: 5px 9px;
-  border-radius: 9px;
+  padding: 5px 10px;
+  border-radius: 14px;
   font-size: 14px;
   cursor: pointer;
 }
 
 .mention-menu li[aria-selected="true"] {
-  background: var(--bg-active);
+  background: var(--bg-selected);
 }
 
 .mention-menu b {
@@ -342,7 +335,7 @@
 }
 
 .rich-covers .poster {
-  border-radius: 9px 8px 10px 8px;
+  border-radius: 12px;
 }
 
 .rich-jobs {
@@ -363,8 +356,8 @@
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: var(--success);
-  color: var(--bg-surface);
+  background: var(--success-mark);
+  color: #fff;
 }
 
 .rich-jobs li + li::before {
@@ -382,9 +375,9 @@
   gap: 10px;
   width: max-content;
   max-width: 100%;
-  padding: 11px 16px 11px 12px;
-  border-radius: 12px;
-  background: var(--bg-inset);
+  padding: 12px 18px 12px 14px;
+  border-radius: 20px;
+  background: var(--bg-surface);
 }
 
 .rich-card svg {
@@ -393,7 +386,7 @@
 
 .rich-card b {
   display: block;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .rich-card small {
@@ -419,9 +412,9 @@
 .prompts {
   display: flex;
   justify-content: space-between;
-  gap: 18px;
+  gap: 6px;
   margin-top: 10px;
-  padding-inline: 12px;
+  padding-inline: 8px;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -432,8 +425,10 @@
   align-items: center;
   gap: 7px;
   min-height: 40px;
+  padding-inline: 4px 12px;
+  border-radius: 999px;
   color: var(--fg-secondary);
-  font-size: 15px;
+  font-size: 14.5px;
   white-space: nowrap;
 }
 
@@ -442,6 +437,7 @@
 }
 
 .prompts button:hover:not(:disabled) {
+  background: var(--control);
   color: var(--fg);
 }
 
@@ -461,13 +457,15 @@
   justify-content: space-between;
   gap: 8px;
   margin: 12px;
-  padding: 8px 8px 8px 16px;
-  border: 1px solid var(--line-strong);
-  border-radius: 18px;
+  padding: 9px 9px 9px 18px;
+  border-radius: 24px;
+  background: var(--bg-surface);
+  transition: background-color 140ms var(--ease-out);
 }
 
 .composer:focus-within {
-  border-color: var(--ring);
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
 }
 
 .composer input {
@@ -487,9 +485,9 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  height: 34px;
-  padding-inline: 7px;
-  border-radius: 9px;
+  height: 36px;
+  padding-inline: 10px;
+  border-radius: 999px;
   color: var(--fg-secondary);
   font-size: 13px;
 }
@@ -547,7 +545,7 @@ html:not([data-js]) .maker > :last-child {
 .maker-name,
 .maker-role {
   width: 100%;
-  border-radius: 12px;
+  border-radius: 999px;
   background: none;
   text-align: center;
 }
@@ -555,7 +553,7 @@ html:not([data-js]) .maker > :last-child {
 .maker-name {
   margin-top: 8px;
   font-size: clamp(36px, 4vw, 56px);
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: -0.04em;
   line-height: 1.15;
 }
@@ -576,11 +574,11 @@ html:not([data-js]) .maker > :last-child {
   min-height: 2.5em;
   margin-bottom: 14px;
   padding: 11px 20px;
-  border-radius: 24px 20px 26px 21px / 22px 25px 20px 24px;
-  background: var(--bg-surface);
-  box-shadow: 0 0 0 1.5px var(--fg);
+  border-radius: 22px;
+  background: var(--bg-overlay);
+  box-shadow: var(--shadow-float);
   font-size: 19px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: -0.015em;
   line-height: 1.4;
   text-align: center;
@@ -589,15 +587,14 @@ html:not([data-js]) .maker > :last-child {
 .maker-says::after {
   content: "";
   position: absolute;
-  top: calc(100% - 5.5px);
+  top: calc(100% - 7px);
   left: 50%;
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
   rotate: 45deg;
   translate: -50% 0;
-  border: solid var(--fg);
-  border-width: 0 1.5px 1.5px 0;
-  background: var(--bg-surface);
+  border-radius: 0 0 4px;
+  background: var(--bg-overlay);
 }
 
 .maker-facts {
@@ -623,16 +620,29 @@ html:not([data-js]) .maker > :last-child {
 
 .maker-tabs {
   display: flex;
-  gap: 26px;
-  margin-bottom: 22px;
+  width: max-content;
+  margin: 0 0 24px -4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--control);
 }
 
 .maker-tabs button {
-  padding-block: 8px;
+  position: relative;
+  height: 38px;
+  padding-inline: 20px;
+  border-radius: 999px;
   color: var(--fg-muted);
-  font-size: 24px;
-  font-weight: 600;
-  letter-spacing: -0.025em;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+@media (max-width: 370px) {
+  .maker-tabs button {
+    padding-inline: 13px;
+    font-size: 15px;
+  }
 }
 
 .maker-tabs button:hover,
@@ -640,17 +650,106 @@ html:not([data-js]) .maker > :last-child {
   color: var(--fg);
 }
 
-.maker-tabs button[aria-selected="true"] {
-  text-decoration: underline;
-  text-decoration-thickness: 3px;
-  text-underline-offset: 7px;
+.maker-tabs span {
+  position: relative;
+}
+
+/* What is chosen glides, as in the app. */
+.tabs-thumb {
+  position: absolute;
+  inset: 0;
+  background: var(--thumb);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
 }
 
 .maker-controls {
   display: grid;
   align-content: start;
   gap: 24px;
-  min-height: 456px;
+  min-height: 468px;
+}
+
+.maker-does {
+  display: block;
+  width: 100%;
+  padding: 14px 20px;
+  border-radius: 24px;
+  background: var(--bg-surface);
+  font-size: 21px;
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+  outline-offset: 2px;
+  resize: none;
+}
+
+.maker-does:hover {
+  background: var(--control);
+}
+
+.maker-jobs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.maker-jobs button {
+  min-height: 32px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  color: var(--fg-muted);
+  font-size: 14px;
+  text-align: left;
+  transition:
+    background-color 120ms var(--ease-out),
+    color 120ms var(--ease-out);
+}
+
+.maker-jobs button:hover,
+.maker-jobs button[aria-pressed="true"] {
+  background: var(--control);
+  color: var(--fg);
+}
+
+/* Each thing Koda set up is a line, and a press opens it. */
+.maker-rest > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 32px;
+  padding-block: 7px;
+  font-size: 16px;
+}
+
+.maker-rest dt {
+  flex: none;
+  font-weight: 500;
+}
+
+.maker-rest dd {
+  min-width: 0;
+  color: var(--fg-secondary);
+  text-align: right;
+}
+
+.maker-rest button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: -6px;
+  padding: 2px 4px 2px 10px;
+  border-radius: 999px;
+}
+
+.maker-rest button:hover {
+  background: var(--control);
+}
+
+.maker-rest .maker-written {
+  min-height: 4.5em;
+  max-width: 27em;
+  font-size: 15px;
+  line-height: 1.5;
 }
 
 .maker-legend {
@@ -674,7 +773,7 @@ html:not([data-js]) .maker > :last-child {
   align-items: center;
   gap: 12px;
   padding: 9px 12px;
-  border-radius: 12px;
+  border-radius: 20px;
   cursor: pointer;
 }
 
@@ -690,7 +789,7 @@ html:not([data-js]) .maker > :last-child {
 }
 
 .maker-model:has(:checked) b {
-  font-weight: 700;
+  font-weight: 500;
 }
 
 /* Your teammate goes and stands by the brain you picked. */
@@ -767,7 +866,7 @@ html:not([data-js]) .maker > :last-child {
 
 .think li[data-answer] {
   color: var(--fg);
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .think li[data-answer]::before {
@@ -854,7 +953,7 @@ html:not([data-js]) .maker > :last-child {
 
 .badge[aria-pressed="true"] {
   color: var(--fg);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .badge[aria-pressed="true"] > span:first-child {
@@ -897,7 +996,7 @@ html:not([data-js]) .maker > :last-child {
   place-items: center;
   width: 64px;
   height: 64px;
-  border-radius: 14px;
+  border-radius: 20px;
   cursor: pointer;
   transition: background-color 120ms var(--ease-out);
 }
@@ -980,7 +1079,7 @@ html:not([data-js]) .maker > :last-child {
 .bill strong {
   min-width: 4.3em;
   font-size: clamp(38px, 5.2vw, 76px);
-  font-weight: 650;
+  font-weight: 500;
   letter-spacing: -0.045em;
   line-height: 1.05;
 }
@@ -1018,7 +1117,7 @@ html:not([data-js]) .maker > :last-child {
 .tower-name b {
   max-width: 7.6em;
   overflow: hidden;
-  font-weight: 600;
+  font-weight: 500;
   text-overflow: ellipsis;
 }
 
@@ -1062,7 +1161,7 @@ html:not([data-js]) .maker > :last-child {
   width: 58px;
   height: 58px;
   margin-bottom: 24px;
-  border-radius: 48% 52% 50% 50% / 52% 48% 52% 48%;
+  border-radius: 50%;
   background: #fbf3e2;
   color: #1d1a22;
 }
@@ -1083,7 +1182,7 @@ html:not([data-js]) .maker > :last-child {
 }
 
 .budget output {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .budget-walk {
@@ -1161,10 +1260,6 @@ html:not([data-js]) .maker > :last-child {
 
 .live {
   margin-top: 48px;
-  overflow: hidden;
-  border-radius: 16px;
-  background: var(--bg-frame);
-  box-shadow: var(--shadow-float);
 }
 
 .live-hint {
@@ -1183,7 +1278,7 @@ html:not([data-js]) .maker > :last-child {
 
 .live-hint b {
   color: var(--fg);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 @media (max-width: 760px) {
@@ -1196,17 +1291,19 @@ html:not([data-js]) .maker > :last-child {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 8px;
+  padding: 2px 4px 9px;
   font-size: 13px;
 }
 
 .live-bar .tab[data-on="true"] {
-  background: var(--bg-active);
+  background: var(--thumb);
   color: var(--fg);
 }
 
 .live-view {
   position: relative;
+  overflow: clip;
+  border-radius: 20px;
   aspect-ratio: 1440 / 900;
   max-height: 86vh;
   width: 100%;
@@ -1216,6 +1313,17 @@ html:not([data-js]) .maker > :last-child {
   width: 100%;
   height: 100%;
   border: 0;
+}
+
+/* The same app in a narrow window: it lays itself out for a thumb. */
+.live-view[data-pocket="true"] {
+  aspect-ratio: auto;
+  width: 394px;
+  height: min(800px, 84vh);
+  max-height: none;
+  margin-inline: auto;
+  border-radius: 44px;
+  box-shadow: 0 0 0 1.5px var(--line-strong);
 }
 
 .live-start {
@@ -1240,25 +1348,40 @@ html:not([data-js]) .maker > :last-child {
   translate: -50% -50%;
 }
 
+.live-narrow,
 .live-small {
   display: none;
 }
 
 @media (max-width: 1100px) {
+  .live-bar {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 700px) {
   .live-bar,
-  .live-play {
+  .live-wide {
     display: none;
   }
-  .live-start {
-    pointer-events: none;
+
+  .live-narrow {
+    display: block;
   }
-  .live-start .screen {
-    opacity: 1;
+
+  .live-view,
+  .live-view[data-pocket] {
+    aspect-ratio: auto;
+    width: 100%;
+    height: min(720px, 78svh);
+    max-height: none;
+    border-radius: 38px;
+    box-shadow: 0 0 0 1.5px var(--line-strong);
   }
+
   .live-small {
     display: block;
     margin-top: 16px;
-    color: var(--fg-muted);
     font-size: 15px;
   }
 }
@@ -1329,12 +1452,12 @@ html:not([data-js]) .maker > :last-child {
   min-width: 36px;
   height: 36px;
   padding-inline: 9px;
-  border-radius: 9px;
+  border-radius: 999px;
   color: var(--fg-muted);
 }
 
 .copy:hover {
-  background: var(--bg-hover);
+  background: var(--control);
   color: var(--fg);
 }
 
@@ -1353,8 +1476,8 @@ html:not([data-js]) .maker > :last-child {
 .goodnight-word {
   color: var(--fg);
   font-size: clamp(44px, 7vw, 104px);
-  font-weight: 600;
-  letter-spacing: -0.05em;
+  font-weight: 400;
+  letter-spacing: -0.06em;
   line-height: 1;
 }
 
@@ -1381,10 +1504,14 @@ html:not([data-js]) .maker > :last-child {
 }
 
 .bedtime button > span:last-child {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-decoration-color: var(--line-strong);
-  text-underline-offset: 6px;
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: var(--control);
+  transition: background-color 120ms var(--ease-out);
+}
+
+.bedtime button:hover > span:last-child {
+  background: var(--control-hover);
 }
 
 .bedtime button:hover {

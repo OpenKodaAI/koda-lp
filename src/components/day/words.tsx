@@ -1,12 +1,13 @@
 "use client";
 
 import { useId } from "react";
+import { motion } from "framer-motion";
 import { cn } from "@/lib/cn";
 import "./words.css";
 
 /**
- * A choice made inside a sentence. The page has no switches or pills: you press the word you mean, and it
- * is inked and underlined.
+ * A choice made inside a sentence: you press the word you mean. As everywhere in Koda, what is chosen sits
+ * in a neutral capsule, and the capsule glides.
  */
 export function Words<T extends string>({
   label,
@@ -30,6 +31,9 @@ export function Words<T extends string>({
       {options.map(([option, word]) => (
         <label key={option} data-on={option === value} {...(data ? { [`data-${data}`]: option } : {})}>
           <input type="radio" name={name} checked={option === value} onChange={() => onChange(option)} />
+          {option === value ? (
+            <motion.i layoutId={name} className="words-thumb" initial={false} transition={{ type: "spring", stiffness: 520, damping: 42 }} style={{ borderRadius: 999 }} />
+          ) : null}
           <span>{word}</span>
         </label>
       ))}
