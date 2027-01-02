@@ -1,0 +1,1 @@
+import{gc as e}from"./index-ti8oO9X8.js";var t=e(e=>({artifacts:[],openId:null,options:{},setOpenId:t=>e({openId:t})}));function n(e,n=[e],r={}){let i=n.some(t=>t.id===e.id)?n:[e,...n];t.setState({artifacts:i,openId:e.id,options:r})}function r(e){t.setState({openId:e,artifacts:[],options:{}})}export{r as n,t as r,n as t};

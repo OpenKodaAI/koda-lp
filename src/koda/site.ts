@@ -1,7 +1,7 @@
 import source from "./source.json";
 
 export const SITE_URL = "https://koda.ryaneloy.dev";
-export const REPO_URL = "https://github.com/ryan-mf-eloy/koda";
+export const REPO_URL = "https://github.com/OpenKodaAI/koda";
 export const LIVE_URL = "/live/index.html";
 
 /** The Koda commit this site describes and embeds (written by scripts/sync-koda.mjs). */

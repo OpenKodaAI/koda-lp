@@ -1,0 +1,1 @@
+import{Ml as e,Nl as t,ro as n,uc as r}from"./index-ti8oO9X8.js";var i=e();function a({date:e,now:a,className:o}){let s=r(),c=n(6e4),l=typeof e==`string`?e:e.toISOString(),u=s.dateTime(l);return(0,i.jsx)(`time`,{dateTime:l,title:u,className:t(`whitespace-nowrap text-fg-muted tabular`,o),children:s.relative(e,a??c)})}export{a as t};

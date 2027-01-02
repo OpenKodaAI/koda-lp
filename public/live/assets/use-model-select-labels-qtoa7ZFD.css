@@ -1,0 +1,1 @@
+.effort-ink{color:#fff}.effort-ink-quiet{color:#fff9}.effort-chip:before{content:"";z-index:-1;border-radius:inherit;transition:background .12s ease-out;position:absolute;inset:0}.effort-chip:hover:before{background:#ffffff14}.effort-chip[data-state=open]:before{background:#ffffff1f}

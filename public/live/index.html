@@ -6,15 +6,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' ws:"
+      content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: koda-img: koda-blob:; media-src 'self' data: blob: koda-blob:; frame-src koda-frame: koda-artifact:; font-src 'self' data:; connect-src 'self'"
     />
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23171717'/%3E%3Ccircle cx='12' cy='15' r='2.5' fill='%23fafafa'/%3E%3Ccircle cx='20' cy='15' r='2.5' fill='%23fafafa'/%3E%3C/svg%3E"
-    />
+    <link rel="icon" type="image/svg+xml" href="./assets/koda-DdXuEqDH.svg" />
     <title>Koda</title>
-    <script type="module" crossorigin src="./assets/index-DP9U_Cl1.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-Ad-RpbB0.css">
+    <!-- Before the first frame: the theme of the last window. -->
+    <script src="./first-paint.js"></script>
+    <script type="module" crossorigin src="./assets/index-ti8oO9X8.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-BLXQ4ufn.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-BL9ryTyA.css">
   </head>
   <body>
     <div id="root"></div>

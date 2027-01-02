@@ -1,0 +1,1 @@
+import{la as e}from"./index-ti8oO9X8.js";function t(t){let[r,i,...a]=t.split(`#`);if(!a.length&&e(`rep`,r)&&i&&n(`#`+i))return{repoId:r,number:Number(i)}}function n(e){return/^#[1-9][0-9]*$/.test(e)&&Number.isSafeInteger(Number(e.slice(1)))}export{t as n,n as t};

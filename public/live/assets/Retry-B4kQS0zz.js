@@ -1,0 +1,1 @@
+import{Il as e,Ml as t,jc as n}from"./index-ti8oO9X8.js";var r=t();function i({retry:t}){let{t:i}=e(`agents`);return(0,r.jsxs)(`div`,{role:`alert`,className:`flex items-center gap-3 text-sm text-fg-secondary`,children:[i(`library.unavailable`),(0,r.jsx)(n,{size:`sm`,onClick:t,children:i(`common:actions.retry`)})]})}export{i as t};

@@ -1,0 +1,1 @@
+import{r as e}from"./rolldown-runtime-BLXQ4ufn.js";import{Bd as t,Bi as n}from"./index-ti8oO9X8.js";var r=e(t(),1);function i(){let{status:e,data:t,error:i}=n(`profile.get`,{});return(0,r.useMemo)(()=>e===`ready`&&t?{status:`ready`,data:t,error:void 0}:e===`loading`?{status:`loading`,data:void 0,error:void 0}:{status:`error`,data:void 0,error:i??Error(e)},[e,t,i])}export{i as t};

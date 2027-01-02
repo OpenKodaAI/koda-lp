@@ -1,0 +1,1 @@
+var e=new URL(`koda-DdXuEqDH.svg`,import.meta.url).href,t=e=>e!==void 0&&URL.canParse(e)&&new URL(e).protocol===`https:`?e:void 0;export{e as n,t};

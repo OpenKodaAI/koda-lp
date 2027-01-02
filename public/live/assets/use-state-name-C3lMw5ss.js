@@ -1,0 +1,1 @@
+import{r as e}from"./rolldown-runtime-BLXQ4ufn.js";import{Bd as t,Il as n}from"./index-ti8oO9X8.js";var r=e(t(),1);function i(){let{t:e}=n(`tasks`);return(0,r.useCallback)(t=>t.name??e(`status.${t.id}`,{defaultValue:t.id}),[e])}export{i as t};

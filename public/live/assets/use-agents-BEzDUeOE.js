@@ -1,0 +1,1 @@
+import{r as e}from"./rolldown-runtime-BLXQ4ufn.js";import{Bd as t,qr as n}from"./index-ti8oO9X8.js";var r=e(t(),1);function i(){let e=n();return(0,r.useMemo)(()=>{let t=e.data??[];return{list:t,byId:new Map(t.map(e=>[e.id,e])),byName:new Map(t.map(e=>[e.name.toLowerCase(),e]))}},[e.data])}export{i as t};

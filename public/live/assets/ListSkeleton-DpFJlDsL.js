@@ -1,0 +1,1 @@
+import{Il as e,Ml as t,zn as n}from"./index-ti8oO9X8.js";var r=t();function i(){let{t}=e(`code`);return(0,r.jsx)(n,{variant:`page`,label:t(`loading`),className:`min-h-80`})}export{i as t};

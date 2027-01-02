@@ -1,0 +1,1 @@
+import{$r as e}from"./index-ti8oO9X8.js";var t={idle:`neutral`,thinking:`ai`,working:`warning`,speaking:`info`,success:`success`,error:`danger`,waiting:`warning`,sleeping:`neutral`};function n(t){return e||t.length>0}function r(e){return n(e)?e.length:null}function i(e,t){return e===null?`—`:t(e)}export{r as n,t as r,i as t};

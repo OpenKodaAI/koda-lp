@@ -1,0 +1,1 @@
+import{Il as e,Ml as t,jc as n,po as r}from"./index-ti8oO9X8.js";var i=t();function a({errorKey:t,onRetry:a,fill:o}){let{t:s}=e();return(0,i.jsx)(r,{size:o?`md`:`sm`,className:o?`h-full`:void 0,title:t?s(t,{ns:`errors`}):s(`coming_soon`),action:t&&a?(0,i.jsx)(n,{size:`sm`,variant:`secondary`,onClick:a,children:s(`actions.retry`)}):void 0})}export{a as t};
